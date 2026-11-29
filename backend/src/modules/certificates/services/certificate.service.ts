@@ -1,3 +1,4 @@
+import QRCode from "qrcode";
 import mongoose from "mongoose";
 import Certificate, {
   ICertificate,
@@ -21,7 +22,9 @@ import { signedUploadUrl } from "../../../utils/uploadAccess";
 export interface CreateCertificateInput {
   templateId?: string;
   certificateTypeSlug?: string;
-  eventId: string;
+  eventId?: string;
+  competitionSlug?: string;
+  competitionTitle?: string;
   userId: string;
   reviewId?: string;
   recipient: { name: string; email: string; meta?: Record<string, any> };
@@ -68,7 +71,9 @@ export interface BulkIssueOpts {
 
 export interface ImportCSVOpts {
   csv: string;
-  eventId: string;
+  eventId?: string;
+  competitionSlug?: string;
+  competitionTitle?: string;
   templateId?: string;
   certificateTypeSlug?: string;
   sendEmail?: boolean;
@@ -157,6 +162,8 @@ class CertificateService {
       templateId: input.templateId,
       certificateTypeSlug: input.certificateTypeSlug,
       eventId: input.eventId,
+      competitionSlug: input.competitionSlug,
+      competitionTitle: input.competitionTitle,
       userId: input.userId,
       reviewId: input.reviewId,
       recipient: input.recipient,
@@ -202,11 +209,13 @@ class CertificateService {
     if (!certificate) throw new AppError("Certificate not found", 404);
     if (!certificate.pdfUrl) throw new AppError("Certificate PDF not ready", 400);
 
-    const eventTitle = (certificate.eventId as any)?.title || "Event";
+    const eventTitle = (certificate.eventId as any)?.title || certificate.competitionTitle || "Kidrove AI Art Competition 2026";
     const pdfFilename = safePdfFilename(certificate.recipient.name, certificate.serialNumber);
     const attachment = await downloadFileAsAttachment(certificate.pdfUrl, pdfFilename, {
       expectedType: "application/pdf",
     });
+
+    const medal = certificate.certificateTypeSlug || certificate.data?.medal || certificate.data?.certificate_type;
 
     const messageId = await emailService.sendEmail({
       to: certificate.recipient.email,
@@ -214,11 +223,11 @@ class CertificateService {
       html: buildCertEmailHtml(
         certificate.recipient.name,
         eventTitle,
-        certificate.serialNumber,
+        undefined, // user specifically requested no serial number or reference number
         // the recipient is not signed in when they open the email: private local files need a signed link
         signedUploadUrl(certificate.pdfUrl),
         certificate.qrData,
-        certificate.data?.medal
+        medal
       ),
       attachments: attachment ? [attachment] : undefined,
     });
@@ -259,11 +268,29 @@ class CertificateService {
     const certificate = await Certificate.findById(certificateId).populate("eventId", "title");
     if (!certificate) throw new AppError("Certificate not found", 404);
 
-    const eventTitle = (certificate.eventId as any)?.title || "Event";
+    const eventTitle = (certificate.eventId as any)?.title || certificate.competitionTitle || "Kidrove AI Art Competition 2026";
     let pdfUrl: string | undefined;
+
+    // Generate Verification QR code
+    const baseUrl = process.env.FRONTEND_URL || "https://kidrove.com";
+    let qrData = "";
+    let qrCodeUrl = "";
+    if (certificate.serialNumber) {
+      qrData = `${baseUrl}/certificates/verify/${certificate.serialNumber}`;
+      try {
+        qrCodeUrl = await QRCode.toDataURL(qrData, {
+          width: 200,
+          margin: 1,
+        });
+      } catch (qrErr) {
+        logger.error(`Failed to generate QR code for cert ${certificateId}:`, qrErr);
+      }
+    }
 
     await Certificate.findByIdAndUpdate(certificateId, {
       status: "generating",
+      qrData,
+      qrCodeUrl,
       $push: { history: { event: "generation_started", at: new Date() } },
     });
 
@@ -275,7 +302,15 @@ class CertificateService {
         ...opts.data,
         recipientName: opts.recipient.name,
         recipientEmail: opts.recipient.email,
-        issuedDate: new Date().toLocaleDateString("en-GB", {
+        studentName: opts.recipient.name,
+        schoolName: opts.data?.schoolName || opts.data?.school || "",
+        eventTitle,
+        competitionTitle: certificate.competitionTitle || eventTitle,
+        certificateType: certificate.certificateTypeSlug || "Participation",
+        serialNumber: certificate.serialNumber,
+        qrCode: qrCodeUrl || "",
+        qrData: qrData || "",
+        issuedDate: opts.data?.issueDate || new Date().toLocaleDateString("en-GB", {
           day: "numeric",
           month: "long",
           year: "numeric",
@@ -286,6 +321,8 @@ class CertificateService {
     await Certificate.findByIdAndUpdate(certificateId, {
       status: "generated",
       ...(pdfUrl ? { pdfUrl } : {}),
+      qrData,
+      qrCodeUrl,
       issuedAt: new Date(),
       $push: { history: { event: "generation_complete", at: new Date() } },
     });
@@ -465,6 +502,8 @@ class CertificateService {
           templateId: opts.templateId,
           certificateTypeSlug: effectiveCertTypeSlug,
           eventId: opts.eventId,
+          competitionSlug: opts.competitionSlug,
+          competitionTitle: opts.competitionTitle,
           userId: opts.issuedBy ?? new mongoose.Types.ObjectId().toString(),
           recipient: { name: recipientName, email: email.toLowerCase() },
           context: student ? { studentId: student._id.toString() } : undefined,

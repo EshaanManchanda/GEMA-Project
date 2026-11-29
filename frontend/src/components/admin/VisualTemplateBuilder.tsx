@@ -123,24 +123,57 @@ const VisualTemplateBuilder: React.FC<Props> = ({ onClose, onSaved, editTemplate
     e.preventDefault();
     e.stopPropagation();
     setSelected(id);
-    dragRef.current = { id, startX: e.clientX, startY: e.clientY, fieldX, fieldY };
+    dragRef.current = {
+      id,
+      startX: e.clientX,
+      startY: e.clientY,
+      fieldX: typeof fieldX === 'number' && !isNaN(fieldX) ? fieldX : 50,
+      fieldY: typeof fieldY === 'number' && !isNaN(fieldY) ? fieldY : 50
+    };
   }, []);
 
-  const onMouseMove = useCallback((e: React.MouseEvent) => {
+  const onMouseMove = useCallback((e: React.MouseEvent | MouseEvent) => {
     if (!dragRef.current || !canvasRef.current) return;
     const rect = canvasRef.current.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return;
+
     const dx = ((e.clientX - dragRef.current.startX) / rect.width) * 100;
     const dy = ((e.clientY - dragRef.current.startY) / rect.height) * 100;
-    const newX = Math.min(100, Math.max(0, dragRef.current.fieldX + dx));
-    const newY = Math.min(100, Math.max(0, dragRef.current.fieldY + dy));
+
+    const newX = Math.min(100, Math.max(0, (dragRef.current.fieldX ?? 50) + dx));
+    const newY = Math.min(100, Math.max(0, (dragRef.current.fieldY ?? 50) + dy));
+
+    if (isNaN(newX) || isNaN(newY)) return;
+
     setFields(prev =>
-      prev.map(f => f.id === dragRef.current!.id ? { ...f, x: newX, y: newY } : f)
+      prev.map(f => f.id === dragRef.current?.id ? { ...f, x: newX, y: newY } : f)
     );
   }, []);
 
   const onMouseUp = useCallback(() => {
     dragRef.current = null;
   }, []);
+
+  // Global mousemove/mouseup listeners so dragging outside the canvas container never gets stuck or throws
+  useEffect(() => {
+    const handleGlobalMouseMove = (e: MouseEvent) => {
+      if (dragRef.current) {
+        onMouseMove(e);
+      }
+    };
+    const handleGlobalMouseUp = () => {
+      if (dragRef.current) {
+        dragRef.current = null;
+      }
+    };
+
+    window.addEventListener('mousemove', handleGlobalMouseMove);
+    window.addEventListener('mouseup', handleGlobalMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleGlobalMouseMove);
+      window.removeEventListener('mouseup', handleGlobalMouseUp);
+    };
+  }, [onMouseMove]);
 
   const updateField = (id: string, patch: Partial<TemplateField>) => {
     setFields(prev => prev.map(f => f.id === id ? { ...f, ...patch } : f));
@@ -570,10 +603,10 @@ const VisualTemplateBuilder: React.FC<Props> = ({ onClose, onSaved, editTemplate
                       <p className="text-xs text-gray-400 mb-0.5">X (%)</p>
                       <input
                         type="number"
-                        value={Math.round(selectedField.x)}
+                        value={isNaN(selectedField.x) ? 50 : Math.round(selectedField.x)}
                         min={0}
                         max={100}
-                        onChange={e => updateField(selectedField.id, { x: parseFloat(e.target.value) || 0 })}
+                        onChange={e => updateField(selectedField.id, { x: isNaN(parseFloat(e.target.value)) ? 0 : parseFloat(e.target.value) })}
                         className="w-full text-xs px-2 py-1.5 border border-gray-300 rounded-lg"
                       />
                     </div>
@@ -581,10 +614,10 @@ const VisualTemplateBuilder: React.FC<Props> = ({ onClose, onSaved, editTemplate
                       <p className="text-xs text-gray-400 mb-0.5">Y (%)</p>
                       <input
                         type="number"
-                        value={Math.round(selectedField.y)}
+                        value={isNaN(selectedField.y) ? 50 : Math.round(selectedField.y)}
                         min={0}
                         max={100}
-                        onChange={e => updateField(selectedField.id, { y: parseFloat(e.target.value) || 0 })}
+                        onChange={e => updateField(selectedField.id, { y: isNaN(parseFloat(e.target.value)) ? 0 : parseFloat(e.target.value) })}
                         className="w-full text-xs px-2 py-1.5 border border-gray-300 rounded-lg"
                       />
                     </div>

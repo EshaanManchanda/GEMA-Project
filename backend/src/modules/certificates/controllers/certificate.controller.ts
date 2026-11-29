@@ -354,11 +354,18 @@ export const verifyCertificate = async (req: Request, res: Response, next: NextF
       status: { $ne: "revoked" },
     })
       .populate("eventId", "title")
-      .select("serialNumber recipient status issuedAt eventId");
+      .select("serialNumber recipient status issuedAt eventId certificateTypeSlug competitionSlug competitionTitle data");
 
     if (!certificate) {
       return res.status(200).json({ success: true, data: { valid: false } });
     }
+
+    const title = (certificate.eventId as any)?.title || certificate.competitionTitle || (certificate.data?.competitionTitle) || "Kidrove AI Art Competition 2026";
+    const award = certificate.certificateTypeSlug || certificate.data?.certificate_type || certificate.data?.medal || "participation";
+    const schoolName = certificate.data?.schoolName || certificate.data?.school || "";
+    const parentName = certificate.data?.parentName || certificate.data?.parent_name || certificate.data?.guardian_name || "";
+    const parentEmail = certificate.data?.parentEmail || certificate.data?.parent_email || "";
+    const location = certificate.data?.location || certificate.data?.emirate || certificate.data?.place || certificate.data?.city || "";
 
     res.status(200).json({
       success: true,
@@ -366,7 +373,14 @@ export const verifyCertificate = async (req: Request, res: Response, next: NextF
         valid: true,
         serialNumber: certificate.serialNumber,
         recipientName: certificate.recipient.name,
-        eventTitle: (certificate.eventId as any)?.title,
+        recipientEmail: certificate.recipient.email,
+        parentName,
+        parentEmail,
+        schoolName,
+        location,
+        eventTitle: title,
+        competitionTitle: title,
+        award,
         issuedAt: certificate.issuedAt,
         status: certificate.status,
       },
@@ -505,13 +519,17 @@ export const bulkGenerate = async (req: AuthRequest, res: Response, next: NextFu
 export const bulkImportCSV = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     if (!validate(req, next)) return;
-    const { eventId, certificateTypeSlug, templateId, sendEmail = false, csv } = req.body;
-    if (!(await assertCanIssueFor(req, eventId, next))) return;
+    const { eventId, competitionSlug, competitionTitle, certificateTypeSlug, templateId, sendEmail = false, csv } = req.body;
+    if (eventId) {
+      if (!(await assertCanIssueFor(req, eventId, next))) return;
+    }
     const issuedBy = (req.user?._id || req.user?.id)?.toString();
 
     const result = await certificateService.importCSV({
       csv,
-      eventId,
+      eventId: eventId || undefined,
+      competitionSlug: competitionSlug || undefined,
+      competitionTitle: competitionTitle || undefined,
       templateId,
       certificateTypeSlug,
       sendEmail,

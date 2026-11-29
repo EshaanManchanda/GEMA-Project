@@ -156,7 +156,9 @@ router.post(
   authorize(["admin"]),
   certBulkLimiter,
   [
-    body("eventId").isMongoId().withMessage("Valid event ID required"),
+    body("eventId").optional().isMongoId().withMessage("Valid event ID required"),
+    body("competitionSlug").optional().isString().trim(),
+    body("competitionTitle").optional().isString().trim(),
     body("csv").notEmpty().withMessage("csv is required"),
     body("templateId").optional().isMongoId().withMessage("Invalid template ID"),
     body("certificateTypeSlug").optional().isString(),

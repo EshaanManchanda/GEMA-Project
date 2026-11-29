@@ -6,6 +6,7 @@ import api from '../../services/api';
 import toast from 'react-hot-toast';
 import logger from '@/utils/logger';
 import VisualTemplateBuilder from '../../components/admin/VisualTemplateBuilder';
+import { AI_ART_COMPETITION_GROUPS, type CompetitionStudent } from '@/constants/aiArtCompetitionWinners';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -908,13 +909,26 @@ const CreateCertTab: React.FC = () => {
 interface BulkImportResult { serial: string; recipientName: string; email: string; studentLinked: boolean }
 interface BulkImportFailedRow { row: number; email?: string; error: string }
 
+const PLATFORM_COMPETITIONS = [
+  { slug: 'ai-art-competition', title: 'KidRove AI Art Competition 2026 ("IF AI COULD DRAW MY UAE...")' },
+  { slug: 'national-day-art-competition', title: "Eid Al Etihad National Day Children's Art Competition 2026" },
+  { slug: 'young-voices-of-the-gcc', title: 'Young Voices of the GCC 2027' },
+  { slug: 'gcc-reel-challenge', title: 'GCC Through My Lens — Reel Challenge 2027' },
+];
+
 const BulkImportTab: React.FC = () => {
+  const [sourceType, setSourceType] = useState<'competition' | 'event'>('competition');
+  const [selectedCompSlug, setSelectedCompSlug] = useState('ai-art-competition');
+  const [inputMode, setInputMode] = useState<'preset' | 'custom'>('preset');
+  const [selectedPresetGroup, setSelectedPresetGroup] = useState<string>('gold');
   const [events, setEvents] = useState<EventOption[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
   const [selectedEventId, setSelectedEventId] = useState('');
   const [eventCertTypes, setEventCertTypes] = useState<CertType[]>([]);
   const [certTypesLoading, setCertTypesLoading] = useState(false);
-  const [selectedCertTypeSlug, setSelectedCertTypeSlug] = useState('');
+  const [selectedCertTypeSlug, setSelectedCertTypeSlug] = useState('participation');
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState('');
   const [fallbackTemplates, setFallbackTemplates] = useState<Template[]>([]);
   const [isFallback, setIsFallback] = useState(false);
   const [selectedFallbackTemplateId, setSelectedFallbackTemplateId] = useState('');
@@ -926,6 +940,73 @@ const BulkImportTab: React.FC = () => {
   const [results, setResults] = useState<BulkImportResult[] | null>(null);
   const [failedRows, setFailedRows] = useState<BulkImportFailedRow[]>([]);
   const [error, setError] = useState('');
+
+  // Auto-generate CSV when preset group changes
+  const applyPresetGroup = useCallback((groupKey: string) => {
+    setSelectedPresetGroup(groupKey);
+    let students: readonly CompetitionStudent[] = [];
+    if (groupKey === 'gold') students = AI_ART_COMPETITION_GROUPS.gold;
+    else if (groupKey === 'gold_no_email') students = AI_ART_COMPETITION_GROUPS.gold_no_email;
+    else if (groupKey === 'silver') students = AI_ART_COMPETITION_GROUPS.silver;
+    else if (groupKey === 'silver_no_email') students = AI_ART_COMPETITION_GROUPS.silver_no_email;
+    else if (groupKey === 'bronze') students = AI_ART_COMPETITION_GROUPS.bronze;
+    else if (groupKey === 'bronze_no_email') students = AI_ART_COMPETITION_GROUPS.bronze_no_email;
+    else if (groupKey === 'participation') students = AI_ART_COMPETITION_GROUPS.participation;
+    else if (groupKey === 'participation_no_email') students = AI_ART_COMPETITION_GROUPS.participation_no_email;
+    else if (groupKey === 'all_no_email') {
+      students = [
+        ...AI_ART_COMPETITION_GROUPS.gold_no_email,
+        ...AI_ART_COMPETITION_GROUPS.silver_no_email,
+        ...AI_ART_COMPETITION_GROUPS.bronze_no_email,
+        ...AI_ART_COMPETITION_GROUPS.participation_no_email,
+      ];
+    }
+    else if (groupKey === 'testing') students = AI_ART_COMPETITION_GROUPS.testing;
+    else if (groupKey === 'all') {
+      students = [
+        ...AI_ART_COMPETITION_GROUPS.gold,
+        ...AI_ART_COMPETITION_GROUPS.gold_no_email,
+        ...AI_ART_COMPETITION_GROUPS.silver,
+        ...AI_ART_COMPETITION_GROUPS.silver_no_email,
+        ...AI_ART_COMPETITION_GROUPS.bronze,
+        ...AI_ART_COMPETITION_GROUPS.bronze_no_email,
+        ...AI_ART_COMPETITION_GROUPS.participation,
+        ...AI_ART_COMPETITION_GROUPS.participation_no_email,
+      ];
+    }
+
+    const header = 'student_name,email,school_name,grade,certificate_type,issue_date';
+    const lines = students.map((s) => {
+      // Escape commas in names/schools if any
+      const name = s.name.includes(',') ? `"${s.name}"` : s.name;
+      const school = s.school.includes(',') ? `"${s.school}"` : s.school;
+      // If student has no email in the sheet, generate a fallback placeholder so import won't fail
+      const email = s.email && s.email.includes('@') ? s.email : `${s.name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'participant'}@kidrove-art.com`;
+      return `${name},${email},${school},${s.grade || ''},${s.certificateType},30-10-2026`;
+    });
+
+    setCsv([header, ...lines].join('\n'));
+    setCsvFile(null);
+  }, []);
+
+  // Set default preset CSV on initial load
+  useEffect(() => {
+    if (inputMode === 'preset') {
+      applyPresetGroup('gold');
+    }
+  }, [inputMode, applyPresetGroup]);
+
+  // Fetch all templates
+  useEffect(() => {
+    (async () => {
+      try {
+        const tmplRes = await certificateAPI.listTemplates();
+        const tmplList: Template[] = tmplRes?.data?.data?.templates || [];
+        setTemplates(tmplList);
+        if (tmplList.length > 0) setSelectedTemplateId(tmplList[0]._id);
+      } catch { /* silent */ }
+    })();
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -947,6 +1028,7 @@ const BulkImportTab: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (sourceType === 'competition') return;
     if (!selectedEventId) {
       setEventCertTypes([]);
       setSelectedCertTypeSlug('');
@@ -983,14 +1065,16 @@ const BulkImportTab: React.FC = () => {
         setCertTypesLoading(false);
       }
     })();
-  }, [selectedEventId]);
+  }, [selectedEventId, sourceType]);
 
   const selectedCertType = eventCertTypes.find(t => t.slug === selectedCertTypeSlug);
-  const activeTemplateId = isFallback ? selectedFallbackTemplateId : (selectedCertType?.templateId || '');
-  const activeCertTypeSlug = isFallback ? undefined : selectedCertTypeSlug;
+  const activeTemplateId = sourceType === 'competition' 
+    ? selectedTemplateId 
+    : (isFallback ? selectedFallbackTemplateId : (selectedCertType?.templateId || ''));
+  const activeCertTypeSlug = sourceType === 'competition' ? selectedCertTypeSlug : (isFallback ? undefined : selectedCertTypeSlug);
   const csvLines = csv.trim().split('\n').filter(l => l.trim());
   const dataLineCount = csvLines.length > 1 ? csvLines.length - 1 : 0;
-  const canSubmit = !!selectedEventId && (isFallback ? !!selectedFallbackTemplateId : !!selectedCertTypeSlug) && dataLineCount > 0;
+  const canSubmit = (sourceType === 'competition' ? (!!selectedCompSlug && !!selectedTemplateId) : (!!selectedEventId && (isFallback ? !!selectedFallbackTemplateId : !!selectedCertTypeSlug))) && dataLineCount > 0;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1024,13 +1108,22 @@ const BulkImportTab: React.FC = () => {
     setResults(null);
     setFailedRows([]);
     try {
-      const res = await api.post('/certificates/bulk-import', {
-        eventId: selectedEventId,
+      const selectedComp = PLATFORM_COMPETITIONS.find(c => c.slug === selectedCompSlug);
+      const payload: Record<string, any> = {
         certificateTypeSlug: activeCertTypeSlug,
         templateId: activeTemplateId || undefined,
         sendEmail,
         csv: csv.trim(),
-      });
+      };
+
+      if (sourceType === 'competition') {
+        payload.competitionSlug = selectedCompSlug;
+        payload.competitionTitle = selectedComp?.title || 'KidRove AI Art Competition 2026';
+      } else {
+        payload.eventId = selectedEventId;
+      }
+
+      const res = await api.post('/certificates/bulk-import', payload);
       const data = res.data?.data;
       setResults(data?.results || []);
       setFailedRows(data?.failedRows || []);
@@ -1046,88 +1139,201 @@ const BulkImportTab: React.FC = () => {
   return (
     <div className="max-w-2xl space-y-6">
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
-        Upload CSV to issue certificates in bulk. Existing students are auto-linked by email.
+        Upload CSV to issue certificates in bulk. Existing students are auto-linked by email. Each row can define its award type (e.g., gold-medal, silver-medal, bronze-medal, participation).
       </div>
 
-      {/* Step 1: Event + CertType */}
+      {/* Step 1: Source Selection (Competition vs Event) */}
       <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
-        <h3 className="font-semibold text-gray-800">1. Select Event &amp; Certificate Type</h3>
+        <h3 className="font-semibold text-gray-800">1. Select Target &amp; Template</h3>
+
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Event *</label>
-          {eventsLoading ? (
-            <p className="text-sm text-gray-400">Loading events…</p>
-          ) : (
-            <select value={selectedEventId} onChange={e => setSelectedEventId(e.target.value)}
-              className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
-              <option value="">-- Select event --</option>
-              {events.map(ev => <option key={ev._id} value={ev._id}>{ev.title}</option>)}
-            </select>
-          )}
-        </div>
-        {selectedEventId && (
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Certificate Type *</label>
-            {certTypesLoading ? (
-              <p className="text-sm text-gray-400">Loading…</p>
-            ) : !isFallback ? (
-              eventCertTypes.length > 0 ? (
-                <select value={selectedCertTypeSlug} onChange={e => setSelectedCertTypeSlug(e.target.value)}
-                  className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
-                  {eventCertTypes.map(t => (
-                    <option key={t.slug} value={t.slug}>{t.name}{t.isDefault ? ' — default' : ''}</option>
-                  ))}
-                </select>
-              ) : null
-            ) : (
-              <select value={selectedFallbackTemplateId} onChange={e => setSelectedFallbackTemplateId(e.target.value)}
-                className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
-                <option value="">-- Select template --</option>
-                {fallbackTemplates.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
-              </select>
-            )}
+          <label className="block text-xs font-semibold uppercase text-gray-500 mb-1.5">Issuing For</label>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setSourceType('competition')}
+              className={`py-2 px-3 text-sm font-medium rounded-lg border text-center transition ${
+                sourceType === 'competition'
+                  ? 'bg-indigo-50 border-indigo-500 text-indigo-700 shadow-sm'
+                  : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              🏆 Competition (AI Art, etc.)
+            </button>
+            <button
+              type="button"
+              onClick={() => setSourceType('event')}
+              className={`py-2 px-3 text-sm font-medium rounded-lg border text-center transition ${
+                sourceType === 'event'
+                  ? 'bg-indigo-50 border-indigo-500 text-indigo-700 shadow-sm'
+                  : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              📅 Marketplace Event
+            </button>
           </div>
+        </div>
+
+        {sourceType === 'competition' ? (
+          <>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Competition *</label>
+              <select
+                value={selectedCompSlug}
+                onChange={e => setSelectedCompSlug(e.target.value)}
+                className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              >
+                {PLATFORM_COMPETITIONS.map(c => (
+                  <option key={c.slug} value={c.slug}>{c.title}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Certificate Template *</label>
+              <select
+                value={selectedTemplateId}
+                onChange={e => setSelectedTemplateId(e.target.value)}
+                className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              >
+                {templates.length === 0 && <option value="">No templates found</option>}
+                {templates.map(t => (
+                  <option key={t._id} value={t._id}>{t.name}</option>
+                ))}
+              </select>
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Event *</label>
+              {eventsLoading ? (
+                <p className="text-sm text-gray-400">Loading events…</p>
+              ) : (
+                <select value={selectedEventId} onChange={e => setSelectedEventId(e.target.value)}
+                  className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                  <option value="">-- Select event --</option>
+                  {events.map(ev => <option key={ev._id} value={ev._id}>{ev.title}</option>)}
+                </select>
+              )}
+            </div>
+            {selectedEventId && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Certificate Type *</label>
+                {certTypesLoading ? (
+                  <p className="text-sm text-gray-400">Loading…</p>
+                ) : !isFallback ? (
+                  eventCertTypes.length > 0 ? (
+                    <select value={selectedCertTypeSlug} onChange={e => setSelectedCertTypeSlug(e.target.value)}
+                      className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                      {eventCertTypes.map(t => (
+                        <option key={t.slug} value={t.slug}>{t.name}{t.isDefault ? ' — default' : ''}</option>
+                      ))}
+                    </select>
+                  ) : null
+                ) : (
+                  <select value={selectedFallbackTemplateId} onChange={e => setSelectedFallbackTemplateId(e.target.value)}
+                    className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    <option value="">-- Select template --</option>
+                    {fallbackTemplates.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
+                  </select>
+                )}
+              </div>
+            )}
+          </>
         )}
       </div>
 
-      {/* Step 2: CSV */}
+      {/* Step 2: Recipients Selection (Preset Group vs Custom CSV) */}
       <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-gray-800">2. CSV Data</h3>
-          <div className="flex items-center gap-2">
-            <label className="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 text-gray-700">
-              <FileUp className="w-4 h-4" />
-              Upload CSV
-              <input type="file" accept=".csv" onChange={handleFileChange} className="hidden" />
-            </label>
-            {csvFile && (
-              <button type="button" onClick={clearCsvFile} className="text-xs text-red-500 hover:text-red-700">
-                Clear
-              </button>
-            )}
+          <h3 className="font-semibold text-gray-800">2. Recipients &amp; Data</h3>
+          <div className="flex bg-gray-100 p-1 rounded-lg text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => { setInputMode('preset'); applyPresetGroup(selectedPresetGroup); }}
+              className={`px-3 py-1 rounded-md transition ${inputMode === 'preset' ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+            >
+              📋 Competition Groups
+            </button>
+            <button
+              type="button"
+              onClick={() => setInputMode('custom')}
+              className={`px-3 py-1 rounded-md transition ${inputMode === 'custom' ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+            >
+              📂 Custom CSV / Upload
+            </button>
           </div>
         </div>
+
+        {inputMode === 'preset' ? (
+          <div className="space-y-3 bg-indigo-50/50 border border-indigo-100 rounded-xl p-4">
+            <label className="block text-xs font-bold uppercase text-indigo-900 mb-1">Select Competition Group</label>
+            <select
+              value={selectedPresetGroup}
+              onChange={(e) => applyPresetGroup(e.target.value)}
+              className="w-full text-sm px-3 py-2 border border-indigo-200 rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white font-medium"
+            >
+              <optgroup label="✨ Has Email (Send Certificate by Email)">
+                <option value="gold">🥇 Gold Medal Winners (With Email) • 6 students</option>
+                <option value="silver">🥈 Silver Medal Winners (With Email) • 5 students</option>
+                <option value="bronze">🥉 Bronze Medal Winners (With Email) • 5 students</option>
+                <option value="participation">🎖️ Participation (With Email) • 31 students</option>
+              </optgroup>
+              <optgroup label="📁 No Email Provided (Generate &amp; Download to Drive)">
+                <option value="gold_no_email">🥇 Gold Medal Winners (No Email) • 4 students</option>
+                <option value="silver_no_email">🥈 Silver Medal Winners (No Email) • 5 students</option>
+                <option value="bronze_no_email">🥉 Bronze Medal Winners (No Email) • 5 students</option>
+                <option value="participation_no_email">🎖️ Participation (No Email) • 11 students</option>
+                <option value="all_no_email">📦 All Students Without Email • 25 students</option>
+              </optgroup>
+              <optgroup label="🌐 All &amp; Testing">
+                <option value="all">🌟 All Participants from Sheet • 72 students</option>
+                <option value="testing">🧪 Testing Group (aditya1 • raoaditya840@gmail.com)</option>
+              </optgroup>
+            </select>
+            <p className="text-xs text-indigo-700">
+              Loaded <strong>{dataLineCount} recipients</strong> automatically from the official results sheet.
+            </p>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-gray-500">Upload or paste custom CSV data below.</p>
+            <div className="flex items-center gap-2">
+              <label className="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 text-gray-700">
+                <FileUp className="w-4 h-4" />
+                Upload CSV
+                <input type="file" accept=".csv" onChange={handleFileChange} className="hidden" />
+              </label>
+              {csvFile && (
+                <button type="button" onClick={clearCsvFile} className="text-xs text-red-500 hover:text-red-700">
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {csvFile && (
           <div className="flex items-center gap-2 px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-lg text-sm text-indigo-700">
             <FileUp className="w-4 h-4" />
             {csvFile.name} ({csvLines.length} rows)
           </div>
         )}
-        <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 font-mono text-xs text-gray-500 leading-relaxed">
-          student_name,email,school_name,issue_date,certificate_type,team_name,grade,category,total<br />
-          Alice Smith,alice@school.edu,Example School,23-03-2026,Participation,Team Alpha,Grade 5,Grades 3-5,64<br />
-          Bob Jones,bob@school.edu,Another School,23-03-2026,Winner,Team Beta,Grade 7,,92
+
+        <div>
+          <div className="flex justify-between items-center mb-1">
+            <label className="text-xs font-medium text-gray-500">CSV Data Preview ({dataLineCount} student rows):</label>
+            <span className="text-[11px] text-gray-400 font-mono">Quoted fields with commas supported</span>
+          </div>
+          <textarea
+            value={csv}
+            onChange={e => setCsv(e.target.value)}
+            rows={7}
+            placeholder={"student_name,email,school_name,grade,certificate_type,issue_date\n..."}
+            className="w-full text-xs font-mono px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 resize-none bg-slate-50"
+          />
         </div>
-        <p className="text-xs text-gray-400">
-          Mandatory: <code className="bg-gray-100 px-1 rounded">student_name</code>, <code className="bg-gray-100 px-1 rounded">email</code>, <code className="bg-gray-100 px-1 rounded">school_name</code>, <code className="bg-gray-100 px-1 rounded">issue_date</code>, <code className="bg-gray-100 px-1 rounded">certificate_type</code>.
-          All other columns are optional and stored as certificate data. Quoted fields with commas are supported.
-        </p>
-        <textarea
-          value={csv}
-          onChange={e => setCsv(e.target.value)}
-          rows={8}
-          placeholder={"student_name,email,school_name,issue_date,certificate_type,team_name,grade,total\nAlice Smith,alice@example.com,Example School,23-03-2026,Participation,Team A,Grade 5,64\nBob Jones,bob@example.com,Other School,23-03-2026,Winner,Team B,Grade 7,92"}
-          className="w-full text-sm font-mono px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 resize-none"
-        />
         <div className="flex items-center gap-2">
           <input type="checkbox" id="bulkSendEmail" checked={sendEmail} onChange={e => setSendEmail(e.target.checked)} className="h-4 w-4 text-indigo-600 border-gray-300 rounded" />
           <label htmlFor="bulkSendEmail" className="text-sm text-gray-700">Send certificate to each recipient via email</label>

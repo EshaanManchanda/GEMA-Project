@@ -156,7 +156,9 @@ export interface ICertificate extends Document {
   serialNumber: string;
   templateId?: mongoose.Types.ObjectId;
   certificateTypeSlug?: string;
-  eventId: mongoose.Types.ObjectId;
+  eventId?: mongoose.Types.ObjectId;
+  competitionSlug?: string;
+  competitionTitle?: string;
   userId: mongoose.Types.ObjectId;
   reviewId?: mongoose.Types.ObjectId;
   recipient: { name: string; email: string; meta?: Record<string, any> };
@@ -181,7 +183,9 @@ const certificateSchema = new Schema<ICertificate>(
     serialNumber: { type: String, unique: true, sparse: true },
     templateId: { type: Schema.Types.ObjectId, ref: "CertTemplate" },
     certificateTypeSlug: { type: String },
-    eventId: { type: Schema.Types.ObjectId, ref: "Event", required: true },
+    eventId: { type: Schema.Types.ObjectId, ref: "Event", required: false },
+    competitionSlug: { type: String },
+    competitionTitle: { type: String },
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     reviewId: { type: Schema.Types.ObjectId, ref: "Review" },
     recipient: {

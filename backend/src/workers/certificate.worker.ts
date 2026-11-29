@@ -637,12 +637,29 @@ export function buildCertEmailHtml(
   verifyUrl?: string,
   medal?: string,
 ): string {
-  const isKidrove = eventTitle.toLowerCase().includes("kidrove") || eventTitle.toLowerCase().includes("competition");
-  const gradient = isKidrove 
-    ? "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)" 
-    : "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)";
-  const brandName = isKidrove ? "Kidrove" : "GEMA Platform";
-  const btnColor = isKidrove ? "#ea580c" : "#4f46e5";
+  const isKidrove = eventTitle.toLowerCase().includes("kidrove") || eventTitle.toLowerCase().includes("competition") || !eventTitle.toLowerCase().includes("gema");
+  const gradient = "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)";
+  const brandName = "Kidrove";
+  const btnColor = "#ea580c";
+
+  // Format medal nicely
+  let medalTitle = "Certificate of Participation";
+  let medalIcon = "🎖️";
+  if (medal) {
+    const norm = medal.toLowerCase();
+    if (norm.includes("gold")) {
+      medalTitle = "Gold Medal Winner";
+      medalIcon = "🥇";
+    } else if (norm.includes("silver")) {
+      medalTitle = "Silver Medal Winner";
+      medalIcon = "🥈";
+    } else if (norm.includes("bronze")) {
+      medalTitle = "Bronze Medal Winner";
+      medalIcon = "🥉";
+    } else {
+      medalTitle = medal.charAt(0).toUpperCase() + medal.slice(1);
+    }
+  }
 
   return `
     <!DOCTYPE html>
@@ -650,59 +667,125 @@ export function buildCertEmailHtml(
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1.0">
-      <title>Your Certificate</title>
+      <title>Your Official Certificate</title>
     </head>
-    <body style="font-family:'Helvetica Neue', Arial, sans-serif;line-height:1.6;color:#1e293b;background:#f8fafc;margin:0;padding:40px 20px;">
-      <div style="max-width:600px;margin:0 auto;background:white;border-radius:20px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.4);border:1px solid #1e293b;">
-        <div style="background:${gradient};color:white;padding:40px 30px;text-align:center;position:relative;">
-          ${medal ? `<div style="display:inline-block;background:rgba(0,0,0,0.2);padding:8px 16px;border-radius:30px;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:15px;border:1px solid rgba(255,255,255,0.2);">✨ ${medal} Medal Winner ✨</div>` : ''}
-          <h1 style="margin:0;font-size:32px;font-weight:800;letter-spacing:-0.5px;">🏆 Congratulations!</h1>
-          <p style="margin:12px 0 0;opacity:0.9;font-size:16px;">${medal ? `You have won a medal in the ${eventTitle}` : `You've earned a new certificate`}</p>
+    <body style="font-family:'Helvetica Neue', Arial, sans-serif;line-height:1.6;color:#1e293b;background:#f8fafc;margin:0;padding:40px 15px;">
+      <div style="max-width:620px;margin:0 auto;background:white;border-radius:24px;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,0.08);border:1px solid #e2e8f0;">
+        
+        <!-- Header Banner -->
+        <div style="background:${gradient};color:white;padding:45px 30px;text-align:center;position:relative;">
+          <div style="display:inline-block;background:rgba(255,255,255,0.22);backdrop-filter:blur(10px);padding:8px 20px;border-radius:30px;font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:15px;border:1px solid rgba(255,255,255,0.35);">
+            ${medalIcon} ${medalTitle}
+          </div>
+          <h1 style="margin:0;font-size:32px;font-weight:900;letter-spacing:-0.5px;">Congratulations! 🎨</h1>
+          <p style="margin:12px 0 0;opacity:0.95;font-size:16px;font-weight:500;">
+            Kidrove AI Art Competition 2026
+          </p>
         </div>
         
-        <div style="padding:40px;background:#ffffff;">
-          <h2 style="font-size:24px;font-weight:800;color:#0f172a;margin-top:0;">Hi ${name}!</h2>
-          <p style="font-size:16px;color:#475569;margin-bottom:30px;">
-            We are absolutely thrilled to present you with this official certificate for your incredible effort in <strong>${eventTitle}</strong>.
-            ${medal ? ` Outstanding work earning the <strong>${medal} Medal</strong>!` : ''}
+        <div style="padding:35px 30px;background:#ffffff;">
+          <h2 style="font-size:22px;font-weight:800;color:#0f172a;margin-top:0;">Dear ${name},</h2>
+          <p style="font-size:15px;color:#475569;margin-bottom:24px;line-height:1.7;">
+            We are proud to present your official Certificate for showcasing your imagination and creativity in the <strong>${eventTitle}</strong>.
+            ${medal ? `<br/><br/>🎉 Extraordinary congratulations on achieving the <strong>${medalTitle}</strong>!` : ''}
           </p>
           
-          <div style="background:#f8fafc;border-radius:16px;padding:25px;margin:30px 0;border:1px solid #e2e8f0;border-left:4px solid ${btnColor};">
-            <span style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:#64748b;font-weight:800;margin-bottom:15px;display:block;">Certificate Details</span>
+          <!-- Participant & Award Summary (Without Serial / Reference Number) -->
+          <div style="background:#f8fafc;border-radius:18px;padding:22px 24px;margin:25px 0;border:1px solid #e2e8f0;border-left:5px solid ${btnColor};">
+            <span style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#64748b;font-weight:800;margin-bottom:12px;display:block;">Certificate Information</span>
             <table style="width:100%;border-collapse:collapse;">
-              <tr><td style="padding:12px 0;border-bottom:1px dashed #cbd5e1;color:#64748b;font-weight:600;font-size:14px;width:40%;">Event</td><td style="padding:12px 0;border-bottom:1px dashed #cbd5e1;color:#0f172a;font-weight:800;font-size:14px;text-align:right;">${eventTitle}</td></tr>
-              ${medal ? `<tr><td style="padding:12px 0;border-bottom:1px dashed #cbd5e1;color:#64748b;font-weight:600;font-size:14px;">Medal</td><td style="padding:12px 0;border-bottom:1px dashed #cbd5e1;color:#f59e0b;font-weight:800;font-size:14px;text-align:right;">${medal} Medal</td></tr>` : ""}
-              ${serial ? `<tr><td style="padding:12px 0;color:#64748b;font-weight:600;font-size:14px;">Serial ID</td><td style="padding:12px 0;color:#0f172a;font-weight:800;font-size:14px;text-align:right;"><span style="background:#0f172a;color:${btnColor};padding:4px 10px;border-radius:6px;font-family:monospace;letter-spacing:1px;">${serial}</span></td></tr>` : ""}
+              <tr>
+                <td style="padding:10px 0;border-bottom:1px dashed #cbd5e1;color:#64748b;font-weight:600;font-size:14px;width:35%;">Participant</td>
+                <td style="padding:10px 0;border-bottom:1px dashed #cbd5e1;color:#0f172a;font-weight:800;font-size:14px;text-align:right;">${name}</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 0;border-bottom:1px dashed #cbd5e1;color:#64748b;font-weight:600;font-size:14px;">Competition</td>
+                <td style="padding:10px 0;border-bottom:1px dashed #cbd5e1;color:#0f172a;font-weight:800;font-size:14px;text-align:right;">${eventTitle}</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 0;color:#64748b;font-weight:600;font-size:14px;">Recognition</td>
+                <td style="padding:10px 0;color:#ea580c;font-weight:800;font-size:14px;text-align:right;">${medalIcon} ${medalTitle}</td>
+              </tr>
             </table>
           </div>
 
-          <div style="background:#f0fdf4;border-radius:12px;padding:20px;margin:30px 0;border:1px solid #bbf7d0;">
+          <div style="background:#f0fdf4;border-radius:14px;padding:16px 20px;margin:25px 0;border:1px solid #bbf7d0;">
             <p style="margin:0;font-size:14px;color:#166534;font-weight:600;line-height:1.5;">
-              📎 Your official high-resolution certificate is attached to this email as a PDF.
+              📎 Your high-resolution certificate with dynamic QR verification is attached as a PDF to this email.
             </p>
           </div>
 
           ${
             url
-              ? `<div style="text-align:center;margin:35px 0;">
-            <a href="${url}" style="display:inline-block;padding:14px 32px;background:${btnColor};color:white;text-decoration:none;border-radius:12px;font-weight:700;font-size:16px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);">Download Backup Copy</a>
+              ? `<div style="text-align:center;margin:30px 0;">
+            <a href="${url}" style="display:inline-block;padding:14px 34px;background:${btnColor};color:white;text-decoration:none;border-radius:12px;font-weight:800;font-size:15px;box-shadow:0 8px 18px rgba(234, 88, 12, 0.35);">Download Certificate PDF</a>
           </div>`
               : ""
           }
-          
+
           ${
             verifyUrl
-              ? `<div style="margin-top:35px;padding-top:20px;border-top:1px dashed #e2e8f0;text-align:center;">
-            <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;">Verify Authenticity</p>
-            <a href="${verifyUrl}" style="color:${btnColor};font-size:13px;word-break:break-all;">${verifyUrl}</a>
+              ? `<div style="margin-top:25px;padding-top:18px;border-top:1px dashed #e2e8f0;text-align:center;">
+            <p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;">Online QR Verification Link</p>
+            <a href="${verifyUrl}" style="color:${btnColor};font-size:13px;word-break:break-all;text-decoration:underline;">${verifyUrl}</a>
           </div>`
               : ""
           }
+
+          <!-- UPCOMING COMPETITIONS ADVERTISEMENT SECTION -->
+          <div style="margin-top:40px;padding-top:30px;border-top:2px dashed #e2e8f0;">
+            <div style="text-align:center;margin-bottom:20px;">
+              <span style="background:#fef3c7;color:#92400e;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;padding:5px 14px;border-radius:20px;display:inline-block;margin-bottom:8px;">Don't Miss Out</span>
+              <h3 style="margin:0;font-size:20px;font-weight:800;color:#0f172a;">Upcoming Competitions For You 🚀</h3>
+              <p style="margin:6px 0 0;font-size:13px;color:#64748b;">Showcase your talent in our next prestigious events and win exciting awards!</p>
+            </div>
+
+            <!-- Competition Card 1 -->
+            <div style="background:#fff7ed;border:1px solid #ffedd5;border-radius:16px;padding:18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <span style="font-size:11px;font-weight:800;color:#ea580c;text-transform:uppercase;letter-spacing:1px;">National Art Contest</span>
+                <h4 style="margin:4px 0 6px;font-size:15px;font-weight:800;color:#1e293b;">Eid Al Etihad National Day Art Competition 2026</h4>
+                <p style="margin:0;font-size:12px;color:#64748b;">Express love for the nation through vibrant colors, heritage and imagination.</p>
+              </div>
+              <div style="margin-left:15px;flex-shrink:0;">
+                <a href="https://kidrove.com/competitions/national-day-art-competition" style="display:inline-block;padding:10px 18px;background:#ea580c;color:white;text-decoration:none;border-radius:10px;font-weight:700;font-size:12px;white-space:nowrap;">Register Now</a>
+              </div>
+            </div>
+
+            <!-- Competition Card 2 -->
+            <div style="background:#f0f9ff;border:1px solid #e0f2fe;border-radius:16px;padding:18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <span style="font-size:11px;font-weight:800;color:#0284c7;text-transform:uppercase;letter-spacing:1px;">Oratory & Public Speaking</span>
+                <h4 style="margin:4px 0 6px;font-size:15px;font-weight:800;color:#1e293b;">Young Voices of the GCC 2027</h4>
+                <p style="margin:0;font-size:12px;color:#64748b;">Empowering young speakers and thought leaders across the Gulf to inspire the future.</p>
+              </div>
+              <div style="margin-left:15px;flex-shrink:0;">
+                <a href="https://kidrove.com/competitions/young-voices-of-the-gcc" style="display:inline-block;padding:10px 18px;background:#0284c7;color:white;text-decoration:none;border-radius:10px;font-weight:700;font-size:12px;white-space:nowrap;">Register Now</a>
+              </div>
+            </div>
+
+            <!-- Competition Card 3 -->
+            <div style="background:#faf5ff;border:1px solid #f3e8ff;border-radius:16px;padding:18px;display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <span style="font-size:11px;font-weight:800;color:#9333ea;text-transform:uppercase;letter-spacing:1px;">Video & Storytelling</span>
+                <h4 style="margin:4px 0 6px;font-size:15px;font-weight:800;color:#1e293b;">GCC Through My Lens — Reel Challenge 2027</h4>
+                <p style="margin:0;font-size:12px;color:#64748b;">Capture short creative reels telling unique stories about culture, innovation and life.</p>
+              </div>
+              <div style="margin-left:15px;flex-shrink:0;">
+                <a href="https://kidrove.com/competitions/gcc-reel-challenge" style="display:inline-block;padding:10px 18px;background:#9333ea;color:white;text-decoration:none;border-radius:10px;font-weight:700;font-size:12px;white-space:nowrap;">Register Now</a>
+              </div>
+            </div>
+
+          </div>
+          <!-- END UPCOMING COMPETITIONS -->
+
         </div>
-        <div style="background:#0f172a;padding:30px;text-align:center;color:#94a3b8;font-size:12px;border-top:1px solid #1e293b;">
-          <span style="font-weight:800;font-size:18px;color:white;letter-spacing:1px;margin-bottom:15px;display:block;">${brandName.toUpperCase()}</span>
-          <p style="margin:5px 0;">Inspiring the creators of tomorrow.</p>
-          <p style="margin:5px 0;">&copy; ${new Date().getFullYear()} ${brandName}. All rights reserved.</p>
+
+        <!-- Footer -->
+        <div style="background:#0f172a;padding:26px 20px;text-align:center;color:#94a3b8;font-size:12px;border-top:1px solid #1e293b;">
+          <span style="font-weight:800;font-size:16px;color:white;letter-spacing:1px;margin-bottom:8px;display:block;">${brandName.toUpperCase()}</span>
+          <p style="margin:4px 0;">Inspiring and celebrating the young creators of tomorrow.</p>
+          <p style="margin:4px 0;">&copy; ${new Date().getFullYear()} ${brandName}. All rights reserved.</p>
         </div>
       </div>
     </body>

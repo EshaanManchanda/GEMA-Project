@@ -27,7 +27,14 @@ export interface CertVerifyResult {
   valid?: boolean;
   serialNumber?: string;
   recipientName?: string;
+  recipientEmail?: string;
+  parentName?: string;
+  parentEmail?: string;
+  location?: string;
   eventTitle?: string;
+  competitionTitle?: string;
+  award?: string;
+  schoolName?: string;
   eventId?: { _id: string; title: string } | string;
   issuedAt?: string;
   status?: string;

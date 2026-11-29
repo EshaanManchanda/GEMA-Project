@@ -12,6 +12,7 @@ import competitionAPI, { CompetitionSubmitPayload } from '@/services/api/competi
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { CreditCard } from 'lucide-react';
+import { AI_ART_COMPETITION_GROUPS } from '@/constants/aiArtCompetitionWinners';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -573,7 +574,7 @@ export default function AiArtCompetitionPage() {
             </p>
           </div>
           <a href="#submit-entry" className="inline-flex items-center gap-2 text-[#F6B83F] font-bold text-sm hover:gap-3 transition-all relative z-10 uppercase tracking-wider">
-            Register Your Child <FiChevronRight />
+            View Competition Results <FiChevronRight />
           </a>
         </div>
 
@@ -713,7 +714,7 @@ export default function AiArtCompetitionPage() {
               {/* Buttons */}
               <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 items-center mb-12 w-full sm:w-auto">
                 <a href="#submit-entry" className="px-8 py-3.5 bg-amber-400 text-slate-950 font-bold rounded-full shadow-[0_0_20px_rgba(251,191,36,0.3)] hover:bg-amber-300 hover:scale-105 transition-all flex items-center justify-center gap-2 text-sm w-full sm:w-auto">
-                  <FiEdit2 className="text-lg" /> Submit Your Entry <FiChevronRight className="stroke-[3] text-lg ml-2" />
+                  <FiAward className="text-lg" /> View Results <FiChevronRight className="stroke-[3] text-lg ml-2" />
                 </a>
                 <a href="#competition-info" className="px-8 py-3.5 bg-transparent border border-slate-600 text-white font-semibold rounded-full hover:bg-slate-800 transition-all flex items-center justify-center gap-2 text-sm w-full sm:w-auto">
                   Learn More
@@ -985,7 +986,117 @@ export default function AiArtCompetitionPage() {
       </div>
 
       {/* ── Form Section ─────────────────────────────────────────────────── */}
+      {/* ── Winners Showcase Section ────────────────────────────────────────────── */}
       <div id="submit-entry" className="py-20 bg-[#0E1525] relative overflow-hidden">
+        <div className="absolute top-[-5%] right-[-10%] w-[50%] h-[50%] rounded-full bg-amber-500/15 blur-[150px] pointer-events-none" />
+        <div className="absolute bottom-[20%] left-[-15%] w-[60%] h-[60%] rounded-full bg-purple-500/15 blur-[150px] pointer-events-none" />
+
+        <div className="max-w-4xl mx-auto px-4 relative z-10">
+          <div className="text-center mb-14">
+            <span className="text-5xl">🏆</span>
+            <h2 className="text-3xl md:text-5xl font-black text-white mt-3 mb-4 tracking-tight">
+              Competition <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-300">Winners</span>
+            </h2>
+            <p className="text-slate-400 max-w-xl mx-auto text-sm md:text-base leading-relaxed">
+              Congratulations to all our brilliant young creators who brought their vision of &quot;If AI Could Draw My UAE...&quot; to life.
+            </p>
+          </div>
+
+          <div className="space-y-10">
+            {/* ── 1. Gold Medal Winners ─────────────────────────────────────────── */}
+            <div className="bg-gradient-to-b from-amber-500/15 via-amber-500/5 to-transparent border border-amber-500/30 rounded-3xl p-6 md:p-8 shadow-[0_0_40px_rgba(245,158,11,0.12)]">
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-amber-500/20">
+                <span className="text-3xl">🥇</span>
+                <div>
+                  <h3 className="text-2xl font-black text-amber-300 tracking-wide">Gold Medal Winners</h3>
+                  <p className="text-xs text-amber-200/70 font-medium">Rank 1 – 10 • Exceptional Creativity &amp; Prompt Engineering</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {[...AI_ART_COMPETITION_GROUPS.gold, ...AI_ART_COMPETITION_GROUPS.gold_no_email]
+                  .sort((a, b) => a.rank - b.rank)
+                  .map((student) => (
+                  <div
+                    key={student.rank}
+                    className="flex items-center gap-3.5 bg-slate-900/70 border border-amber-500/25 rounded-2xl p-3.5 hover:border-amber-400/50 transition-all shadow-sm"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-xs flex items-center justify-center shrink-0">
+                      #{student.rank}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-bold text-slate-100 truncate">{student.name}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ── 2. Silver Medal Winners ───────────────────────────────────────── */}
+            <div className="bg-gradient-to-b from-slate-400/15 via-slate-400/5 to-transparent border border-slate-400/30 rounded-3xl p-6 md:p-8 shadow-[0_0_40px_rgba(148,163,184,0.1)]">
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-400/20">
+                <span className="text-3xl">🥈</span>
+                <div>
+                  <h3 className="text-2xl font-black text-slate-200 tracking-wide">Silver Medal Winners</h3>
+                  <p className="text-xs text-slate-300/70 font-medium">Rank 11 – 20 • Outstanding Innovation &amp; Composition</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {[...AI_ART_COMPETITION_GROUPS.silver, ...AI_ART_COMPETITION_GROUPS.silver_no_email]
+                  .sort((a, b) => a.rank - b.rank)
+                  .map((student) => (
+                  <div
+                    key={student.rank}
+                    className="flex items-center gap-3.5 bg-slate-900/70 border border-slate-400/25 rounded-2xl p-3.5 hover:border-slate-300/50 transition-all shadow-sm"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-slate-300/20 border border-slate-300/40 text-slate-200 font-black text-xs flex items-center justify-center shrink-0">
+                      #{student.rank}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-bold text-slate-100 truncate">{student.name}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ── 3. Bronze Medal Winners ───────────────────────────────────────── */}
+            <div className="bg-gradient-to-b from-orange-500/15 via-orange-500/5 to-transparent border border-orange-500/30 rounded-3xl p-6 md:p-8 shadow-[0_0_40px_rgba(249,115,22,0.1)]">
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-orange-500/20">
+                <span className="text-3xl">🥉</span>
+                <div>
+                  <h3 className="text-2xl font-black text-orange-300 tracking-wide">Bronze Medal Winners</h3>
+                  <p className="text-xs text-orange-200/70 font-medium">Rank 21 – 30 • Impressive AI Artistic Expression</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {[...AI_ART_COMPETITION_GROUPS.bronze, ...AI_ART_COMPETITION_GROUPS.bronze_no_email]
+                  .sort((a, b) => a.rank - b.rank)
+                  .map((student) => (
+                  <div
+                    key={student.rank}
+                    className="flex items-center gap-3.5 bg-slate-900/70 border border-orange-500/25 rounded-2xl p-3.5 hover:border-orange-400/50 transition-all shadow-sm"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-orange-400/20 border border-orange-400/40 text-orange-300 font-black text-xs flex items-center justify-center shrink-0">
+                      #{student.rank}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-bold text-slate-100 truncate">{student.name}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 
+      // ═════════════════════════════════════════════════════════════════════════════
+      // REGISTRATION FORM (COMMENTED OUT AS COMPETITION SUBMISSIONS ARE CLOSED)
+      // ═════════════════════════════════════════════════════════════════════════════
+      */}
+      {false && (
+<div id="submit-entry-disabled" className="py-20 bg-[#0E1525] relative overflow-hidden">
         <div className="absolute top-[-5%] right-[-10%] w-[50%] h-[50%] rounded-full bg-blue-500/15 blur-[150px] pointer-events-none" />
         <div className="absolute bottom-[20%] left-[-15%] w-[60%] h-[60%] rounded-full bg-amber-500/15 blur-[150px] pointer-events-none" />
 
@@ -1305,7 +1416,7 @@ export default function AiArtCompetitionPage() {
 
                 {/* ── Step 6: Payment ──────────────────────────────────── */}
                 {currentStep === 6 && (
-                  <div className="bg-[#0B1220] border border-slate-700/40 rounded-3xl p-8 max-w-lg mx-auto mt-6" id="submit-entry">
+                  <div className="bg-[#0B1220] border border-slate-700/40 rounded-3xl p-8 max-w-lg mx-auto mt-6" id="submit-entry-disabled">
                     <div className="flex flex-col items-center text-center">
                       <div className="w-16 h-16 bg-amber-500/10 rounded-full flex items-center justify-center mb-4">
                         <CreditCard className="w-8 h-8 text-amber-500" />
@@ -1520,6 +1631,7 @@ export default function AiArtCompetitionPage() {
           <p className="text-center text-slate-400 text-xs mt-6 select-none">Step {currentStep} of {STEPS.length}</p>
         </div>
       </div>
+      )}
 
       {/* ── WhatsApp Contact Card ────────────────────────────────────────── */}
       <div className="max-w-4xl mx-auto px-4 relative z-10 mt-2 mb-20 md:mb-28">

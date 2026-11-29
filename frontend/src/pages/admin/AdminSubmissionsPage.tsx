@@ -1909,8 +1909,10 @@ function CompetitionTab() {
                     >
                         <option value="">All Statuses</option>
                         <option value="pending">Pending</option>
+                        <option value="under_review">Under Review</option>
                         <option value="approved">Approved</option>
                         <option value="winner">Winner</option>
+                        <option value="rejected">Rejected</option>
                         <option value="disqualified">Disqualified</option>
                     </select>
                     <select
@@ -2064,12 +2066,12 @@ function CompetitionTab() {
                                             {new Date(sub.createdAt).toLocaleDateString()}
                                         </td>
                                         <td className="px-4 py-3">
-                                            <div className="flex justify-end gap-1">
+                                            <div className="flex items-center justify-end gap-1.5">
                                                 {selectedCompetition !== 'ai-art' && (!sub.artwork?.title && !sub.story?.title && !sub.reel?.title || sub.status === 'pending') && (
                                                     <button
                                                         onClick={() => handleSendReminder(sub)}
                                                         disabled={sendingReminderId === sub._id}
-                                                        className="p-1.5 rounded-lg hover:bg-amber-50 text-amber-600 transition-colors disabled:opacity-50"
+                                                        className="p-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-colors disabled:opacity-50 shadow-xs"
                                                         title="Send reminder email with submission link & reference number"
                                                     >
                                                         <Send className={`w-4 h-4 ${sendingReminderId === sub._id ? 'animate-pulse' : ''}`} />
@@ -2077,8 +2079,8 @@ function CompetitionTab() {
                                                 )}
                                                 <button
                                                     onClick={() => setSelectedSubmission(sub)}
-                                                    className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600 transition-colors"
-                                                    title="View"
+                                                    className="p-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors shadow-xs"
+                                                    title="View Submission Details"
                                                 >
                                                     <Eye className="w-4 h-4" />
                                                 </button>
@@ -2087,8 +2089,8 @@ function CompetitionTab() {
                                                         if (!confirm('Delete this submission?')) return;
                                                         await handleDelete(sub._id);
                                                     }}
-                                                    className="p-1.5 rounded-lg hover:bg-red-50 text-red-500 transition-colors"
-                                                    title="Delete"
+                                                    className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition-colors shadow-xs"
+                                                    title="Delete Submission"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>

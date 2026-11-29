@@ -82,3 +82,13 @@ docker/*.local.env
 # Server audit reports contain host/user details: never commit
 deployment/audit/report*.txt
 deployment/audit/kidrove-audit-*.txt
+
+# Release artifacts & packaging
+release-out/
+kidrove-*.tar.gz
+kidrove-*.tar.gz.sha256
+*.tar.gz
+*.tar.gz.sha256
+backend/uploads/
+build-release.ps1
+
