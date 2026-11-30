@@ -203,18 +203,18 @@ export const AI_ART_COMPETITION_GROUPS = {
     },
     {
       "rank": 29,
-      "name": "venkata ishaan reddy dorigillu",
-      "email": "bonshwetareddy@gmail.com",
-      "school": "st marys catholic high school (Dubai)",
-      "grade": "3.0",
+      "name": "BURHANUDDIN HOZEFA ROSHAN BAR",
+      "email": "fatemad2528@gmail.com",
+      "school": "MSB PVT SCHOOL (Dubai)",
+      "grade": "5.0",
       "certificateType": "bronze-medal"
     },
     {
       "rank": 30,
-      "name": "Kavivarman Gokul Krithika",
-      "email": "gokul131991@gmail.com",
-      "school": "Our Own English High School Al Ain (Abu Dhabi)",
-      "grade": "1.0",
+      "name": "Husaina Nagarwala",
+      "email": "hatimnagarwala@live.in",
+      "school": "MSB Private School",
+      "grade": "5.0",
       "certificateType": "bronze-medal"
     }
   ],
