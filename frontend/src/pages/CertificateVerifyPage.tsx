@@ -134,6 +134,16 @@ ${currentUrl}
         }
       }
 
+      // Always copy the message text to clipboard first so WhatsApp Android/iOS users can instantly paste the text alongside the PDF
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        try {
+          await navigator.clipboard.writeText(shareBody);
+          toast.success('Certificate message copied! Paste it in chat alongside your file 📋', { duration: 4000 });
+        } catch (clipErr) {
+          console.warn('Clipboard write failed:', clipErr);
+        }
+      }
+
       // Check if navigator.share with files is supported
       if (
         typeof navigator !== 'undefined' &&
