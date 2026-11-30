@@ -725,9 +725,21 @@ export function buildCertEmailHtml(
 
           ${
             verifyUrl
-              ? `<div style="margin-top:25px;padding-top:18px;border-top:1px dashed #e2e8f0;text-align:center;">
-            <p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;">Online QR Verification Link</p>
-            <a href="${verifyUrl}" style="color:${btnColor};font-size:13px;word-break:break-all;text-decoration:underline;">${verifyUrl}</a>
+              ? `<!-- Share Your Achievement -->
+          <div style="margin-top:25px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:22px;text-align:center;">
+            <p style="margin:0 0 6px;font-size:14px;font-weight:800;color:#0f172a;letter-spacing:0.5px;">
+              🎉 Share Your Achievement
+            </p>
+            <p style="margin:0 0 16px;font-size:12px;color:#64748b;">
+              Share your verified certificate with proud family, friends, and your community:
+            </p>
+            <div>
+              <a href="${verifyUrl}"
+                 target="_blank"
+                 style="display:inline-block;padding:12px 28px;background:linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);color:white;text-decoration:none;border-radius:12px;font-weight:800;font-size:14px;box-shadow:0 6px 16px rgba(234, 88, 12, 0.25);">
+                🔗 Share Achievement
+              </a>
+            </div>
           </div>`
               : ""
           }

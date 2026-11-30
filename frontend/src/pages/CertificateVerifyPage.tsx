@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { certificateAPI, type CertVerifyResult } from '../services/api/reviewLinkAPI';
+import { Share2, Check, Copy } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 const getMedalBadge = (award?: string) => {
   const norm = (award || '').toLowerCase().replace(/[-_]/g, ' ');
@@ -46,11 +48,92 @@ const CertificateVerifyPage: React.FC = () => {
       .finally(() => setLoading(false));
   }, [serialNumber]);
 
+  const [copied, setCopied] = useState(false);
+
   const medal = getMedalBadge(result?.award || result?.certificateTypeSlug);
+
+  const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
+  
+  // Clean competition title (removes messy sub-quotes like ("IF AI COULD DRAW MY UAE..."))
+  const rawComp = result?.competitionTitle || result?.eventTitle || 'Kidrove AI Art Competition 2026';
+  const cleanComp = rawComp.replace(/\s*\([^)]*\)/g, '').trim();
+
+  const studentName = result?.recipientName || 'Our Student';
+  const schoolName = result?.schoolName ? result.schoolName.trim() : '';
+  const locationText = result?.location ? result.location.trim() : '';
+
+  // Tailored rich content depending on whether they won a medal or participation
+  const isGold = medal.title.toLowerCase().includes('gold');
+  const isSilver = medal.title.toLowerCase().includes('silver');
+  const isBronze = medal.title.toLowerCase().includes('bronze');
+
+  let awardHeadline = `🌟 *Hearty Congratulations to ${studentName}!*`;
+  let awardDetail = `We are super thrilled to announce that *${studentName}* ${schoolName ? `from *${schoolName}*` : ''} ${locationText ? `(${locationText})` : ''} has been awarded the official *Certificate of Participation* in the prestigious *${cleanComp}*! 🎨🖌️\n\nA wonderful display of creative talent and imagination!`;
+
+  if (isGold) {
+    awardHeadline = `🥇 *Tremendous Achievement! Gold Medal Winner!*`;
+    awardDetail = `Huge congratulations to *${studentName}* ${schoolName ? `from *${schoolName}*` : ''} ${locationText ? `(${locationText})` : ''} for securing the prestigious 🥇 *GOLD MEDAL* in the *${cleanComp}*! 🏆✨\n\nOutstanding artistic vision, innovative creativity, and brilliant AI artwork!`;
+  } else if (isSilver) {
+    awardHeadline = `🥈 *Outstanding Achievement! Silver Medal Winner!*`;
+    awardDetail = `Proud to celebrate *${studentName}* ${schoolName ? `from *${schoolName}*` : ''} ${locationText ? `(${locationText})` : ''} for winning the prestigious 🥈 *SILVER MEDAL* in the *${cleanComp}*! 🎨✨\n\nExemplary imagination, creative brilliance, and exceptional artistic execution!`;
+  } else if (isBronze) {
+    awardHeadline = `🥉 *Remarkable Achievement! Bronze Medal Winner!*`;
+    awardDetail = `Warmest congratulations to *${studentName}* ${schoolName ? `from *${schoolName}*` : ''} ${locationText ? `(${locationText})` : ''} for achieving the prestigious 🥉 *BRONZE MEDAL* in the *${cleanComp}*! 🎨🌟\n\nInspiring talent, incredible dedication, and artistic excellence!`;
+  }
+
+  // Full enriched message for sharing
+  const shareBody = `${awardHeadline}
+
+${awardDetail}
+
+📜 *View & Verify Official Certificate:*
+${currentUrl}
+
+#KidRove #AIArtCompetition #YoungArtists #Achievement #ProudMoment`;
+
+  const shareTitle = `${studentName} — ${medal.title} | ${cleanComp}`;
+
+  const handleCopyLink = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(shareBody).then(() => {
+        setCopied(true);
+        toast.success('Certificate details & link copied!');
+        setTimeout(() => setCopied(false), 2500);
+      }).catch(() => {
+        toast.error('Failed to copy link');
+      });
+    }
+  };
+
+  const handleNativeShare = async () => {
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: shareBody,
+        });
+      } catch (err: any) {
+        if (err?.name !== 'AbortError') {
+          handleCopyLink();
+        }
+      }
+    } else {
+      handleCopyLink();
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center border border-slate-100">
+        {/* KidRove Brand Logo */}
+        <div className="flex justify-center mb-4">
+          <img
+            src="/assets/images/Kidrove-log-new.png"
+            alt="KidRove Logo"
+            className="h-10 w-auto object-contain"
+          />
+        </div>
+
         <h1 className="text-2xl font-bold text-gray-900 mb-1">Certificate Verification</h1>
         <p className="text-xs text-gray-500 mb-6 uppercase tracking-wider font-semibold">Official Authenticity Portal</p>
 
@@ -95,6 +178,19 @@ const CertificateVerifyPage: React.FC = () => {
 
             <div className="text-xs text-gray-400 font-medium">
               Verified by Kidrove Official Digital Registry
+            </div>
+
+            {/* ── Social Share Section ───────────────────────────── */}
+            <div className="pt-4 border-t border-slate-100">
+              {/* Universal Native Share (triggers Phone Share Sheet: WhatsApp, Instagram, Quick Share, etc.) */}
+              <button
+                type="button"
+                onClick={handleNativeShare}
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm shadow-md transition-all active:scale-[0.98]"
+              >
+                <Share2 className="w-4 h-4" />
+                <span>Share Achievement</span>
+              </button>
             </div>
           </div>
         )}
