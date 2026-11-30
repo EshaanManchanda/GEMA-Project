@@ -23,6 +23,7 @@ import { canStaffAccessVendor, resolveStaffVendorId } from "../../../utils/vendo
 
 import { toCsv, safeReportFilename } from "../../../utils/csv.utils";
 import { canViewCertificate } from "../../../utils/certificateAccess";
+import { signedUploadUrl } from "../../../utils/uploadAccess";
 
 // ─── Guards ───────────────────────────────────────────────────────────────────
 
@@ -354,7 +355,7 @@ export const verifyCertificate = async (req: Request, res: Response, next: NextF
       status: { $ne: "revoked" },
     })
       .populate("eventId", "title")
-      .select("serialNumber recipient status issuedAt eventId certificateTypeSlug competitionSlug competitionTitle data");
+      .select("serialNumber recipient status issuedAt eventId certificateTypeSlug competitionSlug competitionTitle data pdfUrl");
 
     if (!certificate) {
       return res.status(200).json({ success: true, data: { valid: false } });
@@ -366,6 +367,15 @@ export const verifyCertificate = async (req: Request, res: Response, next: NextF
     const parentName = certificate.data?.parentName || certificate.data?.parent_name || certificate.data?.guardian_name || "";
     const parentEmail = certificate.data?.parentEmail || certificate.data?.parent_email || "";
     const location = certificate.data?.location || certificate.data?.emirate || certificate.data?.place || certificate.data?.city || "";
+
+    let pdfUrl: string | undefined;
+    if (certificate.pdfUrl) {
+      try {
+        pdfUrl = signedUploadUrl(certificate.pdfUrl);
+      } catch {
+        pdfUrl = certificate.pdfUrl;
+      }
+    }
 
     res.status(200).json({
       success: true,
@@ -383,6 +393,7 @@ export const verifyCertificate = async (req: Request, res: Response, next: NextF
         award,
         issuedAt: certificate.issuedAt,
         status: certificate.status,
+        pdfUrl,
       },
     });
   } catch (error) { next(error); }

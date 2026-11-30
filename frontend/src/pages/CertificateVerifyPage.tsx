@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { certificateAPI, type CertVerifyResult } from '../services/api/reviewLinkAPI';
-import { Share2, Check, Copy } from 'lucide-react';
+import { Share2, Check, Copy, Loader2, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const getMedalBadge = (award?: string) => {
@@ -49,6 +49,7 @@ const CertificateVerifyPage: React.FC = () => {
   }, [serialNumber]);
 
   const [copied, setCopied] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   const medal = getMedalBadge(result?.award || result?.certificateTypeSlug);
 
@@ -106,19 +107,61 @@ ${currentUrl}
   };
 
   const handleNativeShare = async () => {
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      try {
+    if (sharing) return;
+    setSharing(true);
+
+    try {
+      let fileToShare: File | null = null;
+
+      // If certificate has an accessible file URL (PDF or image), fetch it to attach to the share sheet
+      if (result?.pdfUrl && typeof fetch !== 'undefined') {
+        try {
+          const resp = await fetch(result.pdfUrl);
+          if (resp.ok) {
+            const blob = await resp.blob();
+            const mimeType = blob.type || 'application/pdf';
+            const ext = mimeType.includes('png')
+              ? 'png'
+              : mimeType.includes('jpeg') || mimeType.includes('jpg')
+              ? 'jpg'
+              : 'pdf';
+            const safeStudent = studentName.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const fileName = `Kidrove_${safeStudent}_Certificate.${ext}`;
+            fileToShare = new File([blob], fileName, { type: mimeType });
+          }
+        } catch (fetchErr) {
+          console.warn('Could not fetch certificate file for sharing, proceeding with text:', fetchErr);
+        }
+      }
+
+      // Check if navigator.share with files is supported
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.share &&
+        fileToShare &&
+        typeof (navigator as any).canShare === 'function' &&
+        (navigator as any).canShare({ files: [fileToShare] })
+      ) {
+        await navigator.share({
+          title: shareTitle,
+          text: shareBody,
+          files: [fileToShare],
+        });
+      } else if (typeof navigator !== 'undefined' && navigator.share) {
+        // Fallback to native share with text + verified link
         await navigator.share({
           title: shareTitle,
           text: shareBody,
         });
-      } catch (err: any) {
-        if (err?.name !== 'AbortError') {
-          handleCopyLink();
-        }
+      } else {
+        handleCopyLink();
       }
-    } else {
-      handleCopyLink();
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        handleCopyLink();
+      }
+    } finally {
+      setSharing(false);
     }
   };
 
@@ -186,10 +229,20 @@ ${currentUrl}
               <button
                 type="button"
                 onClick={handleNativeShare}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm shadow-md transition-all active:scale-[0.98]"
+                disabled={sharing}
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:opacity-75 text-white font-bold text-sm shadow-md transition-all active:scale-[0.98]"
               >
-                <Share2 className="w-4 h-4" />
-                <span>Share Achievement</span>
+                {sharing ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Preparing Share...</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-4 h-4" />
+                    <span>Share Achievement</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
