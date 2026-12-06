@@ -313,6 +313,20 @@ export const WinterCampTab: React.FC = () => {
                                 </div>
                             )}
 
+                            {(selectedReg as any).selectedSchedules && (selectedReg as any).selectedSchedules.length > 0 && (
+                                <div>
+                                    <span className="text-xs uppercase font-bold text-gray-400 block mb-1">Selected Schedule Timings</span>
+                                    <div className="space-y-1.5">
+                                        {(selectedReg as any).selectedSchedules.map((sch: any, i: number) => (
+                                            <div key={i} className="px-2.5 py-1.5 rounded bg-emerald-50 text-emerald-900 text-xs border border-emerald-100 flex items-center justify-between gap-2">
+                                                <span className="font-semibold">{sch.eventTitle}</span>
+                                                <span className="text-emerald-700 font-medium">{sch.scheduleLabel}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
                             {selectedReg.interests && selectedReg.interests.length > 0 && (
                                 <div>
                                     <span className="text-xs uppercase font-bold text-gray-400 block mb-1">Focus Areas</span>

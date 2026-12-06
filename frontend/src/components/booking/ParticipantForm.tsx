@@ -795,30 +795,6 @@ const ParticipantForm: React.FC<ParticipantFormProps> = ({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Experience Level (Optional)
-                  </label>
-                  <select
-                    value={(getRegistrationFieldValue(index, "experienceLevel") as string) || ""}
-                    onChange={(e) =>
-                      updateOnlineRegistrationData(
-                        index,
-                        "experienceLevel",
-                        "Experience Level",
-                        "dropdown",
-                        e.target.value,
-                      )
-                    }
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                  >
-                    <option value="">Select your experience level (Optional)</option>
-                    <option value="beginner">Beginner</option>
-                    <option value="intermediate">Intermediate</option>
-                    <option value="advanced">Advanced</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Questions for Instructor (Optional)
                   </label>
                   <textarea

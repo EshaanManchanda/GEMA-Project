@@ -35,6 +35,7 @@ export const registerWinterCamp = async (
       grade,
       city,
       selectedPrograms,
+      selectedSchedules,
       eventIds,
       interests,
       message,
@@ -50,10 +51,23 @@ export const registerWinterCamp = async (
       .filter(Boolean)
       .slice(0, MAX_PROGRAMS);
 
-    if (!asText(studentName) || !resolvedEmail || !asText(grade)) {
+    const schedulesInput = Array.isArray(selectedSchedules)
+      ? selectedSchedules
+          .filter((s: any) => s && typeof s.eventTitle === "string" && typeof s.scheduleLabel === "string")
+          .slice(0, MAX_PROGRAMS)
+          .map((s: any) => ({
+            eventId: typeof s.eventId === "string" ? s.eventId.trim() : undefined,
+            eventTitle: s.eventTitle.trim(),
+            scheduleId: typeof s.scheduleId === "string" ? s.scheduleId.trim() : undefined,
+            scheduleLabel: s.scheduleLabel.trim(),
+            scheduleDate: s.scheduleDate ? new Date(s.scheduleDate) : undefined,
+          }))
+      : [];
+
+    if (!asText(studentName) || !resolvedEmail || !resolvedPhone || !asText(grade)) {
       res.status(400).json({
         success: false,
-        message: "Student name, email, and grade are required.",
+        message: "Student name, email, contact number, and grade are required.",
       });
       return;
     }
@@ -66,6 +80,7 @@ export const registerWinterCamp = async (
       grade: grade.trim(),
       city: city ? city.trim() : undefined,
       selectedPrograms: programs,
+      selectedSchedules: schedulesInput,
       interests: Array.isArray(interests) ? interests : [],
       message: message ? message.trim() : undefined,
       status: WinterCampStatus.PENDING,
@@ -154,10 +169,27 @@ export const registerWinterCamp = async (
 
           if (matchedEvents.length > 0) {
             for (const ev of matchedEvents) {
-              const schedule = Array.isArray(ev.dateSchedule) && ev.dateSchedule.length > 0
-                ? ev.dateSchedule[0]
-                : null;
-              const scheduleDate = schedule?.startDate || schedule?.date || new Date();
+              const userSelected = schedulesInput.find(
+                (s) =>
+                  (s.eventId && s.eventId === String(ev._id)) ||
+                  s.eventTitle.toLowerCase() === String(ev.title).toLowerCase()
+              );
+
+              const matchedSchedule =
+                userSelected?.scheduleId && Array.isArray(ev.dateSchedule)
+                  ? ev.dateSchedule.find((sch: any) => String(sch._id) === userSelected.scheduleId)
+                  : null;
+
+              const schedule =
+                matchedSchedule ||
+                (Array.isArray(ev.dateSchedule) && ev.dateSchedule.length > 0
+                  ? ev.dateSchedule[0]
+                  : null);
+              const scheduleDate =
+                schedule?.startDate ||
+                schedule?.date ||
+                userSelected?.scheduleDate ||
+                new Date();
 
               orderItems.push({
                 eventId: ev._id,

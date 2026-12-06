@@ -7,6 +7,14 @@ export enum WinterCampStatus {
   CANCELLED = "cancelled",
 }
 
+export interface ISelectedSchedule {
+  eventId?: string;
+  eventTitle: string;
+  scheduleId?: string;
+  scheduleLabel: string;
+  scheduleDate?: Date;
+}
+
 export interface IWinterCampRegistration extends Document {
   studentName: string;
   studentEmail?: string;
@@ -15,6 +23,7 @@ export interface IWinterCampRegistration extends Document {
   grade: string;
   city?: string;
   selectedPrograms: string[];
+  selectedSchedules?: ISelectedSchedule[];
   interests?: string[];
   message?: string;
   status: WinterCampStatus;
@@ -55,6 +64,18 @@ const WinterCampRegistrationSchema = new Schema<IWinterCampRegistration>(
     },
     selectedPrograms: {
       type: [String],
+      default: [],
+    },
+    selectedSchedules: {
+      type: [
+        {
+          eventId: { type: String, trim: true },
+          eventTitle: { type: String, required: true, trim: true },
+          scheduleId: { type: String, trim: true },
+          scheduleLabel: { type: String, required: true, trim: true },
+          scheduleDate: { type: Date },
+        },
+      ],
       default: [],
     },
     interests: {

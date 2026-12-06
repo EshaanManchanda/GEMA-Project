@@ -8,6 +8,7 @@ import { AuthRequest } from "../types/index";
 import { getFileUrl, getFileInfo } from "../middleware/upload";
 import { transformEventResponse, PRIVATE_EVENT_FIELDS } from "../utils/event.utils";
 import { collectionSyncService } from "../services/collection-sync.service";
+import homepageService from "../services/homepage.service";
 import logger from "../config/logger";
 import { escapeRegex } from "../utils/regexHelpers";
 
@@ -440,6 +441,8 @@ export const createCollection = async (
       `Created collection: ${collection.title} with ID: ${collection._id}`,
     );
 
+    await homepageService.invalidateCache();
+
     res.status(201).json({
       success: true,
       message: "Collection created successfully",
@@ -563,6 +566,8 @@ export const updateCollection = async (
 
     logger.info(`Updated collection: ${collection.title}`);
 
+    await homepageService.invalidateCache();
+
     res.status(200).json({
       success: true,
       message: "Collection updated successfully",
@@ -614,6 +619,8 @@ export const deleteCollection = async (
       logger.info(`Deactivated collection: ${collection.title}`);
     }
 
+    await homepageService.invalidateCache();
+
     res.status(200).json({
       success: true,
       message: permanent === 'true' ? "Collection permanently deleted" : "Collection deleted successfully",
@@ -660,6 +667,8 @@ export const addEventToCollection = async (
 
     logger.info(`Added event ${eventId} to collection: ${collection.title}`);
 
+    await homepageService.invalidateCache();
+
     res.status(200).json({
       success: true,
       message: "Event added to collection successfully",
@@ -699,6 +708,8 @@ export const removeEventFromCollection = async (
     logger.info(
       `Removed event ${eventId} from collection: ${collection.title}`,
     );
+
+    await homepageService.invalidateCache();
 
     res.status(200).json({
       success: true,
@@ -908,6 +919,8 @@ export const bulkUpdateCollections = async (
       { $set: filteredUpdateData },
     );
 
+    await homepageService.invalidateCache();
+
     res.status(200).json({
       success: true,
       message: `${result.modifiedCount} collections updated successfully`,
@@ -1004,6 +1017,8 @@ export const createCollectionWithFiles = async (
     logger.info(
       `Created collection: ${collection.title} with ID: ${collection._id}`,
     );
+
+    await homepageService.invalidateCache();
 
     res.status(201).json({
       success: true,
@@ -1155,6 +1170,8 @@ export const updateCollectionWithFiles = async (
     }
 
     logger.info(`Updated collection: ${collection.title}`);
+
+    await homepageService.invalidateCache();
 
     res.status(200).json({
       success: true,

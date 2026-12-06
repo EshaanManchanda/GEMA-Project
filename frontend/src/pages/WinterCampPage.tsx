@@ -13,7 +13,15 @@ import { toast } from 'react-hot-toast';
 import { WINTER_CAMP_EVENTS, WINTER_CAMP_FAQS } from '../data/winterCamp';
 import winterCampAPI from '../services/api/winterCampAPI';
 import collectionsAPI from '../services/api/collectionsAPI';
+import eventsAPI from '../services/api/eventsAPI';
+import EventDatePicker from '../components/ui/EventDatePicker';
 import SEO from '../components/common/SEO';
+
+interface SelectedScheduleInfo {
+  scheduleId?: string;
+  scheduleLabel: string;
+  scheduleDate?: string;
+}
 
 interface FetchedEventCard {
   _id: string;
@@ -25,6 +33,7 @@ interface FetchedEventCard {
   duration: string;
   url: string;
   bgColor: string;
+  dateSchedule?: any[];
 }
 
 const WinterCampPage: React.FC = () => {
@@ -32,6 +41,10 @@ const WinterCampPage: React.FC = () => {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [events, setEvents] = useState<FetchedEventCard[]>([]);
   const [loadingEvents, setLoadingEvents] = useState<boolean>(true);
+  const [loadingSchedules, setLoadingSchedules] = useState<Record<string, boolean>>({});
+  const [fetchedEventIds, setFetchedEventIds] = useState<Record<string, boolean>>({});
+  const [selectedDates, setSelectedDates] = useState<Record<string, Date | null>>({});
+  const [selectedTimeSlots, setSelectedTimeSlots] = useState<Record<string, any | null>>({});
 
   // Category badge color cyclical map
   const getBadgeStyle = (idx: number) => {
@@ -99,7 +112,8 @@ const WinterCampPage: React.FC = () => {
               grades: formatGrades(ev),
               duration: formatDuration(ev),
               url: fullUrl,
-              bgColor: getBadgeStyle(index)
+              bgColor: getBadgeStyle(index),
+              dateSchedule: Array.isArray(ev.dateSchedule) ? ev.dateSchedule : []
             };
           });
 
@@ -148,22 +162,101 @@ const WinterCampPage: React.FC = () => {
     grade: '',
     city: '',
     selectedPrograms: [] as string[],
+    selectedSchedules: {} as Record<string, SelectedScheduleInfo>,
     message: ''
   });
 
-  const handleProgramToggle = (title: string) => {
+  const formatScheduleOption = (sch: any): string => {
+    const rawDate = sch?.startDate || sch?.date;
+    const datePart = rawDate
+      ? new Date(rawDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      : '';
+    const timePart = sch?.startTime && sch?.endTime
+      ? `${sch.startTime} - ${sch.endTime}`
+      : sch?.startTime || '';
+    return [datePart, timePart].filter(Boolean).join(' • ') || 'Scheduled Session';
+  };
+
+  const handleProgramToggle = async (ev: FetchedEventCard) => {
+    const title = ev.title;
+    const isRemoving = form.selectedPrograms.includes(title);
+
+    setForm(prev => {
+      const nextPrograms = isRemoving
+        ? prev.selectedPrograms.filter(t => t !== title)
+        : [...prev.selectedPrograms, title];
+      const nextSchedules = { ...prev.selectedSchedules };
+      if (isRemoving) {
+        delete nextSchedules[title];
+      }
+      return {
+        ...prev,
+        selectedPrograms: nextPrograms,
+        selectedSchedules: nextSchedules,
+      };
+    });
+
+    if (isRemoving) {
+      setSelectedDates(prev => {
+        const next = { ...prev };
+        delete next[title];
+        return next;
+      });
+      setSelectedTimeSlots(prev => {
+        const next = { ...prev };
+        delete next[title];
+        return next;
+      });
+    }
+
+    if (!isRemoving && !fetchedEventIds[ev._id] && ev._id && !ev._id.startsWith('fallback-')) {
+      try {
+        setLoadingSchedules(prev => ({ ...prev, [title]: true }));
+        const res = await eventsAPI.getEventById(ev._id);
+        const fetchedEv = res?.event || res?.data?.event || res;
+        const schedules = Array.isArray(fetchedEv?.dateSchedule) ? fetchedEv.dateSchedule : [];
+        setFetchedEventIds(prev => ({ ...prev, [ev._id]: true }));
+        if (schedules.length > 0) {
+          setEvents(prev =>
+            prev.map(item => (item._id === ev._id ? { ...item, dateSchedule: schedules } : item))
+          );
+        }
+      } catch (err) {
+        console.warn(`Could not fetch schedules for ${title}:`, err);
+      } finally {
+        setLoadingSchedules(prev => ({ ...prev, [title]: false }));
+      }
+    }
+  };
+
+  const handleScheduleSelect = (courseTitle: string, scheduleIdOrIdx: string, schedules: any[]) => {
+    const matched = schedules.find((s, idx) => String(s._id || idx) === scheduleIdOrIdx);
+    if (!matched) {
+      setForm(prev => {
+        const next = { ...prev.selectedSchedules };
+        delete next[courseTitle];
+        return { ...prev, selectedSchedules: next };
+      });
+      return;
+    }
+    const rawDate = matched.startDate || matched.date;
     setForm(prev => ({
       ...prev,
-      selectedPrograms: prev.selectedPrograms.includes(title)
-        ? prev.selectedPrograms.filter(t => t !== title)
-        : [...prev.selectedPrograms, title]
+      selectedSchedules: {
+        ...prev.selectedSchedules,
+        [courseTitle]: {
+          scheduleId: matched._id ? String(matched._id) : undefined,
+          scheduleLabel: formatScheduleOption(matched),
+          scheduleDate: rawDate ? new Date(rawDate).toISOString() : undefined,
+        },
+      },
     }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!form.studentName || !form.email || !form.grade) {
+    if (!form.studentName || !form.email || !form.phone || !form.grade) {
       toast.error('Please complete all required fields (*)');
       return;
     }
@@ -182,6 +275,21 @@ const WinterCampPage: React.FC = () => {
         })
         .filter(Boolean) as string[];
 
+      const selectedSchedulesPayload = form.selectedPrograms
+        .map(title => {
+          const sch = form.selectedSchedules[title];
+          if (!sch) return null;
+          const matched = events.find(e => e.title === title);
+          return {
+            eventId: matched?._id && !matched._id.startsWith('fallback-') ? matched._id : undefined,
+            eventTitle: title,
+            scheduleId: sch.scheduleId,
+            scheduleLabel: sch.scheduleLabel,
+            scheduleDate: sch.scheduleDate,
+          };
+        })
+        .filter(Boolean);
+
       const res = await winterCampAPI.register({
         studentName: form.studentName,
         email: form.email,
@@ -192,6 +300,7 @@ const WinterCampPage: React.FC = () => {
         grade: form.grade,
         city: form.city,
         selectedPrograms: form.selectedPrograms,
+        selectedSchedules: selectedSchedulesPayload,
         eventIds: selectedEventIds,
         message: form.message
       });
@@ -207,6 +316,7 @@ const WinterCampPage: React.FC = () => {
           grade: '',
           city: '',
           selectedPrograms: [],
+          selectedSchedules: {},
           message: ''
         });
       } else {
@@ -384,10 +494,11 @@ const WinterCampPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                    Contact Number (Optional)
+                    Contact Number <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="tel"
+                    required
                     value={form.phone}
                     onChange={e => setForm({ ...form, phone: e.target.value })}
                     placeholder="+971 50 123 4567"
@@ -424,7 +535,7 @@ const WinterCampPage: React.FC = () => {
                       <button
                         type="button"
                         key={i}
-                        onClick={() => handleProgramToggle(ev.title)}
+                        onClick={() => handleProgramToggle(ev)}
                         className={`p-3 rounded-lg text-left text-xs font-bold border transition-all flex items-start gap-2 ${isSelected
                           ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
                           : 'bg-white text-slate-700 border-slate-200 hover:border-sky-300'
@@ -440,6 +551,167 @@ const WinterCampPage: React.FC = () => {
                   })}
                 </div>
               </div>
+
+              {/* Per-Course Schedule Timing Selection */}
+              {form.selectedPrograms.length > 0 && (
+                <div className="space-y-3 p-4 bg-sky-50/70 rounded-xl border border-sky-200">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-sky-900">
+                    Select Schedule Timing(s)
+                  </label>
+                  {form.selectedPrograms.map((courseTitle) => {
+                    const matchedEvent = events.find(e => e.title === courseTitle);
+                    const allSchedules = matchedEvent?.dateSchedule || [];
+                    const trialSchedules = allSchedules.filter((sch: any) =>
+                      sch.isFreeSession === true ||
+                      sch.price === 0 ||
+                      (typeof sch.sessionType === 'string' && sch.sessionType.toLowerCase().includes('trial')) ||
+                      (typeof sch.scheduleType === 'string' && sch.scheduleType.toLowerCase().includes('trial'))
+                    );
+                    const schedules = trialSchedules.length > 0 ? trialSchedules : allSchedules;
+                    const isLoading = loadingSchedules[courseTitle];
+                    const selectedInfo = form.selectedSchedules[courseTitle];
+
+                    return (
+                      <div key={courseTitle} className="bg-white p-3.5 rounded-xl border border-sky-100 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="text-xs font-bold text-slate-800">{courseTitle}</div>
+                          {selectedInfo?.scheduleLabel && (
+                            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                              {selectedInfo.scheduleLabel}
+                            </span>
+                          )}
+                        </div>
+                        {isLoading ? (
+                          <p className="text-xs text-slate-500">Loading available trial timings...</p>
+                        ) : schedules.length > 0 ? (
+                          (() => {
+                            const allSlots = schedules.flatMap((sch: any) =>
+                              Array.isArray(sch.timeSlots) && sch.timeSlots.length > 0
+                                ? sch.timeSlots
+                                : sch.startTime
+                                  ? [
+                                      {
+                                        _id: sch._id,
+                                        startTime: sch.startTime,
+                                        endTime: sch.endTime || '',
+                                        availableSeats: sch.availableSeats ?? sch.totalSeats ?? 100,
+                                        unlimitedSeats: sch.unlimitedSeats,
+                                        price: sch.price ?? 0,
+                                      },
+                                    ]
+                                  : []
+                            );
+                            const normalizedSchedules = schedules.map((sch: any) => ({
+                              ...sch,
+                              timeSlots:
+                                Array.isArray(sch.timeSlots) && sch.timeSlots.length > 0
+                                  ? sch.timeSlots
+                                  : allSlots,
+                            }));
+                            const formatTime12h = (t: string) => {
+                              if (!t || !t.includes(':')) return t;
+                              const [h, m] = t.split(':').map(Number);
+                              const ampm = h >= 12 ? 'PM' : 'AM';
+                              const h12 = h % 12 || 12;
+                              return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+                            };
+
+                            return (
+                              <div className="space-y-3">
+                                <div className="max-w-sm mx-auto">
+                                  <EventDatePicker
+                                    dateSchedules={normalizedSchedules}
+                                    selectedDate={selectedDates[courseTitle] || null}
+                                    onDateSelect={(date) => {
+                                      setSelectedDates(prev => ({ ...prev, [courseTitle]: date }));
+                                      setSelectedTimeSlots(prev => ({ ...prev, [courseTitle]: null }));
+                                      if (!date) {
+                                        setForm(prev => {
+                                          const next = { ...prev.selectedSchedules };
+                                          delete next[courseTitle];
+                                          return { ...prev, selectedSchedules: next };
+                                        });
+                                      }
+                                    }}
+                                    showTimeSlotPicker={false}
+                                    showDateSummary={false}
+                                    bookingType="intro"
+                                  />
+                                </div>
+
+                                {selectedDates[courseTitle] && allSlots.length > 0 && (
+                                  <div className="flex flex-wrap justify-center gap-2.5">
+                                    {allSlots.map((slot: any, idx: number) => {
+                                      const slotKey = String(slot._id || `${slot.startTime}-${idx}`);
+                                      const activeSlot = selectedTimeSlots[courseTitle];
+                                      const isSelected =
+                                        activeSlot &&
+                                        (activeSlot._id
+                                          ? String(activeSlot._id) === String(slot._id)
+                                          : activeSlot.startTime === slot.startTime && activeSlot.endTime === slot.endTime);
+                                      const isUnlimited = slot.unlimitedSeats || (slot.availableSeats ?? 0) >= 999999;
+
+                                      return (
+                                        <button
+                                          key={slotKey}
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedTimeSlots(prev => ({ ...prev, [courseTitle]: slot }));
+                                            const chosenDate = selectedDates[courseTitle];
+                                            const dateText = chosenDate
+                                              ? chosenDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                                              : '';
+                                            const timeText = slot.startTime && slot.endTime
+                                              ? `${formatTime12h(slot.startTime)} – ${formatTime12h(slot.endTime)}`
+                                              : formatTime12h(slot.startTime || 'Scheduled Session');
+                                            const label = [dateText, timeText].filter(Boolean).join(' • ');
+                                            setForm(prev => ({
+                                              ...prev,
+                                              selectedSchedules: {
+                                                ...prev.selectedSchedules,
+                                                [courseTitle]: {
+                                                  scheduleId: slot._id ? String(slot._id) : undefined,
+                                                  scheduleLabel: label,
+                                                  scheduleDate: chosenDate ? chosenDate.toISOString() : undefined,
+                                                },
+                                              },
+                                            }));
+                                          }}
+                                          className={`p-3.5 rounded-xl border text-left transition-all flex items-start justify-between gap-3 ${
+                                            isSelected
+                                              ? 'border-blue-500 bg-blue-50/40 ring-1 ring-blue-500/30 shadow-sm'
+                                              : 'border-slate-200 bg-white hover:border-blue-300'
+                                          }`}
+                                        >
+                                          <div className="space-y-1.5">
+                                            <div className="text-sm font-semibold text-slate-900 leading-snug">
+                                              {formatTime12h(slot.startTime)}
+                                              {slot.endTime ? ` – ${formatTime12h(slot.endTime)}` : ''} · GMT+4
+                                            </div>
+                                            <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-600">
+                                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                              <span>{isUnlimited ? 'Unlimited' : `${slot.availableSeats} seats`}</span>
+                                            </div>
+                                          </div>
+                                          <span className="text-sm font-semibold text-emerald-600 flex-shrink-0">
+                                            Free
+                                          </span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()
+                        ) : (
+                          <p className="text-xs text-slate-500">Flexible / To be confirmed</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* City (Optional) */}
               <div>
@@ -573,7 +845,7 @@ const WinterCampPage: React.FC = () => {
                     <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-2">
                       <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
                         <span className="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                        <span>1st Dec to 31st Jan</span>
+                        <span>2 Weeks | 10 Classes</span>
                       </div>
                     </div>
                   </div>
