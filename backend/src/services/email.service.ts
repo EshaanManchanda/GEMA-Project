@@ -879,9 +879,9 @@ class EmailService {
             <p style="margin:8px 0 0;opacity:0.9;font-size:15px;">${brand.appName}</p>
           </div>
 
-          <div style="background:white;padding:28px 24px;border-radius:0 0 12px 12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-            <p style="font-size:17px;">Hi <strong>${options.firstName}</strong>!</p>
-            <p style="color:#475569;">${hasOnlineTickets && !hasOfflineTickets ? "Your online session booking is confirmed! Our team will contact you shortly with your joining details and session link." : "Your tickets are confirmed and ready to use. Find all your ticket details below."}</p>
+          <div style="background:white;padding:32px 26px;border-radius:0 0 14px 14px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
+            <p style="font-size:18px;margin:0 0 12px 0;color:#0f172a;">Hi <strong>${options.firstName}</strong>!</p>
+            <p style="font-size:16px;line-height:1.65;color:#334155;margin:0 0 22px 0;">${hasOnlineTickets && !hasOfflineTickets ? "Your online session booking is confirmed! Our team will contact you shortly with your joining details and session link." : "Your tickets are confirmed and ready to use. Find all your ticket details below."}</p>
 
             ${ticketsHtml}
 

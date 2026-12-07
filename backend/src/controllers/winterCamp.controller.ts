@@ -462,8 +462,8 @@ export const registerWinterCamp = async (
             ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin:20px 0;">
                 <h3 style="margin:0 0 10px 0;font-size:15px;color:#0f172a;font-weight:800;">🔗 Enroll in the Full Program</h3>
                 ${couponBadgesHtml}
-                <p style="margin:12px 0 8px 0;font-size:13px;color:#475569;">Explore &amp; book your Winter Camp courses:</p>
-                <a href="${frontendBaseUrl}/winter-camp" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;">View Winter Camp Courses →</a>
+                <p style="margin:12px 0 8px 0;font-size:13px;color:#475569;">Explore &amp; book your Winter Camps:</p>
+                <a href="${frontendBaseUrl}/collections/winter-camps" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;">View Winter Camp Courses →</a>
               </div>`
             : "";
 
