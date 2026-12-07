@@ -1,10 +1,11 @@
-import React, { useMemo, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react';
+import { Link } from 'react-router-dom';
 import { FadeIn, ScrollReveal } from '@/components/animations';
 import { useSelector } from 'react-redux';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { getFullProfile } from '@/store/slices/authSlice';
 import TrendingNearYou from '@/components/client/TrendingNearYou';
-import RecommendedForYou from '@/components/client/RecommendedForYou';
+import collectionsAPI from '@/services/api/collectionsAPI';
 import CollectionSection from '@/components/client/CollectionSection';
 import CollectionPills from '@/components/client/CollectionPills';
 import BannerCarousel from '@/components/client/BannerCarousel';
@@ -56,6 +57,18 @@ const HomePage: React.FC = () => {
 
   // Only block on homepage query (critical data)
   const isLoading = homepageLoading;
+
+  const [outdoorEvents, setOutdoorEvents] = useState<any[]>([]);
+
+  useEffect(() => {
+    collectionsAPI
+      .getCollectionById('outdoor-experiences')
+      .then((res) => {
+        const list = res?.collection?.events || [];
+        setOutdoorEvents(Array.isArray(list) ? list.slice(0, 9) : []);
+      })
+      .catch(() => setOutdoorEvents([]));
+  }, []);
 
   // Extract data from combined response with fallbacks
   // Cast to ApiEvent[] because useHomepageQuery returns API shape
@@ -205,10 +218,78 @@ const HomePage: React.FC = () => {
           />
         )}
 
-        {/* Recommended For You — only for logged-in users; backend returns
-            empty until the user has view/favorite/order signal, so the
-            component itself hides when there's nothing to personalize. */}
-        {isAuthenticated && <RecommendedForYou />}
+        {/* Outdoor Experiences Showcase (replaces Recommended For You) */}
+        {outdoorEvents.length > 0 && (
+          <section className="py-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                  <span className="inline-block text-xs font-bold tracking-widest uppercase text-sky-700 bg-sky-100 px-3 py-1 rounded-full border border-sky-200 mb-2">
+                    Open-Air Adventures
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                    🌿 Beyond the Classroom
+                  </h2>
+                  <p className="text-sm text-slate-600 mt-1">
+                    Curated outdoor camps, nature trails, and active weekend experiences
+                  </p>
+                </div>
+                <Link
+                  to="/collections/outdoor-experiences"
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-700 hover:text-sky-800 whitespace-nowrap"
+                >
+                  View All →
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {outdoorEvents.map((ev: any, index: number) => {
+                  const img =
+                    Array.isArray(ev.images) && ev.images[0]
+                      ? ev.images[0]
+                      : ev.featuredImage || 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80';
+                  const url = `/events/${ev.slug || ev._id}`;
+                  return (
+                    <a
+                      key={ev._id || index}
+                      href={url}
+                      className="group bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl hover:border-sky-300 transition-all duration-300 overflow-hidden flex flex-col justify-between h-full"
+                    >
+                      <div className="relative h-48 overflow-hidden bg-slate-100">
+                        <img
+                          src={img}
+                          alt={ev.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                          <span className="text-white text-xs font-bold flex items-center gap-1.5">
+                            View Event Page →
+                          </span>
+                        </div>
+                      </div>
+                      <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                          <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md border bg-sky-50 text-sky-800 border-sky-200">
+                            {ev.category || 'Adventure'}
+                          </span>
+                          <h3 className="font-extrabold text-slate-800 text-lg mt-3 group-hover:text-sky-600 transition-colors leading-snug line-clamp-2">
+                            {ev.title}
+                          </h3>
+                        </div>
+                        <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-2">
+                          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                            <span>{ev.location?.city || 'UAE'}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Trending Near You — only for logged-in users with a saved city */}
         {nearYouCity && <TrendingNearYou city={nearYouCity} />}

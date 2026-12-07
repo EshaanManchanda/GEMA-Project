@@ -611,22 +611,22 @@ const EventCardStats: React.FC<EventCardStatsProps> = ({
 
   return (
     <div className="flex items-center justify-between text-xs text-gray-700 mb-3">
-      {viewsCount && (
+      {Boolean(viewsCount) && (
         <div className="flex items-center gap-1">
           <FaEye className="text-blue-500" />
           <span>{formatViewCount(viewsCount)}</span>
         </div>
       )}
-      {rating && (
+      {Boolean(rating) && (
         <div className="flex items-center gap-1">
           <FaStar className="text-yellow-500" />
-          <span>{formatRating(rating)}</span>
-          {reviewsCount && (
+          <span>{formatRating(rating!)}</span>
+          {Boolean(reviewsCount) && (
             <span className="text-gray-700">({reviewsCount})</span>
           )}
         </div>
       )}
-      {bookingsCount && (
+      {Boolean(bookingsCount) && (
         <div className="flex items-center gap-1">
           <span className="text-green-600 font-medium">{formatBookingCount(bookingsCount)}</span>
         </div>
