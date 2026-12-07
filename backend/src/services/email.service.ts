@@ -869,30 +869,34 @@ class EmailService {
       <html><head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1.0">
-        <title>Your Tickets — ${brand.appName}</title>
+        <title>${hasOnlineTickets && !hasOfflineTickets ? `Booking Confirmed — ${brand.appName}` : `Your Tickets — ${brand.appName}`}</title>
       </head>
       <body style="font-family:Arial,sans-serif;line-height:1.6;color:#1e293b;background:#f8fafc;margin:0;padding:0;">
         <div style="max-width:600px;margin:0 auto;padding:24px;">
 
-          <div style="background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 100%);color:white;padding:28px 24px;text-align:center;border-radius:12px 12px 0 0;">
-            <h1 style="margin:0;font-size:26px;">🎫 Your Tickets Are Ready!</h1>
+          <div style="background:linear-gradient(135deg,#0284c7 0%,#4f46e5 100%);color:white;padding:28px 24px;text-align:center;border-radius:12px 12px 0 0;">
+            <h1 style="margin:0;font-size:26px;">${hasOnlineTickets && !hasOfflineTickets ? "✅ Booking Confirmed!" : "🎫 Your Tickets Are Ready!"}</h1>
             <p style="margin:8px 0 0;opacity:0.9;font-size:15px;">${brand.appName}</p>
           </div>
 
           <div style="background:white;padding:28px 24px;border-radius:0 0 12px 12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
             <p style="font-size:17px;">Hi <strong>${options.firstName}</strong>!</p>
-            <p style="color:#475569;">Your tickets are confirmed and ready to use. Find all your ticket details below.</p>
+            <p style="color:#475569;">${hasOnlineTickets && !hasOfflineTickets ? "Your online session booking is confirmed! Our team will contact you shortly with your joining details and session link." : "Your tickets are confirmed and ready to use. Find all your ticket details below."}</p>
 
             ${ticketsHtml}
 
             <div style="background:#f0fdf4;border-radius:8px;padding:18px;margin:20px 0;">
               <p style="margin:0 0 10px;font-weight:700;color:#166534;font-size:15px;">📋 Important Information</p>
               <ul style="margin:0;padding-left:20px;color:#15803d;font-size:14px;">
-                <li>Save this email — it contains your entry tickets</li>
-                ${hasOfflineTickets ? "<li>Arrive 15 minutes early with valid ID</li>" : ""}
-                ${hasOnlineTickets ? "<li>Test your device and internet connection before joining</li>" : ""}
-                <li>Each QR code is unique — do not share or duplicate</li>
-                <li>Contact support if you need to transfer or cancel</li>
+                ${hasOnlineTickets && !hasOfflineTickets
+                  ? `<li>Our team will contact you shortly with your session link and joining details</li>
+                     <li>Test your device and internet connection before joining</li>
+                     <li>Contact support if you need to reschedule or have any questions</li>`
+                  : `<li>Save this email — it contains your entry tickets</li>
+                     ${hasOfflineTickets ? "<li>Arrive 15 minutes early with valid ID</li>" : ""}
+                     ${hasOnlineTickets ? "<li>Test your device and internet connection before joining</li>" : ""}
+                     <li>Each QR code is unique — do not share or duplicate</li>
+                     <li>Contact support if you need to transfer or cancel</li>`}
               </ul>
             </div>
           </div>
@@ -906,7 +910,9 @@ class EmailService {
 
     await this.sendEmail({
       to: options.to,
-      subject: `Your Tickets — ${brand.appName}`,
+      subject: hasOnlineTickets && !hasOfflineTickets
+        ? `Booking Confirmed — ${brand.appName}`
+        : `Your Tickets — ${brand.appName}`,
       html,
       attachments: options.attachments,
     });

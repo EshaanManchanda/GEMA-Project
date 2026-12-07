@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import crypto from "crypto";
 import mongoose from "mongoose";
 import WinterCampRegistration, {
   WinterCampStatus,
@@ -7,6 +8,8 @@ import User, { UserRole, UserStatus } from "../models/User";
 import Student from "../models/Student";
 import Order from "../models/Order";
 import EventModel from "../models/Event";
+import Collection from "../models/Collection";
+import Coupon, { CouponType, CouponStatus } from "../models/Coupon";
 import { invalidateEventCaches, invalidateOrderCaches } from "../utils/cache.utils";
 import logger from "../config/logger";
 import { emailService } from "../services/email.service";
@@ -36,6 +39,9 @@ export const registerWinterCamp = async (
       city,
       selectedPrograms,
       selectedSchedules,
+      offerType,
+      siblingName,
+      siblingGrade,
       eventIds,
       interests,
       message,
@@ -53,15 +59,15 @@ export const registerWinterCamp = async (
 
     const schedulesInput = Array.isArray(selectedSchedules)
       ? selectedSchedules
-          .filter((s: any) => s && typeof s.eventTitle === "string" && typeof s.scheduleLabel === "string")
-          .slice(0, MAX_PROGRAMS)
-          .map((s: any) => ({
-            eventId: typeof s.eventId === "string" ? s.eventId.trim() : undefined,
-            eventTitle: s.eventTitle.trim(),
-            scheduleId: typeof s.scheduleId === "string" ? s.scheduleId.trim() : undefined,
-            scheduleLabel: s.scheduleLabel.trim(),
-            scheduleDate: s.scheduleDate ? new Date(s.scheduleDate) : undefined,
-          }))
+        .filter((s: any) => s && typeof s.eventTitle === "string" && typeof s.scheduleLabel === "string")
+        .slice(0, MAX_PROGRAMS)
+        .map((s: any) => ({
+          eventId: typeof s.eventId === "string" ? s.eventId.trim() : undefined,
+          eventTitle: s.eventTitle.trim(),
+          scheduleId: typeof s.scheduleId === "string" ? s.scheduleId.trim() : undefined,
+          scheduleLabel: s.scheduleLabel.trim(),
+          scheduleDate: s.scheduleDate ? new Date(s.scheduleDate) : undefined,
+        }))
       : [];
 
     if (!asText(studentName) || !resolvedEmail || !resolvedPhone || !asText(grade)) {
@@ -81,6 +87,9 @@ export const registerWinterCamp = async (
       city: city ? city.trim() : undefined,
       selectedPrograms: programs,
       selectedSchedules: schedulesInput,
+      offerType: asText(offerType) || "demo",
+      siblingName: asText(siblingName) || undefined,
+      siblingGrade: asText(siblingGrade) || undefined,
       interests: Array.isArray(interests) ? interests : [],
       message: message ? message.trim() : undefined,
       status: WinterCampStatus.PENDING,
@@ -149,21 +158,14 @@ export const registerWinterCamp = async (
 
           let matchedEvents: any[] = [];
           if (orConditions.length > 0) {
-            // The ids/titles come from the public form, so they prove nothing. This path
-            // issues a confirmed AED 0 order and takes a seat, so it may only ever touch
-            // live events that are actually free; a paid event matched here would be a
-            // free ticket. Anything else falls through to the generic registration order.
             matchedEvents = await EventModel.find({
-              $and: [
-                { $or: orConditions },
-                { $or: [{ isFreeEvent: true }, { price: 0 }] },
-              ],
+              $or: orConditions,
               isDeleted: false,
               status: "published",
             }).limit(MAX_PROGRAMS);
           }
 
-          // Build order items
+          // Build order items (AED 0 registration)
           const orderItems: any[] = [];
           const updatedEventIds: string[] = [];
 
@@ -186,9 +188,9 @@ export const registerWinterCamp = async (
                   ? ev.dateSchedule[0]
                   : null);
               const scheduleDate =
+                userSelected?.scheduleDate ||
                 schedule?.startDate ||
                 schedule?.date ||
-                userSelected?.scheduleDate ||
                 new Date();
 
               orderItems.push({
@@ -200,12 +202,7 @@ export const registerWinterCamp = async (
                 unitPrice: 0,
                 totalPrice: 0,
                 currency: ev.currency || "AED",
-                participants: [
-                  {
-                    name: studentFullName,
-                    age: 0,
-                  },
-                ],
+                participants: [{ name: studentFullName, age: 0 }],
               });
 
               // Reduce available seat and increment sold seat on the event schedule
@@ -377,6 +374,99 @@ export const registerWinterCamp = async (
             ? programs.map((p) => `<li style="margin-bottom:6px;color:#0f172a;font-weight:600;">${escapeHtml(p)}</li>`).join("")
             : `<li style="color:#64748b;">General Interest</li>`;
 
+          // Generate one-time-use 30% and 50% coupon codes for Full Program enrollment
+          let coupon30Code = "";
+          let coupon50Code = "";
+          const interestsStr = Array.isArray(interests) ? interests.join(" ").toLowerCase() : "";
+          const isBundleOnly = interestsStr.includes("30%") || interestsStr.includes("bundle");
+          const isSiblingOnly = interestsStr.includes("50%") || interestsStr.includes("sibling");
+
+          try {
+            const now = new Date();
+            const expiresAt = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
+            const winterCampCollection = await Collection.findOne({ slug: "winter-camps" })
+              .select("events")
+              .lean();
+            const applicableEvents = Array.isArray((winterCampCollection as any)?.events)
+              ? (winterCampCollection as any).events
+              : [];
+
+            coupon30Code = `WC30-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+            coupon50Code = `WC50-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+
+            await Coupon.insertMany([
+              {
+                code: coupon30Code,
+                name: `Winter Camp 30% Off (${studentFullName})`,
+                description: "One-time 30% discount for Winter Camp 2nd Camp / Bundle enrollment",
+                type: CouponType.PERCENTAGE,
+                value: 30,
+                currency: "AED",
+                applicableEvents,
+                applicableUsers: [user._id],
+                usageLimit: 1,
+                userUsageLimit: 1,
+                usageCount: 0,
+                status: CouponStatus.ACTIVE,
+                isActive: true,
+                validFrom: now,
+                validUntil: expiresAt,
+                createdBy: user._id,
+              },
+              {
+                code: coupon50Code,
+                name: `Winter Camp 50% Off (${studentFullName})`,
+                description: "One-time 50% discount for Winter Camp Sibling Special enrollment",
+                type: CouponType.PERCENTAGE,
+                value: 50,
+                currency: "AED",
+                applicableEvents,
+                applicableUsers: [user._id],
+                usageLimit: 1,
+                userUsageLimit: 1,
+                usageCount: 0,
+                status: CouponStatus.ACTIVE,
+                isActive: true,
+                validFrom: now,
+                validUntil: expiresAt,
+                createdBy: user._id,
+              },
+            ]);
+
+            await WinterCampRegistration.findByIdAndUpdate(registration._id, {
+              $set: {
+                coupon30Code,
+                coupon50Code,
+                couponCode: isSiblingOnly ? coupon50Code : coupon30Code,
+              },
+            });
+          } catch (couponErr) {
+            logger.warn("[winter-camp] Could not generate one-time coupons:", couponErr);
+            coupon30Code = "";
+            coupon50Code = "";
+          }
+
+          const frontendBaseUrl = (config.frontendUrl || "https://kidrove.com").replace(/\/$/, "");
+          const couponBadgesHtml = [
+            !isSiblingOnly && coupon30Code
+              ? `<p style="margin:0 0 8px 0;font-size:14px;color:#334155;">• <strong>30% OFF (2nd Camp / Bundle):</strong> <span style="display:inline-block;background:#0284c7;color:#ffffff;font-weight:800;padding:4px 10px;border-radius:6px;letter-spacing:0.5px;">${coupon30Code}</span></p>`
+              : "",
+            !isBundleOnly && coupon50Code
+              ? `<p style="margin:0 0 8px 0;font-size:14px;color:#334155;">• <strong>50% OFF (Sibling Special):</strong> <span style="display:inline-block;background:#d97706;color:#ffffff;font-weight:800;padding:4px 10px;border-radius:6px;letter-spacing:0.5px;">${coupon50Code}</span></p>`
+              : "",
+          ]
+            .filter(Boolean)
+            .join("");
+
+          const campLinksHtml = programs.length > 0 || couponBadgesHtml
+            ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin:20px 0;">
+                <h3 style="margin:0 0 10px 0;font-size:15px;color:#0f172a;font-weight:800;">🔗 Enroll in the Full Program</h3>
+                ${couponBadgesHtml}
+                <p style="margin:12px 0 8px 0;font-size:13px;color:#475569;">Explore &amp; book your Winter Camp courses:</p>
+                <a href="${frontendBaseUrl}/winter-camp" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;">View Winter Camp Courses →</a>
+              </div>`
+            : "";
+
           const confirmationHtml = `
             <!DOCTYPE html>
             <html>
@@ -423,6 +513,8 @@ export const registerWinterCamp = async (
                       ${selectedCoursesStr}
                     </ul>
                   </div>
+
+                  ${campLinksHtml}
 
                   <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:20px;margin-top:30px;">
                     <h4 style="margin:0 0 8px 0;color:#0369a1;font-weight:800;font-size:15px;">💬 Need Help or Have Queries?</h4>

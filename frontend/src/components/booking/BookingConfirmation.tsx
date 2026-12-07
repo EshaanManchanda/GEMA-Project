@@ -86,18 +86,27 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
   // Use order data from backend if available.
   // Prefer currentBooking.unitPrice (server-authoritative), then lockedUnitPrice
   // stored at schedule-selection time, then fall back to event base price.
-  const unitPrice = currentBooking?.unitPrice
+  const unitPrice = (currentBooking?.unitPrice && currentBooking.unitPrice > 0 ? currentBooking.unitPrice : null)
     ?? (bookingFlow as any).lockedUnitPrice
-    ?? event.price;
-  const subtotal = unitPrice * participants.length;
-  const discount = currentBooking?.discountAmount
-    ?? (currentBooking as any)?.couponDiscount
+    ?? event.price
     ?? 0;
+  const subtotal = unitPrice * participants.length;
+  const discount = (currentBooking?.discountAmount && currentBooking.discountAmount > 0 ? currentBooking.discountAmount : null)
+    ?? ((currentBooking as any)?.couponDiscount > 0 ? (currentBooking as any).couponDiscount : null)
+    ?? ((bookingFlow as any).couponDiscountAmount > 0 ? (bookingFlow as any).couponDiscountAmount : 0);
   // legacy — only non-zero on bookings that predate service-fee removal
   const serviceFee = currentBooking?.serviceFee ?? 0;
-  const vat = currentBooking?.vatAmount ?? 0;
-  const total = currentBooking?.totalAmount
-    ?? (subtotal - discount + serviceFee + vat);
+  const serverHasDiscount = (currentBooking?.discountAmount ?? 0) > 0 || ((currentBooking as any)?.couponDiscount ?? 0) > 0;
+  const vat = serverHasDiscount
+    ? (currentBooking?.vatAmount ?? 0)
+    : discount > 0
+      ? Number((((Math.max(0, subtotal - discount)) * 5) / 100).toFixed(2))
+      : (currentBooking?.vatAmount ?? 0);
+  const total = serverHasDiscount
+    ? (currentBooking?.totalAmount ?? (subtotal - discount + serviceFee + vat))
+    : discount > 0
+      ? Number((Math.max(0, subtotal - discount) + serviceFee + vat).toFixed(2))
+      : (currentBooking?.totalAmount ?? (subtotal - discount + serviceFee + vat));
 
   // Handle sharing
   const handleShare = async () => {
@@ -220,48 +229,43 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Button
-          variant="primary"
-          onClick={handleDownloadTickets}
-          disabled={isDownloading}
-          leftIcon={<Download className="w-4 h-4" />}
-          fullWidth
-        >
-          {isDownloading ? 'Preparing…' : 'Download Tickets'}
-        </Button>
+      <div className="space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Button
+            variant="primary"
+            onClick={handleDownloadTickets}
+            disabled={isDownloading}
+            leftIcon={<Download className="w-4 h-4" />}
+            fullWidth
+            className="py-3 rounded-xl"
+          >
+            {isDownloading ? 'Preparing…' : 'Download Tickets'}
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={handleViewQRDetails}
+            leftIcon={<QrCode className="w-4 h-4" />}
+            fullWidth
+            className="py-3 rounded-xl"
+            disabled={bookingData.status !== 'confirmed' || isQRLoading}
+          >
+            {bookingData.status === 'confirmed'
+              ? (isQRLoading ? 'Loading QR…' : 'View QR Details')
+              : 'QR Code (Pending Confirmation)'}
+          </Button>
+        </div>
 
         {/* The joining link is private to people who booked, so it is not part of the public event
             data. It is in the confirmation email and on the booking in My Bookings. */}
         {event.venueType === 'Online' && (
-          <p className="flex items-center justify-center px-4 py-3 bg-green-50 text-green-800 rounded-lg text-sm text-center">
-            <Video className="w-5 h-5 mr-2 shrink-0" />
+          <div className="flex items-center justify-center gap-2.5 px-4 py-3 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl text-sm">
+            <Video className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
-              Online event: your joining details are in your confirmation email and under{' '}
-              <Link to="/bookings" className="font-medium underline">My Bookings</Link>.
+              Online event: our team will contact you shortly with your joining details and session link.
             </span>
-          </p>
+          </div>
         )}
-
-        <Button
-          variant="outline"
-          onClick={handleViewQRDetails}
-          leftIcon={<QrCode className="w-4 h-4" />}
-          fullWidth
-          disabled={bookingData.status !== 'confirmed' || isQRLoading}
-        >
-          {bookingData.status === 'confirmed'
-            ? (isQRLoading ? 'Loading QR…' : 'View QR Details')
-            : 'QR Code (Pending Confirmation)'}
-        </Button>
-        <Button
-          variant="outline"
-          onClick={handleShare}
-          leftIcon={<Share2 className="w-4 h-4" />}
-          fullWidth
-        >
-          Share Event
-        </Button>
       </div>
 
 
@@ -389,37 +393,37 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
             </div>
 
             {/* Payment Summary */}
-            <div className="space-y-3">
-              <h4 className="font-semibold">Payment Details</h4>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span>Subtotal ({participants.length} × {event.currency} {unitPrice.toFixed(2)})</span>
-                  <span>{event.currency} {subtotal.toFixed(2)}</span>
+            <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-100">
+              <h4 className="font-semibold text-slate-900">Payment Details</h4>
+              <div className="space-y-2.5 text-sm">
+                <div className="flex justify-between items-center gap-4">
+                  <span className="text-slate-600">Subtotal ({participants.length} × {event.currency} {unitPrice.toFixed(2)})</span>
+                  <span className="font-medium text-slate-900 shrink-0 whitespace-nowrap">{event.currency} {subtotal.toFixed(2)}</span>
                 </div>
                 {discount > 0 && (
-                  <div className="flex justify-between text-green-600">
+                  <div className="flex justify-between items-center gap-4 text-emerald-600">
                     <span>Coupon Discount{currentBooking?.couponCode ? ` (${currentBooking.couponCode})` : bookingFlow.couponCode ? ` (${bookingFlow.couponCode})` : ''}</span>
-                    <span>-{event.currency} {discount.toFixed(2)}</span>
+                    <span className="font-medium shrink-0 whitespace-nowrap">-{event.currency} {discount.toFixed(2)}</span>
                   </div>
                 )}
                 {serviceFee > 0 && (
-                  <div className="flex justify-between">
-                    <span>Service Fee</span>
-                    <span>{event.currency} {serviceFee.toFixed(2)}</span>
+                  <div className="flex justify-between items-center gap-4">
+                    <span className="text-slate-600">Service Fee</span>
+                    <span className="font-medium text-slate-900 shrink-0 whitespace-nowrap">{event.currency} {serviceFee.toFixed(2)}</span>
                   </div>
                 )}
-                <div className="flex justify-between">
-                  <span>VAT</span>
-                  <span>{event.currency} {vat.toFixed(2)}</span>
+                <div className="flex justify-between items-center gap-4">
+                  <span className="text-slate-600">VAT</span>
+                  <span className="font-medium text-slate-900 shrink-0 whitespace-nowrap">{event.currency} {vat.toFixed(2)}</span>
                 </div>
-                <div className="border-t pt-2">
-                  <div className="flex justify-between font-semibold">
+                <div className="border-t border-slate-200 pt-2.5">
+                  <div className="flex justify-between items-center gap-4 font-bold text-slate-900">
                     <span>Total Paid</span>
-                    <span>{event.currency} {total.toFixed(2)}</span>
+                    <span className="shrink-0 whitespace-nowrap">{event.currency} {total.toFixed(2)}</span>
                   </div>
                 </div>
               </div>
-              <div className="text-xs text-gray-500 mt-2">
+              <div className="text-xs text-slate-400 pt-1 break-all">
                 Transaction ID: {bookingData.transactionId}
               </div>
             </div>

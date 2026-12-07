@@ -186,42 +186,24 @@ const HomePage: React.FC = () => {
           <CitiesSection />
         </Suspense>
 
-        {/* Carousel Layout - Best Price Tickets */}
-        <CollectionSection
-          badge="Best Price"
-          badgeColor="rgba(var(--color-primary-500), 0.1)"
-          title="☀️ Best-Price Tickets to Make the Most of the Sunshine!"
-          subtitle="Sunshine's out, fun's in! Grab best-price e-tickets now and make the most of this glorious weather."
-          events={bestPriceEvents}
-          layout="carousel"
-          eventCardVariant="overlay"
-          autoplay={true}
-          autoplayInterval={5000}
-          showNavigation={true}
-          showDots={true}
-          viewAllLink="/search?sortBy=price&sortOrder=asc"
-          showPrice={true}
-          showLocation={true}
-          showWishlist={false}
-          showAgeGroup={true}
-        />
-
-        {/* Horizontal Scroll Layout - Trending Now */}
-        <CollectionSection
-          badge="Trending"
-          title="🔥 Trending Now"
-          subtitle="What's popular right now in Dubai and UAE"
-          events={trendingEvents}
-          layout="horizontal-scroll"
-          eventCardVariant="compact"
-          maxItems={12}
-          viewAllLink="/search?sort=trending"
-          showPrice={true}
-          showLocation={true}
-          showStats={true}
-          showWishlist={false}
-          showAgeGroup={true}
-        />
+        {/* Grid Layout - Handpicked Experiences */}
+        {handpickedEvents.length > 0 && (
+          <CollectionSection
+            badge="Handpicked"
+            title="Handpicked Experiences"
+            subtitle="Curated by our team of experts - only the best activities for your family"
+            events={handpickedEvents}
+            layout="grid"
+            eventCardVariant="default"
+            maxItems={16}
+            enablePagination={true}
+            viewAllLink="/collections/handpicked-experience"
+            showPrice={true}
+            showLocation={true}
+            showAgeGroup={true}
+            showWishlist={false}
+          />
+        )}
 
         {/* Recommended For You — only for logged-in users; backend returns
             empty until the user has view/favorite/order signal, so the
@@ -260,24 +242,42 @@ const HomePage: React.FC = () => {
           <FeaturedInstructors />
         </Suspense>
 
-        {/* Grid Layout - Handpicked Experiences */}
-        {handpickedEvents.length > 0 && (
-          <CollectionSection
-            badge="Handpicked"
-            title="Handpicked Experiences"
-            subtitle="Curated by our team of experts - only the best activities for your family"
-            events={handpickedEvents}
-            layout="grid"
-            eventCardVariant="default"
-            maxItems={16}
-            enablePagination={true}
-            viewAllLink="/collections/handpicked-experience"
-            showPrice={true}
-            showLocation={true}
-            showAgeGroup={true}
-            showWishlist={false}
-          />
-        )}
+        {/* Carousel Layout - Best Price Tickets */}
+        <CollectionSection
+          badge="Best Price"
+          badgeColor="rgba(var(--color-primary-500), 0.1)"
+          title="☀️ Best-Price Tickets to Make the Most of the Sunshine!"
+          subtitle="Sunshine's out, fun's in! Grab best-price e-tickets now and make the most of this glorious weather."
+          events={bestPriceEvents}
+          layout="carousel"
+          eventCardVariant="overlay"
+          autoplay={true}
+          autoplayInterval={5000}
+          showNavigation={true}
+          showDots={true}
+          viewAllLink="/search?sortBy=price&sortOrder=asc"
+          showPrice={true}
+          showLocation={true}
+          showWishlist={false}
+          showAgeGroup={true}
+        />
+
+        {/* Horizontal Scroll Layout - Trending Now */}
+        <CollectionSection
+          badge="Trending"
+          title="🔥 Trending Now"
+          subtitle="What's popular right now in Dubai and UAE"
+          events={trendingEvents}
+          layout="horizontal-scroll"
+          eventCardVariant="compact"
+          maxItems={12}
+          viewAllLink="/search?sort=trending"
+          showPrice={true}
+          showLocation={true}
+          showStats={true}
+          showWishlist={false}
+          showAgeGroup={true}
+        />
 
         {/* Why Choose Us */}
         <ScrollReveal>

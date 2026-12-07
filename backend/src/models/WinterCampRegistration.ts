@@ -24,6 +24,12 @@ export interface IWinterCampRegistration extends Document {
   city?: string;
   selectedPrograms: string[];
   selectedSchedules?: ISelectedSchedule[];
+  offerType?: string;
+  couponCode?: string;
+  coupon30Code?: string;
+  coupon50Code?: string;
+  siblingName?: string;
+  siblingGrade?: string;
   interests?: string[];
   message?: string;
   status: WinterCampStatus;
@@ -81,6 +87,30 @@ const WinterCampRegistrationSchema = new Schema<IWinterCampRegistration>(
     interests: {
       type: [String],
       default: [],
+    },
+    offerType: {
+      type: String,
+      trim: true,
+    },
+    couponCode: {
+      type: String,
+      trim: true,
+    },
+    coupon30Code: {
+      type: String,
+      trim: true,
+    },
+    coupon50Code: {
+      type: String,
+      trim: true,
+    },
+    siblingName: {
+      type: String,
+      trim: true,
+    },
+    siblingGrade: {
+      type: String,
+      trim: true,
     },
     message: {
       type: String,

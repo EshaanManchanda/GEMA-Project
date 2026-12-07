@@ -340,6 +340,30 @@ export const WinterCampTab: React.FC = () => {
                                 </div>
                             )}
 
+                            {((selectedReg as any).coupon30Code || (selectedReg as any).coupon50Code || (selectedReg as any).couponCode) && (
+                                <div>
+                                    <span className="text-xs uppercase font-bold text-gray-400 block mb-1.5">Coupons</span>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        {((selectedReg as any).coupon30Code || (selectedReg as any).couponCode) && (
+                                            <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200">
+                                                <div className="text-[11px] font-bold text-sky-700 uppercase">30% OFF (2nd Camp)</div>
+                                                <div className="text-xs font-mono font-bold text-sky-900 mt-0.5">
+                                                    {(selectedReg as any).coupon30Code || (selectedReg as any).couponCode}
+                                                </div>
+                                            </div>
+                                        )}
+                                        {(selectedReg as any).coupon50Code && (
+                                            <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200">
+                                                <div className="text-[11px] font-bold text-amber-700 uppercase">50% OFF (Sibling)</div>
+                                                <div className="text-xs font-mono font-bold text-amber-900 mt-0.5">
+                                                    {(selectedReg as any).coupon50Code}
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
                             {selectedReg.message && (
                                 <div>
                                     <span className="text-xs uppercase font-bold text-gray-400 block mb-1">Goals / Message</span>

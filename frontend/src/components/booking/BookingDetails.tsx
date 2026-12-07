@@ -155,16 +155,40 @@ const BookingDetails: React.FC<BookingDetailsProps> = ({
       }
       return initialData?.schedule || null;
     });
-  const [quantity, setQuantity] = useState(initialData?.quantity || 1);
+  const [quantity, setQuantity] = useState(() =>
+    Math.max(
+      initialData?.quantity || 1,
+      bookingFlow.participants?.length || 1,
+      bookingFlow.couponCode?.toUpperCase().startsWith("WC50-") ? 2 : 1,
+    ),
+  );
   const [couponCode, setCouponCodeLocal] = useState(
     bookingFlow.couponCode || "",
   );
   const [couponError, setCouponError] = useState<string | null>(null);
-  const [appliedDiscount, setAppliedDiscount] = useState<number>(0);
+  const [appliedDiscount, setAppliedDiscount] = useState<number>(
+    (bookingFlow as any).couponDiscountAmount || 0,
+  );
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
   const [showAllSessionDates, setShowAllSessionDates] = useState(false);
   const [validatedCoupon, setValidatedCoupon] =
-    useState<CouponValidation | null>(null);
+    useState<CouponValidation | null>(() =>
+      bookingFlow.couponCode && ((bookingFlow as any).couponDiscountAmount || 0) > 0
+        ? ({
+            isValid: true,
+            coupon: {
+              id: "",
+              code: bookingFlow.couponCode,
+              name: bookingFlow.couponCode,
+              description: "",
+              type: "percentage",
+              value: 0,
+            },
+            discountAmount: (bookingFlow as any).couponDiscountAmount,
+            finalAmount: 0,
+          } as CouponValidation)
+        : null,
+    );
 
   // Initialize schedule from initialData if available (supports both schedule object and scheduleId)
   useEffect(() => {
@@ -426,14 +450,14 @@ const BookingDetails: React.FC<BookingDetailsProps> = ({
         type: typeof response?.data?.isValid,
       });
 
-      // Explicit boolean checks with defensive validation
-      if (
-        response &&
-        response.success === true &&
-        response.data &&
-        response.data.isValid === true
-      ) {
-        const validationData = response.data;
+      // Support both wrapped ({ success: true, data: { isValid: true, ... } }) and unwrapped ({ isValid: true, ... }) responses
+      const validationData = (response as any)?.data?.isValid === true
+        ? (response as any).data
+        : (response as any)?.isValid === true
+          ? (response as any)
+          : null;
+
+      if (validationData) {
 
         // Store validated coupon data
         setValidatedCoupon(validationData);
@@ -441,6 +465,14 @@ const BookingDetails: React.FC<BookingDetailsProps> = ({
         dispatch(setCouponCode(validationData.coupon.code));
         dispatch(setCouponDiscount(validationData.discountAmount)); // persist discount so confirmation page shows correct total
         setCouponError(null);
+
+        // If Sibling Special (WC50-*) is applied with 1 participant, auto-set participants to 2
+        if (
+          validationData.coupon?.code?.toUpperCase().startsWith("WC50-") &&
+          quantity < 2
+        ) {
+          handleQuantityChange(2);
+        }
 
         // Special handling for free_shipping type
         if (validationData.coupon.type === "free_shipping") {
@@ -1149,8 +1181,8 @@ const BookingDetails: React.FC<BookingDetailsProps> = ({
         </CardContent>
       </Card>
 
-      {/* Coupon Code - Enhanced UI (hidden for free events) */}
-      {!(event.isFreeEvent || event.price === 0) && (
+      {/* Coupon Code - Enhanced UI (shown only when the selected schedule/program has a price > 0) */}
+      {getUnitPrice(selectedSchedule) > 0 && (
         <Card className="overflow-hidden border-2 border-dashed border-purple-200 bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center justify-between">
@@ -1285,68 +1317,6 @@ const BookingDetails: React.FC<BookingDetailsProps> = ({
                       </div>
                     </div>
                   )}
-                </div>
-
-                {/* Popular Offers Section */}
-                <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-gray-200">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <Gift className="w-4 h-4 text-purple-600" />
-                    <span className="text-sm font-semibold text-gray-700">
-                      Popular Offers
-                    </span>
-                    <span className="text-xs text-gray-500">
-                      • Click to apply
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      {
-                        code: "WELCOME50",
-                        label: "50% OFF",
-                        color: "from-purple-500 to-purple-600",
-                        textColor: "text-purple-700",
-                      },
-                      {
-                        code: "FLAT20",
-                        label: "AED 20 OFF",
-                        color: "from-blue-500 to-blue-600",
-                        textColor: "text-blue-700",
-                      },
-                      {
-                        code: "STUDENT25",
-                        label: "25% OFF",
-                        color: "from-green-500 to-green-600",
-                        textColor: "text-green-700",
-                      },
-                    ].map((offer) => (
-                      <button
-                        key={offer.code}
-                        onClick={() => handleQuickApplyCoupon(offer.code)}
-                        disabled={isValidatingCoupon}
-                        className={`
-                        group relative px-4 py-2.5 bg-gradient-to-r ${offer.color} rounded-lg
-                        hover:shadow-lg hover:scale-105 active:scale-95
-                        transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed
-                      `}
-                      >
-                        <div className="absolute inset-0 bg-white/20 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                        <div className="relative flex items-center space-x-2">
-                          <Tag className="w-3.5 h-3.5 text-white" />
-                          <div className="text-left">
-                            <div className="text-xs font-bold text-white leading-none mb-0.5">
-                              {offer.code}
-                            </div>
-                            <div className="text-[10px] font-medium text-white/90 leading-none">
-                              {offer.label}
-                            </div>
-                          </div>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-xs text-gray-500 mt-3 text-center">
-                    💡 Tip: Discounts are validated instantly from our backend
-                  </p>
                 </div>
               </div>
             )}
@@ -1493,8 +1463,7 @@ const BookingDetails: React.FC<BookingDetailsProps> = ({
                   {quantity} {quantity === 1 ? "Ticket" : "Tickets"}
                 </span>
               </div>
-              <div className="flex items-center space-x-2 px-3 py-2 bg-green-50 rounded-lg">
-                <DollarSign className="w-4 h-4 text-green-600" />
+              <div className="flex items-center space-x-1.5 px-2.5 py-1.5 bg-green-50 rounded-lg text-xs">
                 <span className="font-semibold text-green-900">
                   {event.currency} {total.toFixed(2)}
                 </span>
@@ -1506,20 +1475,20 @@ const BookingDetails: React.FC<BookingDetailsProps> = ({
               onClick={handleNext}
               disabled={!canProceed}
               className={`
-                group relative px-8 py-4 rounded-xl font-bold text-lg
+                group relative px-5 py-2.5 rounded-xl font-bold text-sm
                 transition-all duration-300 transform
                 ${
                   canProceed
-                    ? "bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-2xl hover:shadow-blue-500/50 hover:scale-105 active:scale-95"
+                    ? "bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-lg hover:shadow-blue-500/40 hover:scale-105 active:scale-95"
                     : "bg-gray-300 text-gray-500 cursor-not-allowed"
                 }
               `}
             >
               <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-400 to-purple-400 opacity-0 group-hover:opacity-20 transition-opacity blur"></div>
-              <div className="relative flex items-center space-x-2">
+              <div className="relative flex items-center space-x-1.5">
                 <span>Continue to Participants</span>
                 <ChevronRight
-                  className={`w-6 h-6 transition-transform ${canProceed ? "group-hover:translate-x-1" : ""}`}
+                  className={`w-4 h-4 transition-transform ${canProceed ? "group-hover:translate-x-1" : ""}`}
                 />
               </div>
             </button>

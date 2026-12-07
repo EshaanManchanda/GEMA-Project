@@ -10,6 +10,7 @@ import { validationResult } from "express-validator";
 import { transformEventResponse } from "../utils/event.utils";
 import logger from "../config/logger";
 import { escapeRegex } from "../utils/regexHelpers";
+import { invalidateEventCaches } from "../utils/cache.utils";
 
 /**
  * Interface for event query parameters
@@ -616,6 +617,9 @@ export const changeEventVendor = async (
       { new: true, runValidators: true },
     ).populate("vendorId", "businessName email phone");
 
+    // Invalidate public event caches so the event page reflects the new vendor immediately
+    await invalidateEventCaches(id);
+
     const response: ApiResponse = {
       success: true,
       message: "Event vendor changed successfully",
@@ -767,6 +771,9 @@ export const updateEvent = async (
     const updatedEvent = await Event.findById(id)
       .populate("vendorId", "businessName email phone")
       .populate("teacherId", "fullName firstName lastName email");
+
+    // Invalidate public event caches so the event page reflects the updates immediately
+    await invalidateEventCaches(id);
 
     // Trigger combined rating calculation if googlePlaceId changed
     if (googlePlaceIdChanged) {

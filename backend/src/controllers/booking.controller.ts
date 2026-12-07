@@ -488,8 +488,8 @@ export const initiateBooking = async (
           stripeApplicationFee: 0,
         },
         billingAddress: {
-          firstName: user.firstName,
-          lastName: user.lastName,
+          firstName: user.firstName || "Student",
+          lastName: user.lastName || user.firstName || "Student",
           email: user.email,
           phone: user.phone || user.email,
           address: user.addresses?.[0]?.street || "TBD",

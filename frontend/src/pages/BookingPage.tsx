@@ -899,6 +899,10 @@ const BookingPage: React.FC = () => {
 
 
   // Calculate pricing with discounts
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentStep]);
+
   const calculatePricing = () => {
     if (!event) return { subtotal: 0, discount: 0, total: 0, discountPercentage: 0, vat: 0 };
 
@@ -937,17 +941,28 @@ const BookingPage: React.FC = () => {
     // to DEFAULT_VAT_RATE when not yet known (e.g. before initiate runs).
     const vatRate = resolveVatRate(bookingResponse?.vatRate);
 
-    // Use centralized coupon utility for consistent calculation
+    // Use backend-validated couponDiscount when available, otherwise fall back to couponUtils
     const pricing = calculatePricingWithDiscount(subtotal, bookingFlow.couponCode, vatRate);
+    const effectiveDiscount =
+      bookingFlow.couponCode && (bookingFlow.couponDiscountAmount ?? 0) > 0
+        ? Math.min(subtotal, bookingFlow.couponDiscountAmount!)
+        : pricing.discount;
+    const discountedSubtotal = Math.max(0, subtotal - effectiveDiscount);
+    const effectiveVat = subtotal > 0 ? Number(((discountedSubtotal * vatRate) / 100).toFixed(2)) : 0;
+    const effectiveTotal = Number((discountedSubtotal + effectiveVat).toFixed(2));
+    const effectiveDiscountPct =
+      subtotal > 0 && effectiveDiscount > 0
+        ? Math.round((effectiveDiscount / subtotal) * 100)
+        : pricing.discountPercentage;
 
     return {
       subtotal: pricing.subtotal,
-      discount: pricing.discount,
-      vat: pricing.vat,
-      total: pricing.total,
+      discount: effectiveDiscount,
+      vat: effectiveVat,
+      total: effectiveTotal,
       pricePerTicket,
       participantCount,
-      discountPercentage: pricing.discountPercentage,
+      discountPercentage: effectiveDiscountPct,
       isValidCoupon: pricing.isValidCoupon,
       couponError: pricing.couponError,
     };

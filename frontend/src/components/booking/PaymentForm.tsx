@@ -165,8 +165,11 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
     const participantCount = participants.length;
     const subtotal = basePrice * participantCount;
 
-    // Apply discount if coupon is applied
-    const discountAmount = bookingFlow.couponCode ? subtotal * 0.1 : 0; // 10% discount example
+    // Apply backend-validated discount if coupon is applied
+    const discountAmount =
+      bookingFlow.couponCode && (bookingFlow.couponDiscountAmount ?? 0) > 0
+        ? Math.min(subtotal, bookingFlow.couponDiscountAmount!)
+        : 0;
 
     const vatRate = resolveVatRate(undefined);
     const { vat, total } = calculateOrderPricing({

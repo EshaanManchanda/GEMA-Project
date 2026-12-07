@@ -70,7 +70,7 @@ const ParticipantForm: React.FC<ParticipantFormProps> = ({
   };
 
   useEffect(() => {
-    if (!useMyDetails || participants.length !== 1 || !user) return;
+    if (!useMyDetails || participants.length === 0 || !user) return;
 
     const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
     const participantPatch: Partial<BookingParticipant> = {
@@ -163,7 +163,7 @@ const ParticipantForm: React.FC<ParticipantFormProps> = ({
       ) {
         participantErrors.emergencyPhone = "Emergency contact phone is required";
       }
-    } else {
+    } else if (index === 0) {
       const rawSelectedDevices = registrationData
         .find((item) => item.fieldId === "deviceAccess")?.value;
       const selectedDevices = Array.isArray(rawSelectedDevices)
@@ -217,7 +217,7 @@ const ParticipantForm: React.FC<ParticipantFormProps> = ({
         if (seen.has(key)) {
           duplicateIndices.add(seen.get(key)!);
           duplicateIndices.add(index);
-        } else {
+        } else if (index === 0) {
           seen.set(key, index);
         }
       }
@@ -293,7 +293,7 @@ const ParticipantForm: React.FC<ParticipantFormProps> = ({
     let updatedRestrictions: string[];
     if (checked) {
       updatedRestrictions = [...currentRestrictions, restriction];
-    } else {
+    } else if (index === 0) {
       updatedRestrictions = currentRestrictions.filter(
         (r) => r !== restriction,
       );
@@ -447,7 +447,7 @@ const ParticipantForm: React.FC<ParticipantFormProps> = ({
         </p>
       </div>
 
-      {participants.length === 1 && user && (
+      {participants.length >= 1 && user && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <label className="flex items-center gap-3 cursor-pointer">
             <input
@@ -505,6 +505,36 @@ const ParticipantForm: React.FC<ParticipantFormProps> = ({
                   </p>
                 )}
               </div>
+
+              {index > 0 && (
+                <div className="md:col-span-2 flex items-center gap-2 pt-1">
+                  <input
+                    id={`same-contact-${index}`}
+                    type="checkbox"
+                    checked={
+                      Boolean(participants[0]?.email) &&
+                      participant.email === participants[0]?.email &&
+                      (participant.phone || "") === (participants[0]?.phone || "")
+                    }
+                    onChange={(e) => {
+                      if (e.target.checked && participants[0]) {
+                        handleInputChange(index, "email", participants[0].email || "");
+                        handleInputChange(index, "phone", participants[0].phone || "");
+                      } else if (index === 0) {
+                        handleInputChange(index, "email", "");
+                        handleInputChange(index, "phone", "");
+                      }
+                    }}
+                    className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                  />
+                  <label
+                    htmlFor={`same-contact-${index}`}
+                    className="text-sm font-medium text-gray-700 cursor-pointer select-none"
+                  >
+                    Same email &amp; phone as Participant 1
+                  </label>
+                </div>
+              )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -631,6 +661,7 @@ const ParticipantForm: React.FC<ParticipantFormProps> = ({
             </div>
 
             {isOnlineEvent ? (
+              false ? (
               <>
                 <div className="border-t pt-4">
                   <h4 className="text-sm font-semibold text-gray-900 mb-3 flex items-center">
@@ -812,6 +843,7 @@ const ParticipantForm: React.FC<ParticipantFormProps> = ({
                   />
                 </div>
               </>
+              ) : null
             ) : (
               <>
                 {/* Emergency Contact */}
@@ -936,6 +968,99 @@ const ParticipantForm: React.FC<ParticipantFormProps> = ({
           </CardContent>
         </Card>
       ))}
+
+      {isOnlineEvent && participants[0] && (
+        <Card>
+          <CardContent className="p-6 space-y-4">
+            <h4 className="text-sm font-semibold text-gray-900 flex items-center">
+              <Heart className="w-4 h-4 mr-2 text-blue-500" />
+              Online Access Information
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {["Laptop / Desktop", "Tablet", "Mobile Phone"].map((device) => {
+                const rawSelectedDevices = getRegistrationFieldValue(0, "deviceAccess");
+                const selectedDevices = Array.isArray(rawSelectedDevices)
+                  ? rawSelectedDevices
+                  : [];
+                const isChecked = selectedDevices.includes(device);
+
+                return (
+                  <label
+                    key={device}
+                    className="flex items-center space-x-2 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={(e) => {
+                        const nextDevices = e.target.checked
+                          ? [...selectedDevices, device]
+                          : selectedDevices.filter((d) => d !== device);
+                        updateOnlineRegistrationData(
+                          0,
+                          "deviceAccess",
+                          "Device Access",
+                          "multiselect",
+                          nextDevices,
+                        );
+                      }}
+                      className="rounded border-gray-300 text-primary focus:ring-primary"
+                    />
+                    <span className="text-sm font-medium text-gray-700">{device}</span>
+                  </label>
+                );
+              })}
+            </div>
+            {errors[0]?.deviceAccess && (
+              <p className="text-sm text-red-600">{errors[0].deviceAccess}</p>
+            )}
+
+            <label className="flex items-start space-x-2 p-3 bg-blue-50/60 border border-blue-100 rounded-lg cursor-pointer">
+              <input
+                type="checkbox"
+                checked={getRegistrationFieldValue(0, "internetConfirmation") === true}
+                onChange={(e) =>
+                  updateOnlineRegistrationData(
+                    0,
+                    "internetConfirmation",
+                    "Internet Connection Confirmed",
+                    "checkbox",
+                    e.target.checked,
+                  )
+                }
+                className="mt-0.5 rounded border-gray-300 text-primary focus:ring-primary"
+              />
+              <span className="text-sm text-gray-700">
+                I have a stable internet connection for attending the live session.
+              </span>
+            </label>
+            {errors[0]?.internetConnectionConfirmed && (
+              <p className="text-sm text-red-600">
+                {errors[0].internetConnectionConfirmed}
+              </p>
+            )}
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Questions for Instructor (Optional)
+              </label>
+              <textarea
+                placeholder="Anything you'd like the instructor to know?"
+                value={participants[0]?.specialRequirements || ""}
+                onChange={(e) =>
+                  handleInputChange(
+                    0,
+                    "specialRequirements",
+                    e.target.value,
+                  )
+                }
+                rows={3}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Important Notice */}
       <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
