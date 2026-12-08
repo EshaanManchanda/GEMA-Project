@@ -983,8 +983,7 @@ const BulkImportTab: React.FC = () => {
       // Escape commas in names/schools if any
       const name = s.name.includes(',') ? `"${s.name}"` : s.name;
       const school = s.school.includes(',') ? `"${s.school}"` : s.school;
-      // If student has no email in the sheet, generate a fallback placeholder so import won't fail
-      const email = s.email && s.email.includes('@') ? s.email : `${s.name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'participant'}@kidrove-art.com`;
+      const email = s.email && s.email.includes('@') ? s.email : '';
       return `${name},${email},${school},${s.grade || ''},${s.certificateType},30-10-2026`;
     });
 
