@@ -600,6 +600,101 @@ export const AI_ART_COMPETITION_GROUPS = {
       "certificateType": "participation"
     }
   ],
+  "MSB Private School Gold Medal": [
+    { "rank": 23, "name": "Ruqaiya Haidri", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "gold-medal" },
+    { "rank": 20, "name": "Insiya Gulamaliwala", "email": "", "school": "MSB Private School", "grade": "10", "certificateType": "gold-medal" },
+    { "rank": 41, "name": "Burhanuddin Miyasaheb", "email": "", "school": "MSB Private School", "grade": "8", "certificateType": "gold-medal" },
+    { "rank": 43, "name": "Mohammed Darbar", "email": "", "school": "MSB Private School", "grade": "7", "certificateType": "gold-medal" },
+    { "rank": 2, "name": "Burhanuddin Huzaifa", "email": "", "school": "MSB Private School", "grade": "6", "certificateType": "gold-medal" },
+    { "rank": 11, "name": "Hussain Kulka", "email": "", "school": "MSB Private School", "grade": "3", "certificateType": "gold-medal" },
+    { "rank": 29, "name": "Mohammed Pathari", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "gold-medal" },
+    { "rank": 47, "name": "Ruqaiya Ghasswala", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "gold-medal" }
+  ],
+  "MSB Private School Silver Medal": [
+    { "rank": 9, "name": "Husaina Hirani", "email": "", "school": "MSB Private School", "grade": "3", "certificateType": "silver-medal" },
+    { "rank": 28, "name": "Mariya Bootwala", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "silver-medal" },
+    { "rank": 10, "name": "Husaina Rampurwala", "email": "", "school": "MSB Private School", "grade": "3", "certificateType": "silver-medal" },
+    { "rank": 45, "name": "Insiya Ginwala", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "silver-medal" },
+    { "rank": 0, "name": "Jamila Hamza Hussain", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "silver-medal" }
+  ],
+  "MSB Private School Bronze Medal": [
+    { "rank": 4, "name": "Burhanuddin Kotwal", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "bronze-medal" },
+    { "rank": 12, "name": "Burhanuddin Bharmal", "email": "", "school": "MSB Private School", "grade": "3", "certificateType": "bronze-medal" },
+    { "rank": 6, "name": "Naqiyah Aamir", "email": "", "school": "MSB Private School", "grade": "6", "certificateType": "bronze-medal" },
+    { "rank": 3, "name": "Husaina Mandsaurwala", "email": "", "school": "MSB Private School", "grade": "5", "certificateType": "bronze-medal" },
+    { "rank": 27, "name": "Burhanuddin Burhani", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "bronze-medal" },
+    { "rank": 0, "name": "Burhanuddin Hozefa Roshan Barywala", "email": "", "school": "MSB Private School", "grade": "5", "certificateType": "bronze-medal" },
+    { "rank": 15, "name": "Husaina Nagarwala", "email": "", "school": "MSB Private School", "grade": "5", "certificateType": "bronze-medal" }
+  ],
+  "MSB Private School Participation": [
+    { "rank": 24, "name": "Hussain Dahodwala", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "participation" },
+    { "rank": 17, "name": "Amatullah Fakhruddin", "email": "", "school": "MSB Private School", "grade": "8", "certificateType": "participation" },
+    { "rank": 25, "name": "Amatullah Aamer", "email": "", "school": "MSB Private School", "grade": "1", "certificateType": "participation" },
+    { "rank": 33, "name": "Naqiyah Malik", "email": "", "school": "MSB Private School", "grade": "3", "certificateType": "participation" },
+    { "rank": 37, "name": "Insiya Kothawala", "email": "", "school": "MSB Private School", "grade": "4", "certificateType": "participation" },
+    { "rank": 0, "name": "Umamah Shabbir Sakarwala", "email": "", "school": "MSB Private School", "grade": "9", "certificateType": "participation" },
+    { "rank": 30, "name": "Burhanuddin Jaorawala", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "participation" },
+    { "rank": 35, "name": "Husaina Lilwala", "email": "", "school": "MSB Private School", "grade": "", "certificateType": "participation" },
+    { "rank": 13, "name": "Rashida Fidvi", "email": "", "school": "MSB Private School", "grade": "3", "certificateType": "participation" },
+    { "rank": 21, "name": "Taher Hakimuddin", "email": "", "school": "MSB Private School", "grade": "11", "certificateType": "participation" },
+    { "rank": 40, "name": "Insiya Shabbir", "email": "", "school": "MSB Private School", "grade": "7", "certificateType": "participation" },
+    { "rank": 22, "name": "Nafisa Doctor", "email": "", "school": "MSB Private School", "grade": "1", "certificateType": "participation" },
+    { "rank": 1, "name": "Husaina Asgar Ali", "email": "", "school": "MSB Private School", "grade": "1", "certificateType": "participation" },
+    { "rank": 34, "name": "Amatullah Huzaifa", "email": "", "school": "MSB Private School", "grade": "5", "certificateType": "participation" },
+    { "rank": 39, "name": "Husaina Sunelwala", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "participation" },
+    { "rank": 0, "name": "Amatullah Munshi", "email": "", "school": "MSB Private School", "grade": "9", "certificateType": "participation" },
+    { "rank": 42, "name": "Huzefa Kagzi", "email": "", "school": "MSB Private School", "grade": "11", "certificateType": "participation" },
+    { "rank": 46, "name": "Sakina Netterwala", "email": "", "school": "MSB Private School", "grade": "1", "certificateType": "participation" },
+    { "rank": 0, "name": "Maria Hozefa Bankwala", "email": "", "school": "MSB Private School", "grade": "5", "certificateType": "participation" },
+    { "rank": 5, "name": "Burhanuddin Bootwala", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "participation" },
+    { "rank": 36, "name": "Burhanuddin Galiyakotwala", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "participation" },
+    { "rank": 8, "name": "Burhanuddin Ahmedabadwala", "email": "", "school": "MSB Private School", "grade": "9", "certificateType": "participation" },
+    { "rank": 16, "name": "Sakina Sadanpurwala", "email": "", "school": "MSB Private School", "grade": "8", "certificateType": "participation" },
+    { "rank": 44, "name": "Ummulkiram Kagzi", "email": "", "school": "MSB Private School", "grade": "3", "certificateType": "participation" },
+    { "rank": 7, "name": "Ruqaiya Dawood", "email": "", "school": "MSB Private School", "grade": "5", "certificateType": "participation" },
+    { "rank": 19, "name": "Hussiana Kothawala", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "participation" },
+    { "rank": 32, "name": "Amatullah Thekawala", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "participation" },
+    { "rank": 31, "name": "Burhanuddin Khomosi", "email": "", "school": "MSB Private School", "grade": "4", "certificateType": "participation" },
+    { "rank": 18, "name": "Burhanuddin Saeed", "email": "", "school": "MSB Private School", "grade": "2", "certificateType": "participation" },
+    { "rank": 26, "name": "Mohammed Khomosi", "email": "", "school": "MSB Private School", "grade": "1", "certificateType": "participation" },
+    { "rank": 14, "name": "Burhanuddin Ezzi", "email": "", "school": "MSB Private School", "grade": "9", "certificateType": "participation" },
+    { "rank": 0, "name": "Nisreen Patanwala", "email": "", "school": "MSB Private School", "grade": "9", "certificateType": "participation" }
+  ],
+  "Mirdif American School Gold Medal": [
+    { "rank": 0, "name": "Omar Ahmed Mohsen Saleh AlShaikh", "email": "", "school": "Mirdif American School", "grade": "4", "certificateType": "gold-medal" },
+    { "rank": 6, "name": "Madara Rodina", "email": "", "school": "Mirdif American School", "grade": "11", "certificateType": "gold-medal" }
+  ],
+  "Mirdif American School Silver Medal": [
+    { "rank": 2, "name": "Daria Aref Shafaghatroodsari", "email": "", "school": "Mirdif American School", "grade": "3", "certificateType": "silver-medal" },
+    { "rank": 4, "name": "Ahmed Majid Alaazmi", "email": "", "school": "Mirdif American School", "grade": "6", "certificateType": "silver-medal" },
+    { "rank": 1, "name": "Anika Culla", "email": "", "school": "Mirdif American School", "grade": "3", "certificateType": "silver-medal" }
+  ],
+  "Mirdif American School Bronze Medal": [
+    { "rank": 3, "name": "Angelina Nasrawi", "email": "", "school": "Mirdif American School", "grade": "6", "certificateType": "bronze-medal" },
+    { "rank": 5, "name": "Jumana Raed M Milyani", "email": "", "school": "Mirdif American School", "grade": "11", "certificateType": "bronze-medal" }
+  ],
+  "Al Amal School Silver Medal": [
+    { "rank": 7, "name": "Elmuntasir Abdulrahman", "email": "", "school": "Al Amal School for the Deaf", "grade": "11", "certificateType": "silver-medal" }
+  ],
+  "Al Amal School Bronze Medal": [
+    { "rank": 5, "name": "Marya Noohani", "email": "", "school": "Al Amal School for the Deaf", "grade": "10", "certificateType": "bronze-medal" }
+  ],
+  "Al Amal School Participation": [
+    { "rank": 2, "name": "Mohamed Athman", "email": "", "school": "Al Amal School for the Deaf", "grade": "10", "certificateType": "participation" },
+    { "rank": 3, "name": "Abbas Jjuuko", "email": "", "school": "Al Amal School for the Deaf", "grade": "10", "certificateType": "participation" },
+    { "rank": 4, "name": "Khulood Alhussani", "email": "", "school": "Al Amal School for the Deaf", "grade": "10", "certificateType": "participation" },
+    { "rank": 8, "name": "Mohammed Naji", "email": "", "school": "Al Amal School for the Deaf", "grade": "6", "certificateType": "participation" },
+    { "rank": 6, "name": "Sara Alhussani", "email": "", "school": "Al Amal School for the Deaf", "grade": "11", "certificateType": "participation" },
+    { "rank": 1, "name": "Nesmah Yousef", "email": "", "school": "Al Amal School for the Deaf", "grade": "8", "certificateType": "participation" }
+  ],
+  "Other Schools Silver Medal": [
+    { "rank": 0, "name": "Renzo Joaquin Mercado De Vera", "email": "", "school": "St. Mary's Catholic High School", "grade": "6", "certificateType": "silver-medal" }
+  ],
+  "Other Schools Participation": [
+    { "rank": 0, "name": "Kavivarman Gokul Krithika", "email": "", "school": "Our Own English High School", "grade": "1", "certificateType": "participation" },
+    { "rank": 0, "name": "Venkata Ishaan Reddy Dorigillu", "email": "", "school": "St. Mary's Catholic High School", "grade": "3", "certificateType": "participation" },
+    { "rank": 0, "name": "Isha Reddy Dorigillu", "email": "", "school": "St. Mary's Catholic High School", "grade": "3", "certificateType": "participation" }
+  ],
   "testing": [
     {
       "rank": 1,

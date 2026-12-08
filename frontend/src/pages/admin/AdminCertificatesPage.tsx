@@ -974,6 +974,9 @@ const BulkImportTab: React.FC = () => {
         ...AI_ART_COMPETITION_GROUPS.participation_no_email,
       ];
     }
+    else if (groupKey in AI_ART_COMPETITION_GROUPS) {
+      students = AI_ART_COMPETITION_GROUPS[groupKey as keyof typeof AI_ART_COMPETITION_GROUPS];
+    }
 
     const header = 'student_name,email,school_name,grade,certificate_type,issue_date';
     const lines = students.map((s) => {
@@ -1290,6 +1293,26 @@ const BulkImportTab: React.FC = () => {
               <optgroup label="🌐 All &amp; Testing">
                 <option value="all">🌟 All Participants from Sheet • 72 students</option>
                 <option value="testing">🧪 Testing Group (aditya1 • raoaditya840@gmail.com)</option>
+              </optgroup>
+              <optgroup label="🏫 MSB Private School">
+                <option value="MSB Private School Gold Medal">🥇 MSB Private School Gold Medal • 8 students</option>
+                <option value="MSB Private School Silver Medal">🥈 MSB Private School Silver Medal • 5 students</option>
+                <option value="MSB Private School Bronze Medal">🥉 MSB Private School Bronze Medal • 7 students</option>
+                <option value="MSB Private School Participation">🎖️ MSB Private School Participation • 32 students</option>
+              </optgroup>
+              <optgroup label="🏫 Mirdif American School">
+                <option value="Mirdif American School Gold Medal">🥇 Mirdif American School Gold Medal • 2 students</option>
+                <option value="Mirdif American School Silver Medal">🥈 Mirdif American School Silver Medal • 3 students</option>
+                <option value="Mirdif American School Bronze Medal">🥉 Mirdif American School Bronze Medal • 2 students</option>
+              </optgroup>
+              <optgroup label="🏫 Al Amal School">
+                <option value="Al Amal School Silver Medal">🥈 Al Amal School Silver Medal • 1 student</option>
+                <option value="Al Amal School Bronze Medal">🥉 Al Amal School Bronze Medal • 1 student</option>
+                <option value="Al Amal School Participation">🎖️ Al Amal School Participation • 6 students</option>
+              </optgroup>
+              <optgroup label="🏫 Other Schools">
+                <option value="Other Schools Silver Medal">🥈 Other Schools Silver Medal • 1 student</option>
+                <option value="Other Schools Participation">🎖️ Other Schools Participation • 3 students</option>
               </optgroup>
             </select>
             <p className="text-xs text-indigo-700">
