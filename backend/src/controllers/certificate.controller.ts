@@ -536,12 +536,14 @@ export const bulkImportCSV = async (req: AuthRequest, res: Response, next: NextF
         const issueDate = row["issue_date"] || "";
         const rowCertType = row["certificate_type"] || "";
 
-        if (!recipientName || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (!recipientName || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
           failedRows.push({ row: i + 1, email, error: "Missing student_name or invalid email" });
           continue;
         }
 
-        const student = await Student.findOne({ email: email.toLowerCase() }).select("_id grade rollNumber").lean();
+        const student = email
+          ? await Student.findOne({ email: email.toLowerCase() }).select("_id grade rollNumber").lean()
+          : null;
 
         const certData: Record<string, any> = {};
         headers.forEach(h => {

@@ -475,14 +475,16 @@ class CertificateService {
         );
         const email = row["email"] || "";
 
-        if (!recipientName || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (!recipientName || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
           failedRows.push({ row: i + 1, email, error: "Missing student_name or invalid email" });
           continue;
         }
 
-        const student = await Student.findOne({ email: email.toLowerCase() })
-          .select("_id grade rollNumber")
-          .lean<{ _id: mongoose.Types.ObjectId; grade?: string }>();
+        const student = email
+          ? await Student.findOne({ email: email.toLowerCase() })
+              .select("_id grade rollNumber")
+              .lean<{ _id: mongoose.Types.ObjectId; grade?: string }>()
+          : null;
 
         const certData: Record<string, any> = {};
         const schoolName = row["school_name"] || row["school"] || "";
