@@ -978,11 +978,17 @@ const BulkImportTab: React.FC = () => {
       students = AI_ART_COMPETITION_GROUPS[groupKey as keyof typeof AI_ART_COMPETITION_GROUPS];
     }
 
-    const header = 'student_name,email,school_name,grade,certificate_type,issue_date';
+    const hasAnyEmail = students.some((s) => s.email && s.email.includes('@'));
+    const header = hasAnyEmail
+      ? 'student_name,email,school_name,grade,certificate_type,issue_date'
+      : 'student_name,school_name,grade,certificate_type,issue_date';
     const lines = students.map((s) => {
       // Escape commas in names/schools if any
       const name = s.name.includes(',') ? `"${s.name}"` : s.name;
       const school = s.school.includes(',') ? `"${s.school}"` : s.school;
+      if (!hasAnyEmail) {
+        return `${name},${school},${s.grade || ''},${s.certificateType},30-10-2026`;
+      }
       const email = s.email && s.email.includes('@') ? s.email : '';
       return `${name},${email},${school},${s.grade || ''},${s.certificateType},30-10-2026`;
     });

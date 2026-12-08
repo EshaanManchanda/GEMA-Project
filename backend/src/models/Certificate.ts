@@ -190,7 +190,7 @@ const certificateSchema = new Schema<ICertificate>(
     reviewId: { type: Schema.Types.ObjectId, ref: "Review" },
     recipient: {
       name: { type: String, required: true },
-      email: { type: String, required: true },
+      email: { type: String, required: false, default: "" },
       meta: { type: Schema.Types.Mixed },
     },
     context: {
@@ -271,7 +271,7 @@ const certRequestSchema = new Schema<ICertificateRequest>(
     inputs: [
       {
         recipientName: { type: String, required: true },
-        recipientEmail: { type: String, required: true },
+        recipientEmail: { type: String, required: false, default: "" },
         userId: String,
         data: { type: Schema.Types.Mixed },
       },
