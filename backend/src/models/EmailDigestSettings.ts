@@ -36,6 +36,8 @@ export interface IEmailDigestSettings extends Document {
 
   // Competition Config (used when campaignType === 'competition_announcement')
   selectedCompetitionSlugs: string[];
+  recipientAudience?: 'all_subscribers' | 'competition_registrants';
+  recipientCompetitions?: string[];
   competitionCustomMessage?: string;
 
   // Free-form Broadcast Config (used when campaignType === 'custom_broadcast')
@@ -151,10 +153,14 @@ const EmailDigestSettingsSchema = new Schema<IEmailDigestSettings>(
       default: "",
     },
     selectedCompetitionSlugs: [
-      {
-        type: String,
-      },
+      { type: String },
     ],
+    recipientAudience: {
+      type: String,
+      enum: ['all_subscribers', 'competition_registrants'],
+      default: 'all_subscribers',
+    },
+    recipientCompetitions: [{ type: String }],
     competitionCustomMessage: {
       type: String,
       default: "",

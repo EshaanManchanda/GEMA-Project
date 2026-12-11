@@ -168,10 +168,14 @@ export class NewsletterDigestService {
       }
       const rawBlogs = await blogsQuery.lean();
 
+      const frontendUrl = (process.env.FRONTEND_URL || "https://kidrove.com").replace(/\/$/, "");
       assembled.blogs = rawBlogs.map((b: any) => {
         let imageUrl = b.featuredImage || "";
         if (b.featuredImageAsset && typeof b.featuredImageAsset === "object") {
           imageUrl = b.featuredImageAsset.url || imageUrl;
+        }
+        if (imageUrl && imageUrl.startsWith("/") && !imageUrl.startsWith("//")) {
+          imageUrl = `${frontendUrl}${imageUrl}`;
         }
         return {
           _id: String(b._id),
@@ -288,25 +292,17 @@ export class NewsletterDigestService {
                 (b, idx) => `
               <tr>
                 <td style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; vertical-align: top;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                    <tr>
-                      ${
-                        b.image
-                          ? `<td width="115" style="vertical-align: top; padding-right: 18px;">
-                              <img src="${esc(b.image)}" alt="${esc(b.title)}" width="115" height="85" style="border-radius: 8px; object-fit: cover; display: block;" />
-                            </td>`
-                          : ""
-                      }
-                      <td style="vertical-align: top;">
-                        <span style="font-size: 11px; font-weight: 700; color: #0284c7; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: 4px;">${esc(b.category)}</span>
-                        <h3 style="margin: 0 0 6px 0; font-size: 16px; font-weight: 700; line-height: 1.3;">
-                          <a href="${frontendUrl}/blog/${esc(b.slug)}" style="color: #0f172a; text-decoration: none;">${esc(b.title)}</a>
-                        </h3>
-                        <p style="margin: 0 0 10px 0; font-size: 13px; color: #64748b; line-height: 1.5;">${esc(b.excerpt)}</p>
-                        <a href="${frontendUrl}/blog/${esc(b.slug)}" style="color: #0284c7; font-size: 13px; font-weight: 600; text-decoration: none;">Read full story →</a>
-                      </td>
-                    </tr>
-                  </table>
+                  ${
+                    b.image
+                      ? `<img src="${esc(b.image)}" alt="${esc(b.title)}" width="100%" style="width: 100%; max-height: 190px; border-radius: 10px; object-fit: cover; display: block; margin-bottom: 14px;" />`
+                      : ""
+                  }
+                  <span style="font-size: 11px; font-weight: 700; color: #0284c7; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; margin-bottom: 4px;">${esc(b.category)}</span>
+                  <h3 style="margin: 0 0 6px 0; font-size: 16px; font-weight: 700; line-height: 1.3;">
+                    <a href="${frontendUrl}/blog/${esc(b.slug)}" style="color: #0f172a; text-decoration: none;">${esc(b.title)}</a>
+                  </h3>
+                  <p style="margin: 0 0 10px 0; font-size: 13px; color: #64748b; line-height: 1.5;">${esc(b.excerpt)}</p>
+                  <a href="${frontendUrl}/blog/${esc(b.slug)}" style="color: #0284c7; font-size: 13px; font-weight: 600; text-decoration: none;">Read full story →</a>
                 </td>
               </tr>
             `,
@@ -476,7 +472,7 @@ export class NewsletterDigestService {
                 <tr>
                   <td align="center" style="padding-bottom: 24px; border-bottom: 1px solid #f1f5f9;">
                     <a href="${frontendUrl}" target="_blank" style="text-decoration: none;">
-                      <span style="font-size: 26px; font-weight: 800; color: #0284c7; letter-spacing: -0.03em;">Kidrove</span>
+                      <img src="${frontendUrl}/assets/images/Kidrove-log-new.png" alt="Kidrove" style="height: 38px; width: auto; display: inline-block; vertical-align: middle;" />
                     </a>
                     <p style="margin: 6px 0 0 0; font-size: 13px; color: #94a3b8; font-weight: 500;">Connecting Children to Activities & Opportunities</p>
                   </td>
@@ -532,6 +528,64 @@ export class NewsletterDigestService {
         success: true,
         recipientCount: 1,
         message: `Test email successfully sent to ${options.testEmail}`,
+      };
+    }
+
+    // 1b. Competition Registrants Targeted Send
+    const settings = options.overrideSettings
+      ? { ...(await EmailDigestSettings.findOne().lean()), ...options.overrideSettings }
+      : await EmailDigestSettings.findOne().lean();
+
+    if (
+      settings?.recipientAudience === "competition_registrants" &&
+      Array.isArray(settings.recipientCompetitions) &&
+      settings.recipientCompetitions.length > 0
+    ) {
+      const modelMap: Record<string, string> = {
+        "ai-art": "CompetitionSubmission",
+        "national-day": "NationalDaySubmission",
+        "young-voices-gcc": "GCCSubmission",
+        "gcc-reel": "ReelSubmission",
+      };
+      const emailSet = new Set<string>();
+      for (const compKey of settings.recipientCompetitions) {
+        const modelName = modelMap[compKey];
+        if (!modelName || !mongoose.models[modelName]) continue;
+        const docs = await mongoose.models[modelName]
+          .find({}, { email: 1, parentEmail: 1 })
+          .lean();
+        for (const doc of docs as any[]) {
+          const e = (doc.parentEmail || doc.email || "").trim().toLowerCase();
+          if (e && e.includes("@")) emailSet.add(e);
+        }
+      }
+      const recipients = Array.from(emailSet);
+      if (recipients.length === 0) {
+        return {
+          success: false,
+          recipientCount: 0,
+          message: "No registrants found for the selected competition(s).",
+        };
+      }
+      const batchSize = 10;
+      let sentCount = 0;
+      for (let i = 0; i < recipients.length; i += batchSize) {
+        const batch = recipients.slice(i, i + batchSize);
+        const results = await Promise.allSettled(
+          batch.map((to) =>
+            emailService.sendEmail({
+              to,
+              subject: data.subject,
+              html,
+            })
+          )
+        );
+        sentCount += results.filter((r) => r.status === "fulfilled").length;
+      }
+      return {
+        success: true,
+        recipientCount: sentCount,
+        message: `Campaign (${data.campaignType}) sent to ${sentCount} competition registrant(s)!`,
       };
     }
 

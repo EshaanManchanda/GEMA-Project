@@ -24,6 +24,8 @@ export interface EmailDigestSettingsData {
 
   // Competition Config
   selectedCompetitionSlugs: string[];
+  recipientAudience?: 'all_subscribers' | 'competition_registrants';
+  recipientCompetitions?: string[];
   competitionCustomMessage?: string;
 
   // Free-form Broadcast Config

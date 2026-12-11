@@ -36,6 +36,8 @@ export interface IEmailCampaignRecord extends Document {
 
   // Competition config
   selectedCompetitionSlugs: string[];
+  recipientAudience?: 'all_subscribers' | 'competition_registrants';
+  recipientCompetitions?: string[];
   competitionCustomMessage?: string;
 
   // Custom broadcast
@@ -91,6 +93,12 @@ const EmailCampaignRecordSchema = new Schema<IEmailCampaignRecord>(
     secondaryEventIds: [{ type: Schema.Types.ObjectId, ref: "Event" }],
     eventCustomMessage: { type: String, default: "" },
     selectedCompetitionSlugs: [{ type: String }],
+    recipientAudience: {
+      type: String,
+      enum: ['all_subscribers', 'competition_registrants'],
+      default: 'all_subscribers',
+    },
+    recipientCompetitions: [{ type: String }],
     competitionCustomMessage: { type: String, default: "" },
     customBroadcast: {
       heroTitle: { type: String, default: "" },

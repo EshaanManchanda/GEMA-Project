@@ -4,7 +4,7 @@ import { Mail, Users, UserCheck, UserX, RefreshCw, PlugZap } from 'lucide-react'
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import newsletterAPI from '@/services/api/newsletterAPI';
-import communicationAPI, { EmailDigestSettingsData } from '@/services/api/communicationAPI';
+import communicationAPI from '@/services/api/communicationAPI';
 import Button from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
@@ -112,9 +112,9 @@ const AdminEmailMarketingPage: React.FC = () => {
   const tabs: { id: TabType; label: string }[] = [
     { id: 'overview', label: 'Overview' },
     { id: 'subscribers', label: 'Subscribers' },
-    { id: 'digest', label: editingCampaign ? '✨ Edit Campaign' : '✨ Digest & Automation' },
+    { id: 'digest', label: editingCampaign ? '✨ Edit Campaign' : '✨ Weekly Digest' },
     { id: 'campaigns', label: 'Campaigns & Broadcasts' },
-    { id: 'automations', label: 'Automations' },
+    { id: 'automations', label: 'Sync & Tags' },
   ];
 
   return (

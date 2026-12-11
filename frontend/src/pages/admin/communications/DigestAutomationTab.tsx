@@ -447,7 +447,7 @@ export const DigestAutomationTab: React.FC<DigestAutomationTabProps> = ({
         </CardContent>
       </Card>
 
-      {/* STEP 2: RECIPIENTS (segments not available yet) */}
+      {/* STEP 2: RECIPIENTS */}
       <Card>
         <CardHeader className="pb-3 border-b border-gray-100">
           <CardTitle className="text-sm font-semibold flex items-center gap-2 text-gray-800">
@@ -455,11 +455,80 @@ export const DigestAutomationTab: React.FC<DigestAutomationTabProps> = ({
             Step 2: Recipients
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-4">
-          <p className="text-xs text-gray-700">
-            This campaign goes to <strong>{RECIPIENTS_LABEL}</strong> (the Sender group or Mailchimp
-            audience configured in Email Marketing settings). Sending to a smaller group is not available yet.
-          </p>
+        <CardContent className="p-4 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setSettings((prev) => ({ ...prev, recipientAudience: 'all_subscribers' }))}
+              className={`text-left p-3.5 rounded-xl border-2 transition-all cursor-pointer ${
+                (settings.recipientAudience || 'all_subscribers') === 'all_subscribers'
+                  ? 'border-indigo-600 bg-indigo-50/60'
+                  : 'border-gray-200 hover:border-gray-300 bg-white'
+              }`}
+            >
+              <div className="font-semibold text-sm text-gray-900">All Newsletter Subscribers</div>
+              <p className="text-xs text-gray-600 mt-0.5">
+                Sends to your full Sender / Mailchimp audience list.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSettings((prev) => ({ ...prev, recipientAudience: 'competition_registrants' }))}
+              className={`text-left p-3.5 rounded-xl border-2 transition-all cursor-pointer ${
+                settings.recipientAudience === 'competition_registrants'
+                  ? 'border-indigo-600 bg-indigo-50/60'
+                  : 'border-gray-200 hover:border-gray-300 bg-white'
+              }`}
+            >
+              <div className="font-semibold text-sm text-gray-900">Competition Registrants</div>
+              <p className="text-xs text-gray-600 mt-0.5">
+                Target parents/students who registered for specific competitions.
+              </p>
+            </button>
+          </div>
+
+          {settings.recipientAudience === 'competition_registrants' && (
+            <div className="bg-indigo-50/40 border border-indigo-100 rounded-xl p-3.5 space-y-2.5">
+              <p className="text-xs font-semibold text-indigo-900">
+                Select Competition(s) to target:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {[
+                  { id: 'ai-art', label: '🚀 KidRove AI Art Competition' },
+                  { id: 'national-day', label: '🇦🇪 Eid Al Etihad National Day Art' },
+                  { id: 'young-voices-gcc', label: '🌍 Young Voices of the GCC' },
+                  { id: 'gcc-reel', label: '🎬 Ramadan & Eid Reel Challenge' },
+                ].map((comp) => {
+                  const selected = (settings.recipientCompetitions || []).includes(comp.id);
+                  return (
+                    <label
+                      key={comp.id}
+                      className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                        selected
+                          ? 'bg-white border-indigo-400 text-indigo-950 shadow-2xs'
+                          : 'bg-white/70 border-gray-200 text-gray-700 hover:bg-white'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={() => {
+                          const current = settings.recipientCompetitions || [];
+                          const next = selected
+                            ? current.filter((c) => c !== comp.id)
+                            : [...current, comp.id];
+                          setSettings((prev) => ({ ...prev, recipientCompetitions: next }));
+                        }}
+                        className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                      />
+                      <span>{comp.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
