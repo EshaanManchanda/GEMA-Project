@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FaArrowLeft, FaExclamationTriangle } from 'react-icons/fa';
+import { FaArrowLeft, FaExclamationTriangle, FaSearch, FaEnvelope, FaPaperPlane } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import blogAPI from '../../services/api/blogAPI';
@@ -81,6 +81,9 @@ const BLOGS_PER_PAGE = 12;
 const BlogPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | BlogCategory>('All');
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchInput, setSearchInput] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [newsletterEmail, setNewsletterEmail] = useState('');
 
   const categoryId = selectedCategory === 'All' ? undefined
     : typeof selectedCategory === 'string' ? selectedCategory
@@ -98,7 +101,7 @@ const BlogPage: React.FC = () => {
   });
 
   const { data: blogsData, isLoading: loading, error: blogsError, refetch } = useQuery({
-    queryKey: ['blogs', currentPage, categoryId],
+    queryKey: ['blogs', currentPage, categoryId, searchQuery],
     queryFn: async () => {
       const response = await blogAPI.getAllBlogs({
         page: currentPage,
@@ -106,6 +109,7 @@ const BlogPage: React.FC = () => {
         sortBy: 'publishedAt',
         sortOrder: 'desc',
         ...(categoryId && { category: categoryId }),
+        ...(searchQuery.trim() && { search: searchQuery.trim() }),
       });
       const data = response.data || response;
       return { blogs: (data.blogs || []) as Blog[], totalPages: data.pagination?.totalPages ?? 1 };
@@ -233,8 +237,14 @@ const BlogPage: React.FC = () => {
 
   const seoData = generateSEOData();
 
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSearchQuery(searchInput);
+    setCurrentPage(1);
+  };
+
   return (
-    <div className="py-8 px-4 sm:px-6 lg:px-8 max-w-screen-xl mx-auto">
+    <div className="min-h-screen bg-white">
       <SEO
         title={seoData.title}
         description={seoData.description}
@@ -244,23 +254,64 @@ const BlogPage: React.FC = () => {
         structuredData={seoData.structuredData}
       />
 
-      {/* Back button */}
-      <div className="mb-8">
-        <Link to="/" className="inline-flex items-center text-gray-600 hover:text-primary-600 transition-colors">
-          <FaArrowLeft className="mr-2" />
+      {/* Hero Section */}
+      <section
+        className="relative w-full bg-cover bg-center bg-no-repeat min-h-[360px] sm:min-h-[460px] lg:min-h-[520px] flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-20 pb-14 sm:pt-24 sm:pb-16"
+        style={{ backgroundImage: "url('/assets/blogb.png')" }}
+      >
+        {/* Back button */}
+        <Link
+          to="/"
+          className="absolute top-4 left-4 sm:top-6 sm:left-8 z-20 inline-flex items-center text-slate-700 hover:text-[#00827f] transition-colors text-sm font-medium bg-white/75 backdrop-blur-sm px-3.5 py-1.5 rounded-full shadow-xs"
+        >
+          <FaArrowLeft className="mr-2 text-xs" />
           <span>Back to Home</span>
         </Link>
-      </div>
 
-      {/* Page Header */}
-      <div className="text-center mb-12">
-        <h1 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: 'var(--primary-color)' }}>
-          Our Blog
-        </h1>
-        <p className="text-gray-600 max-w-2xl mx-auto">
-          Discover the latest articles, tips, and insights about kids activities, events, and parenting advice.
-        </p>
-      </div>
+        <div className="relative z-10 w-full max-w-3xl mx-auto text-center">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[#0e3a3d] leading-tight tracking-tight">
+            Ideas, Activities &amp; Experiences
+            <br />
+            for Happier Kids
+          </h1>
+          <p className="mt-3 sm:mt-4 text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
+            Discover the latest articles, tips, and insights about kids activities,
+            <br className="hidden sm:inline" /> events, and parenting advice in the UAE.
+          </p>
+
+          {/* Search Bar */}
+          <form
+            onSubmit={handleSearchSubmit}
+            className="mt-6 sm:mt-8 max-w-xl mx-auto bg-white rounded-full shadow-lg border border-slate-100 p-1.5 sm:p-2 flex items-center gap-2"
+          >
+            <div className="flex items-center flex-1 pl-3 sm:pl-4 gap-2.5 min-w-0">
+              <FaSearch className="text-slate-400 shrink-0 text-sm sm:text-base" />
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => {
+                  setSearchInput(e.target.value);
+                  if (e.target.value === '') {
+                    setSearchQuery('');
+                    setCurrentPage(1);
+                  }
+                }}
+                placeholder="Search blog articles, guides, events..."
+                className="w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 shadow-none text-sm sm:text-base text-slate-700 placeholder-slate-400"
+                aria-label="Search blog articles"
+              />
+            </div>
+            <button
+              type="submit"
+              className="shrink-0 bg-[#00827f] hover:bg-[#006b68] text-white font-semibold text-sm sm:text-base px-5 sm:px-7 py-2.5 rounded-full transition-colors cursor-pointer"
+            >
+              Search
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-screen-xl mx-auto">
 
       {/* Categories Filter */}
       <div className="flex flex-wrap justify-center gap-4 mb-12">
@@ -351,14 +402,14 @@ const BlogPage: React.FC = () => {
 
       {/* Pagination */}
       {!loading && totalPages > 1 && (
-        <div className="mt-12 flex justify-center">
-          <nav className="inline-flex rounded-md shadow">
+        <div className="mt-14 flex justify-center">
+          <nav className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5" aria-label="Pagination">
             <button
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
-              className={`px-4 py-2 rounded-l-md border border-gray-300 text-sm font-medium ${currentPage === 1
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-white text-gray-500 hover:bg-gray-50'
+              className={`px-5 h-10 rounded-full border text-sm font-medium transition-all ${currentPage === 1
+                  ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-xs cursor-pointer'
                 }`}
             >
               Previous
@@ -377,15 +428,16 @@ const BlogPage: React.FC = () => {
                 pageNum = currentPage - 2 + i;
               }
 
+              const isActive = pageNum === currentPage;
+
               return (
                 <button
                   key={pageNum}
                   onClick={() => handlePageChange(pageNum)}
-                  className={`px-4 py-2 border-t border-b border-gray-300 text-sm font-medium ${pageNum === currentPage
-                      ? 'bg-primary-50 text-primary-600 border-primary-500'
-                      : 'bg-white text-gray-500 hover:bg-gray-50'
+                  className={`w-10 h-10 rounded-full border text-sm font-semibold flex items-center justify-center transition-all cursor-pointer ${isActive
+                      ? 'bg-[#00827f] border-[#00827f] text-white shadow-sm'
+                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-xs'
                     }`}
-                  style={pageNum === currentPage ? { color: 'var(--primary-color)', borderColor: 'var(--primary-color)' } : {}}
                 >
                   {pageNum}
                 </button>
@@ -393,7 +445,7 @@ const BlogPage: React.FC = () => {
             })}
 
             {totalPages > 5 && currentPage < totalPages - 2 && (
-              <span className="px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+              <span className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium text-slate-400">
                 ...
               </span>
             )}
@@ -401,9 +453,9 @@ const BlogPage: React.FC = () => {
             <button
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className={`px-4 py-2 rounded-r-md border border-gray-300 text-sm font-medium ${currentPage === totalPages
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-white text-gray-500 hover:bg-gray-50'
+              className={`px-5 h-10 rounded-full border text-sm font-medium transition-all ${currentPage === totalPages
+                  ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-xs cursor-pointer'
                 }`}
             >
               Next
@@ -414,33 +466,49 @@ const BlogPage: React.FC = () => {
 
       {/* Newsletter Signup */}
       {!loading && blogs.length > 0 && (
-        <div className="mt-16 bg-gray-50 rounded-lg p-8 text-center">
-          <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--primary-color)' }}>
-            Subscribe to Our Newsletter
-          </h2>
-          <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
-            Stay updated with our latest articles, tips, and upcoming events for kids and families.
-          </p>
-          <div className="flex flex-col sm:flex-row max-w-md mx-auto gap-2">
-            <input
-              type="email"
-              placeholder="Your email address"
-              className="flex-grow px-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
-              aria-label="Email address for newsletter"
-            />
-            <button
-              className="px-6 py-2 rounded-md text-white font-medium transition-colors hover:opacity-90"
-              style={{ backgroundColor: 'var(--accent-color)' }}
-              onClick={() => {
+        <div
+          className="mt-16 relative overflow-hidden rounded-3xl bg-cover bg-center bg-no-repeat border border-slate-100 shadow-sm px-6 py-10 sm:px-12 sm:py-14 text-center"
+          style={{ backgroundImage: "url('/assets/newsletterbg.png')" }}
+        >
+          <div className="relative z-10 max-w-2xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0e3a3d] tracking-tight">
+              Subscribe to Our Newsletter
+            </h2>
+            <p className="text-slate-600 text-sm sm:text-base mt-2.5 mb-7 max-w-xl mx-auto">
+              Stay updated with our latest articles, tips, and upcoming events for kids and families.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
                 // TODO: Implement newsletter signup
                 alert('Newsletter signup coming soon!');
               }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-lg mx-auto"
             >
-              Subscribe
-            </button>
+              <div className="flex items-center gap-3 bg-white rounded-2xl shadow-sm border border-slate-200/80 px-4 py-3 w-full sm:flex-1">
+                <FaEnvelope className="text-slate-400 shrink-0 text-base" />
+                <input
+                  type="email"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="Your email address"
+                  className="w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 shadow-none text-sm sm:text-base text-slate-700 placeholder-slate-400"
+                  aria-label="Email address for newsletter"
+                  required
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-[#00827f] hover:bg-[#006b68] text-white font-semibold text-sm sm:text-base shadow-sm transition-colors cursor-pointer"
+              >
+                <FaPaperPlane className="text-sm" />
+                <span>Subscribe</span>
+              </button>
+            </form>
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

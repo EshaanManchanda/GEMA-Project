@@ -16,81 +16,97 @@ interface StatsProps {
 
 const StatsSection: React.FC<StatsProps> = ({ stats }) => {
     return (
-        <section className="relative w-full py-10 sm:py-16 px-4 sm:px-6">
-            {/* Background image with WebP support */}
-            <picture className="absolute inset-0 -z-10">
-                <img
-                    src="/assets/images/trust-with-kidrove.webp"
-                    alt=""
-                    className="w-full h-full object-cover object-bottom"
-                    loading="lazy"
-                    decoding="async"
-                    aria-hidden="true"
-                />
-            </picture>
-
+        <section className="relative overflow-hidden w-full bg-gradient-to-br from-slate-100/80 via-sky-50/40 to-emerald-50/50 py-14 sm:py-20 px-4 sm:px-6">
             <div className="max-w-6xl mx-auto">
                 <StaggerContainer className="text-center mb-12">
                     <SlideIn direction="down">
-                        <div className="inline-block mb-4 px-4 py-2 rounded-full bg-primary-50 text-primary-900">
-                            <span className="font-semibold">Our Impact</span>
+                        <div className="inline-flex items-center gap-1.5 mb-4 px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
+                            <span className="text-base">💚</span>
+                            <span className="text-base font-bold uppercase tracking-wider">Our Impact</span>
                         </div>
                     </SlideIn>
                     <FadeIn delay={0.1}>
-                        <h2 className="text-xl sm:text-3xl font-bold mb-4">Trusted by families across UAE</h2>
+                        <h2 className="text-3xl sm:text-5xl font-black text-[#0a1a38] tracking-tight mb-3">
+                            Trusted by families across{' '}
+                            <span className="relative inline-block text-emerald-600">
+                                UAE
+                                <svg
+                                    className="absolute -bottom-2.5 left-0 w-full h-3 text-emerald-500"
+                                    viewBox="0 0 120 12"
+                                    fill="none"
+                                    preserveAspectRatio="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M2 8.5C35 2.5 85 2.5 118 8.5"
+                                        stroke="currentColor"
+                                        strokeWidth="3.5"
+                                        strokeLinecap="round"
+                                    />
+                                </svg>
+                            </span>
+                        </h2>
                     </FadeIn>
                     <FadeIn delay={0.2}>
-                        <p className="text-gray-700 max-w-2xl mx-auto">Helping parents discover and book the best activities for their children since 2017</p>
+                        <p className="text-sm sm:text-base font-semibold text-slate-700 max-w-2xl mx-auto">
+                            Helping parents discover and book the best activities for their children since 2017
+                        </p>
                     </FadeIn>
                 </StaggerContainer>
 
-                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                     {/* Trusted Partners Card */}
-                    <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl p-4 sm:p-8 flex flex-col items-center text-center transition-all duration-300 border border-gray-100 hover:border-primary-100">
-                        <div className="mb-4 text-primary">
+                    <div className="relative overflow-hidden bg-white rounded-2xl shadow-md hover:shadow-lg p-5 sm:p-8 flex flex-col items-center text-center transition-all duration-300 border border-slate-200/80">
+                        <div className="pointer-events-none absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-amber-100/60" />
+                        <div className="w-20 h-20 rounded-2xl mb-4 flex items-center justify-center bg-amber-50 text-amber-500">
                             <div className="relative">
-                                <FaStar size={36} />
-                                <FaStar className="absolute -top-2 right-0 text-sm" size={16} />
-                                <FaStar className="absolute -top-4 right-2 text-xs" size={12} />
+                                <FaStar size={38} />
+                                <FaStar className="absolute -top-1.5 -right-2 text-xs" size={13} />
                             </div>
                         </div>
-                        <p className="text-xl font-semibold mb-2">
-                            Trusted by over <span className="text-gray-900">
-                                <NumberCounter to={stats?.totalVendors || 750} suffix="+" />
-                            </span>
+                        <p className="text-sm sm:text-base font-extrabold text-[#0a1a38] mb-0.5">
+                            Trusted by over
                         </p>
-                        <p className="text-gray-700">partners since 2017</p>
+                        <p className="text-3xl sm:text-4xl font-black text-amber-500 mb-1">
+                            <NumberCounter to={stats?.totalVendors || 750} suffix="+" />
+                        </p>
+                        <p className="text-xs sm:text-sm text-slate-800 font-bold">partners since 2017</p>
                     </div>
 
-                    {/* Stats Cards */}
-                    <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl p-4 sm:p-8 flex flex-col items-center text-center transition-all duration-300 border border-gray-100 hover:border-gray-200">
-                        <div className="w-12 h-12 rounded-full mb-4 flex items-center justify-center bg-primary-50 text-primary">
-                            <span className="text-xl font-bold">🎯</span>
+                    {/* Experiences Card */}
+                    <div className="relative overflow-hidden bg-white rounded-2xl shadow-md hover:shadow-lg p-5 sm:p-8 flex flex-col items-center text-center transition-all duration-300 border border-slate-200/80">
+                        <div className="pointer-events-none absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-rose-100/60" />
+                        <div className="w-20 h-20 rounded-2xl mb-4 flex items-center justify-center bg-rose-50">
+                            <span className="text-5xl">🎯</span>
                         </div>
-                        <p className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+                        <p className="text-3xl sm:text-4xl font-black text-rose-600 mb-1">
                             <NumberCounter to={stats?.totalEvents || 2500} suffix="+" />
                         </p>
-                        <p className="text-gray-700">Experiences</p>
+                        <p className="text-xs sm:text-sm text-slate-800 font-bold">Experiences</p>
                     </div>
 
-                    <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl p-4 sm:p-8 flex flex-col items-center text-center transition-all duration-300 border border-gray-100 hover:border-gray-200">
-                        <div className="w-12 h-12 rounded-full mb-4 flex items-center justify-center bg-primary-50 text-primary">
-                            <span className="text-xl font-bold">🏢</span>
+                    {/* Venue & Events Card */}
+                    <div className="relative overflow-hidden bg-white rounded-2xl shadow-md hover:shadow-lg p-5 sm:p-8 flex flex-col items-center text-center transition-all duration-300 border border-slate-200/80">
+                        <div className="pointer-events-none absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-sky-100/60" />
+                        <div className="w-20 h-20 rounded-2xl mb-4 flex items-center justify-center bg-sky-50">
+                            <span className="text-5xl">🏢</span>
                         </div>
-                        <p className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+                        <p className="text-3xl sm:text-4xl font-black text-blue-900 mb-1">
                             <NumberCounter to={stats?.totalVenues || 500} suffix="+" />
                         </p>
-                        <p className="text-gray-700">Venue & Events</p>
+                        <p className="text-xs sm:text-sm text-slate-800 font-bold">Venue &amp; Events</p>
                     </div>
 
-                    <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl p-4 sm:p-8 flex flex-col items-center text-center transition-all duration-300 border border-gray-100 hover:border-gray-200">
-                        <div className="w-12 h-12 rounded-full mb-4 flex items-center justify-center bg-primary-50 text-primary">
-                            <span className="text-xl font-bold">🎓</span>
+                    {/* Classes Card */}
+                    <div className="relative overflow-hidden bg-white rounded-2xl shadow-md hover:shadow-lg p-5 sm:p-8 flex flex-col items-center text-center transition-all duration-300 border border-slate-200/80">
+                        <div className="pointer-events-none absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-emerald-100/70" />
+                        <div className="w-20 h-20 rounded-2xl mb-4 flex items-center justify-center bg-emerald-50">
+                            <span className="text-5xl">🎓</span>
                         </div>
-                        <p className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+                        <p className="text-3xl sm:text-4xl font-black text-emerald-700 mb-1">
                             <NumberCounter to={stats?.totalClasses || stats?.totalEvents || 1000} suffix="+" />
                         </p>
-                        <p className="text-gray-700">Classes</p>
+                        <p className="text-xs sm:text-sm text-slate-800 font-bold">Classes</p>
                     </div>
                 </div>
             </div>

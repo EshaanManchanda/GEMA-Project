@@ -13,7 +13,8 @@ import {
   XCircle,
   RefreshCw,
   Grid,
-  List
+  List,
+  GripVertical
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
@@ -28,6 +29,67 @@ const AdminCollectionsPage: React.FC = () => {
   const [stats, setStats] = useState<CollectionStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  const handleDragStart = (index: number) => {
+    setDraggedIndex(index);
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (dragOverIndex !== index) {
+      setDragOverIndex(index);
+    }
+  };
+
+  const handleDrop = async (dropIndex: number) => {
+    if (draggedIndex === null || draggedIndex === dropIndex) {
+      setDraggedIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+
+    const previousCollections = [...collections];
+    const updated = [...collections];
+    const [movedItem] = updated.splice(draggedIndex, 1);
+    updated.splice(dropIndex, 0, movedItem);
+
+    const baseOffset = (currentPage - 1) * limit;
+    const reordered = updated.map((item, idx) => ({
+      ...item,
+      sortOrder: baseOffset + idx,
+    }));
+
+    setCollections(reordered);
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+
+    try {
+      const updates = reordered.filter((item) => {
+        const orig = previousCollections.find((c) => c._id === item._id);
+        return orig && orig.sortOrder !== item.sortOrder;
+      });
+
+      if (updates.length > 0) {
+        await Promise.all(
+          updates.map((item) =>
+            collectionsAPI.updateCollection(item._id, { sortOrder: item.sortOrder })
+          )
+        );
+        toast.success('Collection order updated');
+      }
+    } catch (err) {
+      logger.error('Failed to update collection order:', err);
+      setCollections(previousCollections);
+      toast.error('Failed to update collection order');
+    }
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
 
   // State for pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -451,14 +513,7 @@ const AdminCollectionsPage: React.FC = () => {
                     <table className="w-full">
                       <thead className="bg-gray-50 border-b border-gray-200">
                         <tr>
-                          <th className="px-4 py-3 text-left">
-                            <input
-                              type="checkbox"
-                              checked={selectedCollections.length === collections.length}
-                              onChange={handleSelectAll}
-                              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                            />
-                          </th>
+                          <th className="px-3 py-3 w-10"></th>
                           <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-16">
                             Icon
                           </th>
@@ -483,15 +538,29 @@ const AdminCollectionsPage: React.FC = () => {
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-200">
-                        {collections.map((collection) => (
-                          <tr key={collection._id} className="hover:bg-gray-50">
-                            <td className="px-4 py-4">
-                              <input
-                                type="checkbox"
-                                checked={selectedCollections.includes(collection._id)}
-                                onChange={() => handleSelectOne(collection._id)}
-                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                              />
+                        {collections.map((collection, index) => (
+                          <tr
+                            key={collection._id}
+                            draggable
+                            onDragStart={() => handleDragStart(index)}
+                            onDragOver={(e) => handleDragOver(e, index)}
+                            onDrop={() => handleDrop(index)}
+                            onDragEnd={handleDragEnd}
+                            className={`hover:bg-gray-50 transition-colors ${
+                              draggedIndex === index ? 'opacity-50 bg-blue-50' : ''
+                            } ${
+                              dragOverIndex === index && draggedIndex !== index
+                                ? 'border-t-2 border-t-blue-500'
+                                : ''
+                            }`}
+                          >
+                            <td className="px-3 py-4 w-10">
+                              <div
+                                className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 flex items-center justify-center"
+                                title="Drag to reorder"
+                              >
+                                <GripVertical className="w-4 h-4" />
+                              </div>
                             </td>
                             <td className="px-4 py-4 w-16">
                               <div className="w-10 h-10 min-w-[40px] rounded-full overflow-hidden bg-gray-100 flex-shrink-0">

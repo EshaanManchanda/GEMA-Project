@@ -2065,13 +2065,13 @@ function CompetitionTab() {
                                         <td className="px-4 py-3 hidden lg:table-cell text-gray-500 whitespace-nowrap">
                                             {new Date(sub.createdAt).toLocaleDateString()}
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td className="px-4 py-3 whitespace-nowrap">
                                             <div className="flex items-center justify-end gap-1.5">
                                                 {selectedCompetition !== 'ai-art' && (!sub.artwork?.title && !sub.story?.title && !sub.reel?.title || sub.status === 'pending') && (
                                                     <button
                                                         onClick={() => handleSendReminder(sub)}
                                                         disabled={sendingReminderId === sub._id}
-                                                        className="p-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-colors disabled:opacity-50 shadow-xs"
+                                                        className="p-2 shrink-0 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-colors disabled:opacity-50 shadow-xs"
                                                         title="Send reminder email with submission link & reference number"
                                                     >
                                                         <Send className={`w-4 h-4 ${sendingReminderId === sub._id ? 'animate-pulse' : ''}`} />
@@ -2079,7 +2079,7 @@ function CompetitionTab() {
                                                 )}
                                                 <button
                                                     onClick={() => setSelectedSubmission(sub)}
-                                                    className="p-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors shadow-xs"
+                                                    className="p-2 shrink-0 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors shadow-xs"
                                                     title="View Submission Details"
                                                 >
                                                     <Eye className="w-4 h-4" />
@@ -2089,7 +2089,7 @@ function CompetitionTab() {
                                                         if (!confirm('Delete this submission?')) return;
                                                         await handleDelete(sub._id);
                                                     }}
-                                                    className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition-colors shadow-xs"
+                                                    className="p-2 shrink-0 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition-colors shadow-xs"
                                                     title="Delete Submission"
                                                 >
                                                     <Trash2 className="w-4 h-4" />

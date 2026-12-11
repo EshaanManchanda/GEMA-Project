@@ -258,12 +258,14 @@ const CompetitionsListingPage: React.FC = () => {
                   />
 
                   {/* Top Badge */}
-                  <div className="absolute top-4 left-4 z-10">
-                    <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500 text-white shadow-sm flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                      Live & Open
-                    </span>
-                  </div>
+                  {comp.id !== 'ai-art-competition' && (
+                    <div className="absolute top-4 left-4 z-10">
+                      <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500 text-white shadow-sm flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                        Live & Open
+                      </span>
+                    </div>
+                  )}
 
                   {/* Visual cover gradient on hover */}
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-6">

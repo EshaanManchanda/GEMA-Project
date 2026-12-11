@@ -228,8 +228,8 @@ const CollectionPills: React.FC<CollectionPillsProps> = ({ maxDisplay = 12, coll
   }
 
   return (
-    <section className="w-full">
-      <div className="max-w-screen-xl mx-auto">
+    <section className="w-full py-4 sm:py-6">
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
         {/* Error banner (optional, non-intrusive) */}
         {usingMockData && error && (
           <div className="mb-6 px-4 py-3 bg-orange-50 border-l-4 border-orange-400 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -246,22 +246,22 @@ const CollectionPills: React.FC<CollectionPillsProps> = ({ maxDisplay = 12, coll
         )}
 
         {/* Carousel Container */}
-        <div className="relative flex items-center justify-center pb-8 md:pb-0 md:mx-8" style={{ minHeight: '80px' }}>
+        <div className="relative flex items-center gap-2 sm:gap-3 pb-8 md:pb-0" style={{ minHeight: '64px' }}>
           {/* Left Navigation Arrow */}
           {canScrollLeft && (
             <button
               onClick={scrollLeft}
-              className="hidden md:flex absolute -left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center rounded-full bg-white border-2 border-[#005580] text-[#005580] hover:bg-[#005580] hover:text-white transition-all duration-300 shadow-lg hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#005580] focus:ring-offset-2"
+              className="hidden md:flex shrink-0 w-9 h-9 items-center justify-center rounded-full bg-white border-2 border-[#005580] text-[#005580] hover:bg-[#005580] hover:text-white transition-all duration-300 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#005580] focus:ring-offset-2 cursor-pointer"
               aria-label="Scroll left"
             >
-              <FaChevronLeft size={16} />
+              <FaChevronLeft size={14} />
             </button>
           )}
 
           {/* Pills Container */}
           <div
             ref={scrollContainerRef}
-            className="flex gap-2 sm:gap-3 overflow-x-auto scrollbar-hide scroll-smooth px-1 py-3 items-center"
+            className="flex-1 flex gap-2 sm:gap-3 overflow-x-auto scrollbar-hide scroll-smooth px-1 py-2 items-center"
             role="list"
             aria-label="Collections list"
           >
@@ -298,10 +298,10 @@ const CollectionPills: React.FC<CollectionPillsProps> = ({ maxDisplay = 12, coll
           {canScrollRight && (
             <button
               onClick={scrollRight}
-              className="hidden md:flex absolute -right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center rounded-full bg-white border-2 border-[#005580] text-[#005580] hover:bg-[#005580] hover:text-white transition-all duration-300 shadow-lg hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#005580] focus:ring-offset-2"
+              className="hidden md:flex shrink-0 w-9 h-9 items-center justify-center rounded-full bg-white border-2 border-[#005580] text-[#005580] hover:bg-[#005580] hover:text-white transition-all duration-300 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#005580] focus:ring-offset-2 cursor-pointer"
               aria-label="Scroll right"
             >
-              <FaChevronRight size={16} />
+              <FaChevronRight size={14} />
             </button>
           )}
 

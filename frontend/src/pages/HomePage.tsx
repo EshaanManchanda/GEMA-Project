@@ -203,7 +203,7 @@ const HomePage: React.FC = () => {
         {handpickedEvents.length > 0 && (
           <CollectionSection
             badge="Handpicked"
-            title="Handpicked Experiences"
+            title="✨ Handpicked Experiences"
             subtitle="Curated by our team of experts - only the best activities for your family"
             events={handpickedEvents}
             layout="grid"
@@ -326,7 +326,7 @@ const HomePage: React.FC = () => {
         {/* Carousel Layout - Best Price Tickets */}
         <CollectionSection
           badge="Best Price"
-          badgeColor="rgba(var(--color-primary-500), 0.1)"
+          badgeColor="rgba(0, 130, 127, 0.1)"
           title="☀️ Best-Price Tickets to Make the Most of the Sunshine!"
           subtitle="Sunshine's out, fun's in! Grab best-price e-tickets now and make the most of this glorious weather."
           events={bestPriceEvents}

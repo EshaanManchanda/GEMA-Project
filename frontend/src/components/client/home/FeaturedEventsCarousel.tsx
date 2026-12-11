@@ -49,7 +49,7 @@ const FeaturedEventsCarousel: React.FC<{
     featuredEvents: FeaturedEvent[];
 }> = ({ featuredEvents }) => {
     const navigate = useNavigate();
-    const [, setCurrentSlide] = useState(0);
+    const [currentSlide, setCurrentSlide] = useState(0);
     const [loaded, setLoaded] = useState(false);
     const [sliderRef, instanceRef] = useKeenSlider<HTMLDivElement>(
         {
@@ -84,11 +84,18 @@ const FeaturedEventsCarousel: React.FC<{
     );
 
     return (
-        <div className="px-4 sm:px-6 py-10 sm:py-16 max-w-screen-xl mx-auto">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
+        <div className="px-4 sm:px-6 pt-4 sm:pt-6 pb-10 sm:pb-16 max-w-screen-xl mx-auto">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-2">
                 <div>
-                    <h2 className="text-xl sm:text-3xl font-bold mb-2 text-gray-900">Our Top Recommendations</h2>
-                    <p className="text-sm sm:text-base text-gray-700">Only the highest-rated activities in Dubai, Abu Dhabi, and the UAE make our list</p>
+                    <span className="inline-block text-xs font-bold tracking-widest uppercase text-amber-700 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 mb-2">
+                        Editor&apos;s Picks
+                    </span>
+                    <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                        ⭐ Our Top Recommendations
+                    </h2>
+                    <p className="text-sm text-slate-600 mt-1">
+                        Only the highest-rated activities in Dubai, Abu Dhabi, and the UAE make our list
+                    </p>
                 </div>
                 <AnimatedButton
                     className="mt-4 md:mt-0 flex items-center gap-2 font-medium text-primary-600 hover:text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500 rounded px-2 py-1 transition-colors"
@@ -142,21 +149,40 @@ const FeaturedEventsCarousel: React.FC<{
                 </div>
 
                 {loaded && instanceRef.current && (
-                    <div className="flex justify-center gap-3 mt-6">
-                        <button
-                            onClick={() => instanceRef.current?.prev()}
-                            className="w-10 h-10 rounded-full flex items-center justify-center border border-gray-900 text-gray-900"
-                            aria-label="Previous events"
-                        >
-                            <FaChevronLeft size={14} />
-                        </button>
-                        <button
-                            onClick={() => instanceRef.current?.next()}
-                            className="w-10 h-10 rounded-full flex items-center justify-center border border-gray-900 text-gray-900"
-                            aria-label="Next events"
-                        >
-                            <FaChevronRight size={14} />
-                        </button>
+                    <div className="flex flex-col items-center gap-4 mt-6">
+                        <div className="flex justify-center gap-3">
+                            <button
+                                onClick={() => instanceRef.current?.prev()}
+                                className="w-10 h-10 rounded-full flex items-center justify-center border border-gray-900 text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+                                aria-label="Previous events"
+                            >
+                                <FaChevronLeft size={14} />
+                            </button>
+                            <button
+                                onClick={() => instanceRef.current?.next()}
+                                className="w-10 h-10 rounded-full flex items-center justify-center border border-gray-900 text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+                                aria-label="Next events"
+                            >
+                                <FaChevronRight size={14} />
+                            </button>
+                        </div>
+                        <div className="flex items-center justify-center gap-2">
+                            {Array.from(
+                                { length: instanceRef.current?.track?.details?.slides?.length ?? 0 },
+                                (_, idx) => (
+                                    <button
+                                        key={idx}
+                                        onClick={() => instanceRef.current?.moveToIdx(idx)}
+                                        aria-label={`Go to slide ${idx + 1}`}
+                                        className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                                            currentSlide === idx
+                                                ? 'w-6 bg-[#00827f]'
+                                                : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+                                        }`}
+                                    />
+                                )
+                            )}
+                        </div>
                     </div>
                 )}
             </div>
