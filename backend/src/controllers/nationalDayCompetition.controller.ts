@@ -760,7 +760,7 @@ export const getSubmissions = catchAsync(
 export const updateSubmissionStatus = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const { id } = req.params;
-    const { status, adminNotes, medal, certificateTemplateId } = req.body;
+    const { status, adminNotes, medal, certificateTemplateId, paymentStatus } = req.body;
 
     const submission = await NationalDaySubmission.findById(id);
     if (!submission) {
@@ -768,6 +768,9 @@ export const updateSubmissionStatus = catchAsync(
     }
 
     if (status) submission.status = status;
+    if (paymentStatus === "pending" || paymentStatus === "paid") {
+      submission.paymentStatus = paymentStatus;
+    }
     if (adminNotes !== undefined) submission.adminNotes = adminNotes;
     if (medal !== undefined) submission.medal = medal;
     if (certificateTemplateId !== undefined) (submission as any).certificateTemplateId = certificateTemplateId;

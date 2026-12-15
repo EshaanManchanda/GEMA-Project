@@ -1082,11 +1082,12 @@ function CompetitionDetailModal({
     submission: any;
     competitionType: 'ai-art' | 'national-day' | 'young-voices-gcc' | 'gcc-reel-challenge';
     onClose: () => void;
-    onUpdateStatus: (id: string, status: string, notes: string, medal?: string, certificateTemplateId?: string) => Promise<void>;
+    onUpdateStatus: (id: string, status: string, notes: string, medal?: string, certificateTemplateId?: string, paymentStatus?: string) => Promise<void>;
     onDelete: (id: string) => Promise<void>;
 }) {
     const [notes, setNotes] = useState(submission.adminNotes || '');
     const [status, setStatus] = useState(submission.status);
+    const [paymentStatus, setPaymentStatus] = useState(submission.paymentStatus || 'pending');
     const [medal, setMedal] = useState(submission.medal || '');
     const [loading, setLoading] = useState(false);
     const [templates, setTemplates] = useState<any[]>([]);
@@ -1111,6 +1112,7 @@ function CompetitionDetailModal({
     useEffect(() => {
         setNotes(submission.adminNotes || '');
         setStatus(submission.status);
+        setPaymentStatus(submission.paymentStatus || 'pending');
         setMedal(submission.medal || '');
         setSelectedTemplate(submission.certificateTemplateId || '');
     }, [submission]);
@@ -1123,7 +1125,8 @@ function CompetitionDetailModal({
                 status,
                 notes,
                 status === 'winner' ? medal : undefined,
-                (status === 'approved' || status === 'winner') ? selectedTemplate : undefined
+                (status === 'approved' || status === 'winner') ? selectedTemplate : undefined,
+                competitionType === 'national-day' ? paymentStatus : undefined
             );
             if ((status === 'approved' || status === 'winner') && selectedTemplate) {
                 if (competitionType === 'ai-art') {
@@ -1599,6 +1602,19 @@ function CompetitionDetailModal({
                                     </select>
                                 </div>
                             )}
+                            {competitionType === 'national-day' && (
+                                <div className="flex items-center gap-3">
+                                    <span className="text-sm font-medium text-blue-800 w-24">Payment:</span>
+                                    <select
+                                        value={paymentStatus}
+                                        onChange={(e) => setPaymentStatus(e.target.value)}
+                                        className="bg-white px-3 py-1.5 rounded-lg border border-blue-200 text-sm focus:ring-blue-500 w-48"
+                                    >
+                                        <option value="pending">Not Received</option>
+                                        <option value="paid">Received (Paid)</option>
+                                    </select>
+                                </div>
+                            )}
                             <div className="flex items-start gap-3">
                                 <span className="text-sm font-medium text-blue-800 w-24 mt-2">Notes:</span>
                                 <textarea
@@ -1804,12 +1820,12 @@ function CompetitionTab() {
         return () => clearTimeout(t);
     }, [searchInput]);
 
-    const handleUpdateStatus = async (id: string, status: string, notes: string, medal?: string, certificateTemplateId?: string) => {
+    const handleUpdateStatus = async (id: string, status: string, notes: string, medal?: string, certificateTemplateId?: string, paymentStatus?: string) => {
         try {
             if (selectedCompetition === 'ai-art') {
                 await competitionAPI.updateSubmissionStatus(id, status, notes, medal, certificateTemplateId);
             } else if (selectedCompetition === 'national-day') {
-                await nationalDayAPI.updateSubmissionStatus(id, status, notes, medal, certificateTemplateId);
+                await nationalDayAPI.updateSubmissionStatus(id, status, notes, medal, certificateTemplateId, paymentStatus);
             } else {
                 await gccCompetitionAPI.updateSubmissionStatus(id, status, notes, medal, certificateTemplateId);
             }

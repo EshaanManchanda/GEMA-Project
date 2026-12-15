@@ -273,11 +273,12 @@ const nationalDayAPI = {
     status: string,
     adminNotes?: string,
     medal?: string,
-    certificateTemplateId?: string
+    certificateTemplateId?: string,
+    paymentStatus?: string
   ) => {
     const response = await ApiService.patch<any>(
       `/national-day-competition/submissions/${id}/status`,
-      { status, adminNotes, medal, certificateTemplateId }
+      { status, adminNotes, medal, certificateTemplateId, paymentStatus }
     );
     return response as { success: boolean; data?: any };
   },
