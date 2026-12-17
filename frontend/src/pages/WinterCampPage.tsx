@@ -115,9 +115,9 @@ const WinterCampPage: React.FC = () => {
 
             return {
               _id: ev._id || `ev-${index}`,
-              title: ev.title || 'Winter Workshop',
+              title: ev.title || 'Winter Camp',
               slug: ev.slug,
-              category: ev.category || 'Winter Workshop',
+              category: ev.category || 'Winter Camp',
               image: img,
               grades: formatGrades(ev),
               duration: formatDuration(ev),
@@ -144,7 +144,7 @@ const WinterCampPage: React.FC = () => {
           );
         }
       } catch (err) {
-        console.warn('Could not fetch /collections/winter-camps, falling back to winter workshop list:', err);
+        console.warn('Could not fetch /collections/winter-camps, falling back to winter camp list:', err);
         setEvents(
           WINTER_CAMP_EVENTS.map((item, idx) => ({
             _id: `fallback-${idx}`,
@@ -343,8 +343,8 @@ const WinterCampPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-white text-slate-900 selection:bg-sky-500 selection:text-white font-sans">
       <SEO
-        title="Winter Camp 2026 | KidRove Online Workshops"
-        description="Join hands-on winter camp workshops for kids & teens. AI, Coding, Art, Debate, and Cognitive Labs with official Certificate of Participation."
+        title="Winter Camp 2026 | KidRove Online Camps"
+        description="Join hands-on winter camps for kids & teens. AI, Coding, Art, Debate, and Cognitive Labs with official Certificate of Participation."
       />
 
       {/* ── 1. HERO SECTION ── */}
@@ -439,7 +439,7 @@ const WinterCampPage: React.FC = () => {
               onClick={() => document.getElementById('featured-events-section')?.scrollIntoView({ behavior: 'smooth' })}
               className="w-full sm:w-auto px-8 py-3.5 bg-[#0e275c]/60 hover:bg-[#0e275c]/80 text-white font-bold text-sm sm:text-base rounded-2xl border border-sky-400/30 backdrop-blur-md shadow-md hover:border-sky-300 transition-all duration-200"
             >
-              Explore Winter Workshops
+              Explore Winter Camps
             </button>
           </div>
         </div>
@@ -694,7 +694,7 @@ const WinterCampPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Select Programs from the Featured Workshops */}
+              {/* Select Programs from the Featured Camps */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                   Select course(s) of your Interest
@@ -1171,7 +1171,7 @@ const WinterCampPage: React.FC = () => {
                   <div>
                     <h4 className="font-bold text-white text-base">Mentor & Institution Signed</h4>
                     <p className="text-slate-400 text-sm mt-0.5">
-                      Authenticated and signed by certified lead workshop educators and KidRove leadership.
+                      Authenticated and signed by certified lead camp educators and KidRove leadership.
                     </p>
                   </div>
                 </div>

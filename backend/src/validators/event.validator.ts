@@ -28,7 +28,7 @@ export const EVENT_TYPES = [
   "Venue",
   "Workshop",
   "Class",
-  "Bootcamp",
+  "Camp",
   "Masterclass",
 ];
 export const VENUE_TYPES = ["Indoor", "Outdoor", "Online", "Offline"];

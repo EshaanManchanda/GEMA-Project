@@ -129,14 +129,14 @@ export const WINTER_CAMP_FAQS = [
   },
   {
     question: 'How will I be contacted after registering interest?',
-    answer: 'Our academic advisory team will reach out to both email provided by you with specific cohort timings and camp links.'
+    answer: 'Our academic advisory team will reach out to through email or whatsapp provided by you with specific cohort timings and camp links.'
   },
   {
-    question: 'Will I receive a certificate upon completing the course?',
+    question: 'Will I receive a certificate upon completing the camp?',
     answer: 'Yes! You will receive a certificate upon successful completion of the course.'
   },
   {
-    question: 'Can my child register for more than one workshop?',
+    question: 'Can my child register for more than one camp?',
     answer: 'Yes! Students are welcome to register interest in multiple workshops across coding, creative arts, public speaking, or cognitive games without schedule overlap.'
   },
   {

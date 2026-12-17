@@ -176,7 +176,7 @@ const SearchPage: React.FC = () => {
       { label: 'Venue', value: 'Venue', count: 0 },
       { label: 'Workshop', value: 'Workshop', count: 0 },
       { label: 'Class', value: 'Class', count: 0 },
-      { label: 'Bootcamp', value: 'Bootcamp', count: 0 },
+      { label: 'Camp', value: 'Camp', count: 0 },
       { label: 'Masterclass', value: 'Masterclass', count: 0 },
     ],
     venueTypes: [

@@ -53,7 +53,7 @@ export interface IEvent extends Document {
   | "Venue"
   | "Workshop"
   | "Class"
-  | "Bootcamp"
+  | "Camp"
   | "Masterclass";
   venueType: "Indoor" | "Outdoor" | "Online" | "Offline" | "Hybrid";
   customCSS?: string;
@@ -370,7 +370,7 @@ const eventSchema = new Schema<IEvent>(
         "Venue",
         "Workshop",
         "Class",
-        "Bootcamp",
+        "Camp",
         "Masterclass",
       ],
       required: [true, "Event type is required"],

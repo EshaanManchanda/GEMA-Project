@@ -186,7 +186,7 @@ export interface Event {
   description: string;
   shortDescription?: string;
   category: string;
-  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Bootcamp' | 'Masterclass';
+  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Camp' | 'Masterclass';
   venueType: 'Indoor' | 'Outdoor' | 'Online' | 'Offline';
   meetingLink?: string;
   meetingPassword?: string;
@@ -280,7 +280,7 @@ export interface EventSearchFilters {
   page?: number;
   limit?: number;
   category?: string;
-  type?: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Bootcamp' | 'Masterclass';
+  type?: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Camp' | 'Masterclass';
   venueType?: 'Indoor' | 'Outdoor' | 'Online' | 'Offline';
   city?: string;
   minPrice?: number;

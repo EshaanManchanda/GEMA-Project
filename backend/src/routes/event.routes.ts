@@ -98,7 +98,7 @@ router.post(
         "Venue",
         "Workshop",
         "Class",
-        "Bootcamp",
+        "Camp",
         "Masterclass",
       ])
       .withMessage("Invalid event type"),

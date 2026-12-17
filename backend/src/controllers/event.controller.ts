@@ -1258,7 +1258,7 @@ export const claimEvent = async (
       return next(new AppError("Only vendors or teachers can claim events", 403));
     }
 
-    const TEACHING_TYPES = ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"];
+    const TEACHING_TYPES = ["Class", "Course", "Workshop", "Camp", "Masterclass"];
     const isTeachingEvent = TEACHING_TYPES.includes(event.type);
 
     if (isTeachingEvent && user.role !== "teacher") {

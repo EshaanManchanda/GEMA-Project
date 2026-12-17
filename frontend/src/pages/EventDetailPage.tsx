@@ -280,7 +280,7 @@ const EventDetailPage: React.FC = () => {
   }, [eventData, slug]);
 
   const isEducational = useMemo(() => {
-    return event ? ['Class', 'Bootcamp', 'Masterclass', 'Course', 'Workshop'].includes(event.type) : false;
+    return event ? ['Class', 'Camp', 'Masterclass', 'Course', 'Workshop'].includes(event.type) : false;
   }, [event]);
 
   // Record the view for "Continue Exploring" + UX telemetry — only for real
@@ -797,7 +797,7 @@ const EventDetailPage: React.FC = () => {
       return;
     }
 
-    const TEACHING_TYPES = ['Class', 'Course', 'Workshop', 'Bootcamp', 'Masterclass'];
+    const TEACHING_TYPES = ['Class', 'Course', 'Workshop', 'Camp', 'Masterclass'];
     const isTeachingEvent = TEACHING_TYPES.includes(event.type);
     const requiredRole = isTeachingEvent ? 'teacher' : 'vendor';
 
@@ -1764,7 +1764,7 @@ const EventDetailPage: React.FC = () => {
                                       <div>
                                         <div className="flex items-center space-x-2">
                                           <span className="text-lg font-bold text-gray-900">
-                                            {standardSchedules.length > 0 ? 'Trial Class' : 'Free Workshop'}
+                                            {standardSchedules.length > 0 ? 'Trial Class' : `Free ${event?.type || 'Workshop'}`}
                                           </span>
                                           {standardSchedules.length > 0 && (
                                             <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wide">First Time</span>
@@ -1938,7 +1938,7 @@ const EventDetailPage: React.FC = () => {
                                     <div>
                                       <div className="flex items-center space-x-2">
                                         <span className="text-lg font-bold text-gray-900">
-                                          {standardSchedules.length > 0 ? 'Enroll Now' : 'Free Workshop'}
+                                          {standardSchedules.length > 0 ? 'Enroll Now' : `Free ${event?.type || 'Workshop'}`}
                                         </span>
                                         {introSchedules.length > 0 && standardSchedules.length > 0 && (
                                           <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wide">First Time</span>
@@ -2356,7 +2356,7 @@ const EventDetailPage: React.FC = () => {
 
               {/* Claim Event Card - Only for affiliate events that haven't been claimed */}
               {event.isAffiliateEvent && event.claimStatus === 'unclaimed' && (() => {
-                const TEACHING_TYPES = ['Class', 'Course', 'Workshop', 'Bootcamp', 'Masterclass'];
+                const TEACHING_TYPES = ['Class', 'Course', 'Workshop', 'Camp', 'Masterclass'];
                 const claimRoleLabel = TEACHING_TYPES.includes(event.type) ? 'teacher' : 'vendor';
                 return (
                   <Card variant="elevated" className="mt-6 border-2 border-primary-200 bg-gradient-to-br from-blue-50 to-white">

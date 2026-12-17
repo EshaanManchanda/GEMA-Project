@@ -587,7 +587,7 @@ export const validateGetAllEvents = [
         "Venue",
         "Class",
         "Workshop",
-        "Bootcamp",
+        "Camp",
         "Masterclass",
       ];
       // Support single type or comma-separated list
