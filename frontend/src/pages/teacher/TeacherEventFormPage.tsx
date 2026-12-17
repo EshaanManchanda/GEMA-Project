@@ -115,7 +115,7 @@ const TeacherEventFormPage: React.FC = () => {
   const [description, setDescription] = useState('');
   const [shortDescription, setShortDescription] = useState('');
   const [category, setCategory] = useState('');
-  const [type, setType] = useState<'Class' | 'Course' | 'Workshop' | 'Bootcamp' | 'Masterclass'>('Class');
+  const [type, setType] = useState<'Class' | 'Course' | 'Workshop' | 'Camp' | 'Masterclass'>('Class');
   const [eventType, setEventType] = useState<'Online' | 'Offline'>('Online');
   const [ageRangeMin, setAgeRangeMin] = useState('3');
   const [ageRangeMax, setAgeRangeMax] = useState('12');
@@ -169,13 +169,13 @@ const TeacherEventFormPage: React.FC = () => {
 
   // Load event data in edit mode
   useEffect(() => {
-    console.log('🔍 Raw eventData from query:', eventData);
+    console.log('ðŸ” Raw eventData from query:', eventData);
     if (eventData?.teachingEvent) {
       const event = eventData.teachingEvent;
       setTitle(event.title || '');
       setDescription(event.description || '');
       setShortDescription(event.shortDescription || '');
-      console.log('📝 Loaded event data:', {
+      console.log('ðŸ“ Loaded event data:', {
         id: event._id,
         title: event.title,
         descriptionCount: event.description?.length,
@@ -192,7 +192,7 @@ const TeacherEventFormPage: React.FC = () => {
       setAgeRangeMax(event.ageRange?.[1]?.toString() || '12');
       setGrades(event.grades || []);
       setTags(event.tags || []);
-      // Load imageAssets (IDs) and preview URLs — prefer populated imageAssets, fall back to images[]
+      // Load imageAssets (IDs) and preview URLs â€” prefer populated imageAssets, fall back to images[]
       const isHttpUrl = (s: any) => typeof s === 'string' && s.startsWith('http');
       setImageAssets(
         Array.isArray(event.imageAssets)
@@ -470,7 +470,7 @@ const TeacherEventFormPage: React.FC = () => {
     setFaqs(faqs.filter((_, i) => i !== idx));
   };
 
-  // Image upload handler — creates a tracked MediaAsset record
+  // Image upload handler â€” creates a tracked MediaAsset record
   const handleImageFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -594,7 +594,7 @@ const TeacherEventFormPage: React.FC = () => {
                   {errors.title && <p className="text-red-500 text-sm mt-1">{errors.title}</p>}
                 </div>
 
-                {/* Subject, Topic, Intro Video — MOVED HIGHER FOR VISIBILITY */}
+                {/* Subject, Topic, Intro Video â€” MOVED HIGHER FOR VISIBILITY */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 bg-purple-50/50 rounded-2xl border border-purple-100">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Subject</label>
@@ -693,14 +693,14 @@ const TeacherEventFormPage: React.FC = () => {
                     <select
                       value={type}
                       onChange={(e) =>
-                        setType(e.target.value as 'Class' | 'Course' | 'Workshop' | 'Bootcamp' | 'Masterclass')
+                        setType(e.target.value as 'Class' | 'Course' | 'Workshop' | 'Camp' | 'Masterclass')
                       }
                       className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
                     >
                       <option value="Class">Class</option>
                       <option value="Course">Course</option>
                       <option value="Workshop">Workshop</option>
-                      <option value="Bootcamp">Bootcamp</option>
+                      <option value="Camp">Camp</option>
                       <option value="Masterclass">Masterclass</option>
                     </select>
                   </div>
@@ -880,7 +880,7 @@ const TeacherEventFormPage: React.FC = () => {
                             }}
                             className="absolute top-0.5 right-0.5 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs leading-none"
                           >
-                            ×
+                            Ã—
                           </button>
                           {idx === 0 && (
                             <span className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-xs text-center py-0.5">
@@ -1070,7 +1070,7 @@ const TeacherEventFormPage: React.FC = () => {
                 className="space-y-6"
               >
                 {/* Free Event Toggle */}
-                {!['Course', 'Workshop', 'Bootcamp', 'Class', 'Masterclass'].includes(type) && (
+                {!['Course', 'Workshop', 'Camp', 'Class', 'Masterclass'].includes(type) && (
                   <div
                     className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${isFreeEvent ? 'bg-green-50 border-green-400' : 'bg-gray-50 border-gray-200 hover:border-green-300'}`}
                     onClick={() => setIsFreeEvent(!isFreeEvent)}
@@ -1080,7 +1080,7 @@ const TeacherEventFormPage: React.FC = () => {
                     </div>
                     <div>
                       <p className={`font-semibold text-sm ${isFreeEvent ? 'text-green-700' : 'text-gray-700'}`}>Free Event (No Payment Required)</p>
-                      <p className="text-xs text-gray-500">Attendees register without paying — registration form is still collected</p>
+                      <p className="text-xs text-gray-500">Attendees register without paying â€” registration form is still collected</p>
                     </div>
                     {isFreeEvent && <span className="ml-auto bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full">FREE</span>}
                   </div>
@@ -1094,12 +1094,12 @@ const TeacherEventFormPage: React.FC = () => {
                     onChange={(e) => setTimezone(e.target.value)}
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
                   >
-                    <option value="Asia/Dubai">UAE — Asia/Dubai (UTC+4)</option>
-                    <option value="Asia/Riyadh">Saudi Arabia — Asia/Riyadh (UTC+3)</option>
-                    <option value="Asia/Kuwait">Kuwait — Asia/Kuwait (UTC+3)</option>
-                    <option value="Asia/Kolkata">India — Asia/Kolkata (UTC+5:30)</option>
-                    <option value="Europe/London">UK — Europe/London (UTC+0/+1)</option>
-                    <option value="America/New_York">US East — America/New_York (UTC-5/-4)</option>
+                    <option value="Asia/Dubai">UAE â€” Asia/Dubai (UTC+4)</option>
+                    <option value="Asia/Riyadh">Saudi Arabia â€” Asia/Riyadh (UTC+3)</option>
+                    <option value="Asia/Kuwait">Kuwait â€” Asia/Kuwait (UTC+3)</option>
+                    <option value="Asia/Kolkata">India â€” Asia/Kolkata (UTC+5:30)</option>
+                    <option value="Europe/London">UK â€” Europe/London (UTC+0/+1)</option>
+                    <option value="America/New_York">US East â€” America/New_York (UTC-5/-4)</option>
                     <option value="UTC">UTC</option>
                   </select>
                 </div>
@@ -1116,7 +1116,7 @@ const TeacherEventFormPage: React.FC = () => {
                   onRemoveSchedule={removeSchedule}
                   onCurrencyChange={(e) => setCurrency(e.target.value)}
                   onBasePriceChange={(e) => setBasePrice(e.target.value)}
-                  isEducational={['Course', 'Workshop', 'Bootcamp', 'Class', 'Masterclass'].includes(type)}
+                  isEducational={['Course', 'Workshop', 'Camp', 'Class', 'Masterclass'].includes(type)}
                 />
               </motion.div>
             )}

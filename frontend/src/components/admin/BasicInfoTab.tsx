@@ -49,7 +49,7 @@ interface BasicInfoTabProps {
     shortDescription: string;
     customCSS: string;
     category: string;
-    type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Bootcamp' | 'Masterclass';
+    type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Camp' | 'Masterclass';
     venueType: 'Indoor' | 'Outdoor' | 'Online' | 'Offline';
     meetingLink?: string;
     meetingPassword?: string;
@@ -122,7 +122,7 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
   const [showAttachmentMediaPicker, setShowAttachmentMediaPicker] = React.useState(false);
 
   // Educational types check
-  const isEducational = ['Class', 'Bootcamp', 'Masterclass', 'Course', 'Workshop'].includes(formData.type);
+  const isEducational = ['Class', 'Camp', 'Masterclass', 'Course', 'Workshop'].includes(formData.type);
 
   // Helper for syllabus
   const handleAddSyllabusItem = () => {
@@ -234,8 +234,8 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
               )}
             </div>
 
-            {/* Teacher / Instructor Assignment — only for teaching events */}
-            {(['Class', 'Course', 'Workshop', 'Bootcamp', 'Masterclass'] as const).includes(
+            {/* Teacher / Instructor Assignment â€” only for teaching events */}
+            {(['Class', 'Course', 'Workshop', 'Camp', 'Masterclass'] as const).includes(
               formData.type as any,
             ) && (
               <div className="md:col-span-2">
@@ -454,7 +454,7 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
               value={formData.shortDescription || ''}
               onChange={onInputChange}
               required
-              placeholder="Brief summary shown on event cards and above the full description…"
+              placeholder="Brief summary shown on event cards and above the full descriptionâ€¦"
               rows={2}
               maxLength={500}
               className={`w-full px-3 py-2 border ${errors.shortDescription ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary resize-none text-sm`}
@@ -470,9 +470,9 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
             </label>
 
             <div className="mb-2 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800">
-              <strong>💡 Editor Features:</strong> Tables • Colors • Highlights • 40+ layout classes •
+              <strong>ðŸ’¡ Editor Features:</strong> Tables â€¢ Colors â€¢ Highlights â€¢ 40+ layout classes â€¢
               <a href="/admin/blog-style-guide" target="_blank" rel="noopener noreferrer" className="underline hover:text-blue-900 ml-1">
-                View Style Guide →
+                View Style Guide â†’
               </a>
             </div>
             <Suspense fallback={<TipTapEditorFallback />}>
@@ -489,7 +489,7 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
             <div className="mt-3 flex items-center justify-between text-sm border-t border-gray-200 pt-3">
               <p className="text-gray-600">Need help using the editor?</p>
               <a href="/admin/blog-style-guide" target="_blank" rel="noopener noreferrer" className="text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1">
-                📚 View Editor Tutorial & Style Guide
+                ðŸ“š View Editor Tutorial & Style Guide
                 <ExternalLink className="w-4 h-4" />
               </a>
             </div>
@@ -498,8 +498,8 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
 
             {/* Helper text for Google Drive embeds */}
             <p className="mt-2 text-xs text-gray-500">
-              💡 <strong>Tip:</strong> To embed Google Drive files, use the "Insert Custom HTML" button (📄 icon) in the toolbar.
-              Get the embed code from Google Drive by clicking Share → Get embed code.
+              ðŸ’¡ <strong>Tip:</strong> To embed Google Drive files, use the "Insert Custom HTML" button (ðŸ“„ icon) in the toolbar.
+              Get the embed code from Google Drive by clicking Share â†’ Get embed code.
             </p>
           </div>
 
@@ -551,7 +551,7 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
                     rel="noopener noreferrer"
                     className="text-xs text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-1"
                   >
-                    📖 View Style Guide
+                    ðŸ“– View Style Guide
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
@@ -602,7 +602,7 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
                 <option value="Venue">Venue</option>
                 <option value="Workshop">Workshop</option>
                 <option value="Class">Class</option>
-                <option value="Bootcamp">Bootcamp</option>
+                <option value="Camp">Camp</option>
                 <option value="Masterclass">Masterclass</option>
               </select>
               {errors.type && <p className="mt-1 text-sm text-red-500">{errors.type}</p>}
@@ -1023,7 +1023,7 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
         </CardContent>
       </Card>
 
-      {/* Media Picker Modal — event images */}
+      {/* Media Picker Modal â€” event images */}
       <MediaPickerModal
         isOpen={showMediaPicker}
         onClose={onCloseMediaPicker}
@@ -1037,7 +1037,7 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
         title="Select Event Images"
       />
 
-      {/* Media Picker Modal — booking attachments */}
+      {/* Media Picker Modal â€” booking attachments */}
       <MediaPickerModal
         isOpen={showAttachmentMediaPicker}
         onClose={() => setShowAttachmentMediaPicker(false)}

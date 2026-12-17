@@ -18,7 +18,7 @@ interface EventFormData {
   description: string;
   shortDescription: string;
   category: string;
-  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Bootcamp' | 'Masterclass';
+  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Camp' | 'Masterclass';
   venueType: 'Indoor' | 'Outdoor' | 'Online' | 'Offline';
   ageRangeMin: string;
   ageRangeMax: string;
@@ -720,7 +720,7 @@ const VendorEventFormPage: React.FC = () => {
                   basePrice={basePrice}
                   isFreeEvent={isFreeEvent}
                   unlimitedCapacity={unlimitedCapacity}
-                  isEducational={['Course', 'Workshop', 'Bootcamp', 'Class', 'Masterclass'].includes(formData.type)}
+                  isEducational={['Course', 'Workshop', 'Camp', 'Class', 'Masterclass'].includes(formData.type)}
                   errors={errors}
                   onScheduleChange={handleScheduleChange}
                   onAddSchedule={handleAddSchedule}

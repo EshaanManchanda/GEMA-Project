@@ -75,7 +75,7 @@ export interface IEvent extends Document {
 
   meetingLink?: string; // Required when venueType='Online'
   meetingPassword?: string; // Optional password for online meeting link
-  isFreeEvent?: boolean; // If true, no payment required – free registration
+  isFreeEvent?: boolean; // If true, no payment required â€“ free registration
   // Competition-specific fields
   competitionFormat?: "Individual" | "Team";
   teamSize?: number;
@@ -156,7 +156,7 @@ export interface IEvent extends Document {
     _id?: mongoose.Types.ObjectId;
   }>;
   viewsCount: number;
-  isFeatured: boolean; // virtual — true when featuredUntil > now
+  isFeatured: boolean; // virtual â€” true when featuredUntil > now
   promotionTier?: "boost" | "featured" | "premium";
   featuredUntil?: Date;
   promotionPaidAt?: Date;
@@ -1391,7 +1391,7 @@ eventSchema.index({
   currency: 1,
 }); // For price range filtering
 
-// ✅ PHASE 2.2: Advanced compound indexes for high-traffic query patterns
+// âœ… PHASE 2.2: Advanced compound indexes for high-traffic query patterns
 // These indexes optimize the most common filtered queries from controllers
 
 // Public filtered event listings (event.controller.ts:184-192)
@@ -1490,9 +1490,9 @@ eventSchema.pre("save", async function (this: IEvent, next) {
     const baseSlug = generateSlug(this.title);
     let slug = baseSlug;
     let counter = 1;
-    const MAX_ATTEMPTS = 100; // ✅ Prevent infinite loops
+    const MAX_ATTEMPTS = 100; // âœ… Prevent infinite loops
 
-    // ✅ OPTIMIZATION: Check for slug uniqueness with retry limit
+    // âœ… OPTIMIZATION: Check for slug uniqueness with retry limit
     // Handles race conditions where multiple events with same title are created concurrently
     while (counter <= MAX_ATTEMPTS) {
       try {
@@ -1551,7 +1551,7 @@ eventSchema.pre("validate", function (next) {
     if (!this.location || !this.location.city) {
       this.invalidate("location.city", "City is required for in-person events");
     }
-    // Address is optional — some venues only have a city-level location
+    // Address is optional â€” some venues only have a city-level location
   }
   // Online events do not require a physical location
 
@@ -1579,7 +1579,7 @@ eventSchema.pre("validate", function (next) {
   const educationalTypes = [
     "Course",
     "Class",
-    "Bootcamp",
+    "Camp",
     "Masterclass",
     "Workshop",
   ];
@@ -1866,7 +1866,7 @@ eventSchema.methods.hasAvailableSeats = function (
   // Fallback to base schedule logic
   // Unlimited seats always have availability
   if (schedule.unlimitedSeats) {
-    logger.info("✓ Unlimited seats - no capacity check needed", {
+    logger.info("âœ“ Unlimited seats - no capacity check needed", {
       eventId: this._id,
       eventTitle: this.title,
       targetDate: targetDate.toISOString(),
@@ -1960,7 +1960,7 @@ eventSchema.methods.reduceSeats = function (
     // Still track soldSeats for analytics (initialize if undefined)
     schedule.soldSeats = (schedule.soldSeats || 0) + quantity;
     logger.info(
-      "✓ Unlimited seats - seat reduction skipped, sold count updated",
+      "âœ“ Unlimited seats - seat reduction skipped, sold count updated",
       {
         eventId: this._id,
         eventTitle: this.title,
@@ -1974,7 +1974,7 @@ eventSchema.methods.reduceSeats = function (
 
   if (schedule.availableSeats >= quantity) {
     schedule.availableSeats -= quantity;
-    // Track soldSeats (initialize if undefined — handles events created before this field was added)
+    // Track soldSeats (initialize if undefined â€” handles events created before this field was added)
     schedule.soldSeats = (schedule.soldSeats || 0) + quantity;
     return true;
   }

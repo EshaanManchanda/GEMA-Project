@@ -126,7 +126,7 @@ export const getTeacherDashboardStats = catchAsync(
     // Total events for this teacher (educational types)
     const eventFilter: any = {
       teacherId,
-      type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+      type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
       isDeleted: false,
     };
     if (hasDateFilter) eventFilter.createdAt = dateFilter;
@@ -136,11 +136,11 @@ export const getTeacherDashboardStats = catchAsync(
     // Get all event IDs (all-time, for booking correlation)
     const teacherEvents = await EventModel.find({
       teacherId,
-      type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+      type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
     }).select("_id averageRating reviewCount");
     const teachingEventIds = teacherEvents.map((e) => e._id);
 
-    // Booking base filter — query Order model (actual bookings), not legacy TeacherBooking
+    // Booking base filter â€” query Order model (actual bookings), not legacy TeacherBooking
     const orderFilter: any = {
       "items.eventId": { $in: teachingEventIds },
       status: "confirmed",
@@ -229,7 +229,7 @@ export const getTeacherTeachingEvents = catchAsync(
 
     const filter: any = {
       teacherId,
-      type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+      type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
       isDeleted: false,
     };
 
@@ -292,11 +292,11 @@ export const getTeacherBookings = catchAsync(
     // Teacher event IDs
     const teachingEvents = await EventModel.find({
       teacherId,
-      type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+      type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
     }).select("_id title");
     const teachingEventIds = teachingEvents.map((e) => e._id);
 
-    // Short-circuit: teacher has no events yet → return empty result immediately
+    // Short-circuit: teacher has no events yet â†’ return empty result immediately
     if (teachingEventIds.length === 0) {
       return res.status(200).json({
         success: true,
@@ -329,7 +329,7 @@ export const getTeacherBookings = catchAsync(
     const limitNum = Number(limit);
     const skip = (pageNum - 1) * limitNum;
 
-    // Base filter — query Order model (not legacy TeacherBooking)
+    // Base filter â€” query Order model (not legacy TeacherBooking)
     const filter: any = {
       "items.eventId": { $in: teachingEventIds },
     };
@@ -382,7 +382,7 @@ export const getTeacherBookings = catchAsync(
       Order.countDocuments(filter),
     ]);
 
-    // Map Order → ITeacherBooking shape expected by frontend
+    // Map Order â†’ ITeacherBooking shape expected by frontend
     const Bookings = orders.map((order: any) => {
       // Filter items to only include those belonging to the teacher
       const teacherItems = (order.items || []).filter((item: any) => 
@@ -503,7 +503,7 @@ export const getTeacherBookingById = catchAsync(
 
     const teachingEvents = await EventModel.find({
       teacherId,
-      type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+      type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
     }).select("_id");
     const teachingEventIds = teachingEvents.map((e) => e._id);
 
@@ -547,7 +547,7 @@ export const updateTeacherBooking = catchAsync(
     // Get teaching events owned by teacher
     const teachingEvents = await EventModel.find({
       teacherId,
-      type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+      type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
     }).select("_id");
     const teachingEventIds = teachingEvents.map((e) => e._id);
 
@@ -607,7 +607,7 @@ export const updateTeacherBookingMeetingLink = catchAsync(
     // Get teaching events owned by teacher
     const teachingEvents = await EventModel.find({
       teacherId,
-      type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+      type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
     }).select("_id");
     const teachingEventIds = teachingEvents.map((e) => e._id);
 
@@ -677,11 +677,11 @@ export const exportTeacherBookings = catchAsync(
     // Teacher teaching events
     const teachingEvents = await EventModel.find({
       teacherId,
-      type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+      type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
     }).select("_id");
     const teachingEventIds = teachingEvents.map((e) => e._id);
 
-    // Base filter — query Order model
+    // Base filter â€” query Order model
     const filter: any = {
       "items.eventId": { $in: teachingEventIds },
       status: { $nin: ["pending"] },
@@ -855,7 +855,7 @@ export const importTeacherBookings = catchAsync(
         const teachingEvent = await EventModel.findOne({
           teacherId,
           type: {
-            $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"],
+            $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"],
           },
           title: new RegExp(`^${escapeRegex(String(row.teachingEventTitle))}$`, "i"),
           isDeleted: false,
@@ -966,7 +966,7 @@ export const getTeacherProfile = catchAsync(
     const teacher = await getOrCreateTeacherProfile(userId);
 
     const user = await User.findById(userId).select(
-      // phoneVerification.otpHash is already select:false at the schema level —
+      // phoneVerification.otpHash is already select:false at the schema level â€”
       // excluding the parent "phoneVerification" path too causes a MongoDB
       // "Path collision" error (parent + nested-child exclusion on same path).
       "-twoFactorAuth.secret -passwordReset -loginAttempts", // password/OTP hashes are select:false; excluding their parent too is a Mongo path collision
@@ -1033,7 +1033,7 @@ export const updateTeacherProfile = catchAsync(
       { $set: userUpdates },
       { new: true, runValidators: true },
     ).select(
-      // phoneVerification.otpHash is already select:false at the schema level —
+      // phoneVerification.otpHash is already select:false at the schema level â€”
       // excluding the parent "phoneVerification" path too causes a MongoDB
       // "Path collision" error (parent + nested-child exclusion on same path).
       "-twoFactorAuth.secret -passwordReset -loginAttempts", // password/OTP hashes are select:false; excluding their parent too is a Mongo path collision
@@ -1362,7 +1362,7 @@ export const getPublicTeacherProfile = catchAsync(
     // Get published events for this teacher
     const teachingEvents = await EventModel.find({
       teacherId: teacherProfile._id,
-      type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+      type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
       isDeleted: false,
       isActive: true,
       status: "published",
@@ -1385,7 +1385,7 @@ export const getPublicTeacherProfile = catchAsync(
     const [totalTeachingEvents, totalBookings] = await Promise.all([
       EventModel.countDocuments({
         teacherId: teacherProfile._id,
-        type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+        type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
         isDeleted: false,
         status: "published",
       }),
@@ -1640,7 +1640,7 @@ export const uploadTeacherMedia = [
         },
       });
     } else if (mediaType === "eventImage") {
-      // Generic event image upload — just return the URL, caller stores it
+      // Generic event image upload â€” just return the URL, caller stores it
       res.status(200).json({
         success: true,
         message: "Event image uploaded successfully",

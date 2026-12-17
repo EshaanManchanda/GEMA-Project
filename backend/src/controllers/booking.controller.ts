@@ -72,7 +72,7 @@ const buildBookingAttachments = async (
           };
         }
 
-        // Remote URL — use shared helper (validates MIME, size, retries on failure)
+        // Remote URL â€” use shared helper (validates MIME, size, retries on failure)
         return downloadFileAsAttachment(attachment.url, filename);
       }),
   );
@@ -86,7 +86,7 @@ const generateUniqueTicketNumber = async (): Promise<string> => {
   let isUnique = false;
   while (!isUnique) {
     ticketNumber = uuidv4();
-    const existingTicket = await Ticket.findOne({ ticketNumber }).lean(); // ✅ Read-only uniqueness check
+    const existingTicket = await Ticket.findOne({ ticketNumber }).lean(); // âœ… Read-only uniqueness check
     if (!existingTicket) {
       isUnique = true;
     }
@@ -371,7 +371,7 @@ export const initiateBooking = async (
 
     // adminSettings already fetched in parallel above.
     // Service fees are no longer charged to the customer (see plan: VAT
-    // rename + service-fee removal) — the platform still earns via
+    // rename + service-fee removal) â€” the platform still earns via
     // vendor-side commission, computed separately in commission.service.ts.
     const vatRate = resolveVatRate(adminSettings?.taxSettings?.vatRate);
 
@@ -402,7 +402,7 @@ export const initiateBooking = async (
 
     // Free event: skip payment and coupon entirely.
     // Treat as free if the flag is set, price is 0, paymentMethod is 'free',
-    // or the effective unit price is 0 — prevents Stripe rejecting a 0-amount intent.
+    // or the effective unit price is 0 â€” prevents Stripe rejecting a 0-amount intent.
     const isFreeEvent =
       !!(event as any).isFreeEvent ||
       unitPrice === 0 ||
@@ -520,7 +520,7 @@ export const initiateBooking = async (
       let paymentSession: any;
 
       if (isFreeEvent) {
-        // Free event: no payment intent needed – auto-confirm immediately
+        // Free event: no payment intent needed â€“ auto-confirm immediately
         paymentSession = {
           paymentIntentId: `free_pi_${tempOrder._id}`,
           clientSecret: `free_pi_${tempOrder._id}_secret`,
@@ -665,7 +665,7 @@ export const confirmBooking = async (
       return next(new AppError("Order not found", 404));
     }
 
-    // Ownership check — caller must own this order
+    // Ownership check â€” caller must own this order
     const requestUserId = req.user?._id?.toString() || req.user?.id;
     if (!order.userId || order.userId.toString() !== requestUserId) {
       logger.warn("confirmBooking: ownership check failed", {
@@ -717,7 +717,7 @@ export const confirmBooking = async (
     if (paymentIntentId.startsWith("free_pi_")) {
       // Free event: auto-confirm only when the order total is genuinely zero
       if (order.total !== 0) {
-        logger.warn("free_pi_ used on a non-zero order — rejecting", {
+        logger.warn("free_pi_ used on a non-zero order â€” rejecting", {
           orderId: order._id,
           total: order.total,
           ip: req.ip,
@@ -737,7 +737,7 @@ export const confirmBooking = async (
       };
     } else if (paymentIntentId.startsWith("test_pi_")) {
       // Test payment: auto-confirm for testing/development purposes only.
-      // Never allow this bypass in production — it would let anyone confirm
+      // Never allow this bypass in production â€” it would let anyone confirm
       // an order as paid without an actual Stripe charge.
       if (config.nodeEnv === "production") {
         logger.warn("Rejected test_pi_ payment confirmation in production", {
@@ -840,7 +840,7 @@ export const confirmBooking = async (
 
     // Update order status via updateOne to bypass schema validation
     // (participants[].age required constraint would fail on old orders).
-    // Condition on status='pending' makes this atomic — a second concurrent
+    // Condition on status='pending' makes this atomic â€” a second concurrent
     // request won't match and will fall through to the idempotency block above
     // on its retry, preventing double-confirmation.
     const newPaymentStatus =
@@ -860,7 +860,7 @@ export const confirmBooking = async (
 
     if (updateResult.matchedCount === 0) {
       // Another concurrent request already confirmed this order
-      logger.info("Order already confirmed by concurrent request — returning idempotent success", {
+      logger.info("Order already confirmed by concurrent request â€” returning idempotent success", {
         orderId: order._id,
       });
       return res.status(200).json({
@@ -1109,7 +1109,7 @@ export const confirmBooking = async (
           "Course",
           "Workshop",
           "Class",
-          "Bootcamp",
+          "Camp",
           "Masterclass",
         ];
         if (
@@ -1143,7 +1143,7 @@ export const confirmBooking = async (
             "Vendor";
         }
 
-        // ── Customer emails ─────────────────────────────────────────────
+        // â”€â”€ Customer emails â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         // Send customer emails regardless of whether vendor email was found
         if (customer) {
           // Format participants data for email
@@ -1248,7 +1248,7 @@ export const confirmBooking = async (
               });
             }
           } else {
-            logger.warn("No vendor email found — skipping vendor notification", {
+            logger.warn("No vendor email found â€” skipping vendor notification", {
               orderId: order._id,
               eventVendorId: event.vendorId,
               eventTeacherId: event.teacherId,
@@ -1270,7 +1270,7 @@ export const confirmBooking = async (
           }
           await order.save();
         } else {
-          logger.warn("Customer not found — skipping all emails", {
+          logger.warn("Customer not found â€” skipping all emails", {
             orderId: order._id,
             userId: order.userId,
           });
@@ -1302,7 +1302,7 @@ export const confirmBooking = async (
         seats: order.items.reduce((sum, item) => sum + item.quantity, 0),
         amountPaid: order.total,
         subtotal: (order as any).subtotal || 0,
-        // legacy — only non-zero on orders that predate service-fee removal
+        // legacy â€” only non-zero on orders that predate service-fee removal
         serviceFee: (order as any).serviceFee || 0,
         vat: (order as any).vat || 0,
         couponDiscount: (order as any).couponDiscount || 0,
@@ -1439,7 +1439,7 @@ export const cancelBooking = async (
       },
     );
 
-    // An unpaid order never used its coupon — give the use back
+    // An unpaid order never used its coupon â€” give the use back
     if (order.couponCode && order.paymentStatus === "pending") {
       await Coupon.releaseUsage(order.couponCode, order._id);
     }
@@ -1494,7 +1494,7 @@ export const cancelBooking = async (
           orderNumber: order.orderNumber,
           refundAmount,
           nonRefundableAmount: order.total - refundAmount,
-          // legacy — only non-zero on orders that predate service-fee removal
+          // legacy â€” only non-zero on orders that predate service-fee removal
           serviceFee: (order as any).serviceFee || 0,
           vat: (order as any).vat || 0,
           currency: order.currency,

@@ -15,11 +15,11 @@ export interface TeachingEventFilters {
     maxPrice?: number;
 }
 
-const EDUCATIONAL_TYPES = 'Class,Course,Workshop,Bootcamp,Masterclass';
+const EDUCATIONAL_TYPES = 'Class,Course,Workshop,Camp,Masterclass';
 
 const teachingEventAPI = {
     /**
-     * Get all teaching events (public) — redirected to /events with educational type filter
+     * Get all teaching events (public) â€” redirected to /events with educational type filter
      */
     getAll: async (params?: TeachingEventFilters) => {
         try {
@@ -33,7 +33,7 @@ const teachingEventAPI = {
     },
 
     /**
-     * Get public teaching event by ID or Slug — redirected to /events/:id
+     * Get public teaching event by ID or Slug â€” redirected to /events/:id
      */
     getById: async (id: string) => {
         try {
@@ -47,7 +47,7 @@ const teachingEventAPI = {
     },
 
     /**
-     * Get unique cities — redirected to /events/cities
+     * Get unique cities â€” redirected to /events/cities
      */
     getCities: async (): Promise<string[]> => {
         try {
@@ -59,7 +59,7 @@ const teachingEventAPI = {
     },
 
     /**
-     * Get categories for educational events — redirected to /events/categories
+     * Get categories for educational events â€” redirected to /events/categories
      */
     getCategories: async (): Promise<any[]> => {
         try {

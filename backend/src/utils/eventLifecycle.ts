@@ -54,7 +54,7 @@ export const archiveExpiredEvents = async () => {
 
         if (isExpired) {
           const allowedCategories = ["Courses, Camps & Workshops", "Creative Workshops"];
-          const allowedTypes = ["workshop", "class", "course", "masterclass", "bootcamp"];
+          const allowedTypes = ["workshop", "class", "course", "masterclass", "Camp"];
           
           const isAllowedCategory = event.category && allowedCategories.includes(event.category);
           const isAllowedType = event.type && allowedTypes.includes(event.type.toLowerCase());

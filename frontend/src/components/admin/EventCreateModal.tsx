@@ -47,7 +47,7 @@ interface DateSchedule {
   availableSeats: number;
   totalSeats: number;
   price: number;
-  /** Optional time slots per schedule — mirrors backend dateSchedule[].timeSlots */
+  /** Optional time slots per schedule â€” mirrors backend dateSchedule[].timeSlots */
   timeSlots?: TimeSlotEntry[];
 }
 
@@ -57,7 +57,7 @@ interface EventCreateModalProps {
   onSave: () => void;
 }
 
-const EDUCATIONAL_TYPES = ['Class', 'Bootcamp', 'Masterclass', 'Course', 'Workshop'];
+const EDUCATIONAL_TYPES = ['Class', 'Camp', 'Masterclass', 'Course', 'Workshop'];
 
 const EventCreateModal: React.FC<EventCreateModalProps> = ({ isOpen, onClose, onSave }) => {
   const [vendors, setVendors] = useState<Vendor[]>([]);
@@ -78,7 +78,7 @@ const EventCreateModal: React.FC<EventCreateModalProps> = ({ isOpen, onClose, on
   }, []);
   const [shortDescription, setShortDescription] = useState('');
   const [category, setCategory] = useState('');
-  const [type, setType] = useState<'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Bootcamp' | 'Masterclass'>('Event');
+  const [type, setType] = useState<'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Camp' | 'Masterclass'>('Event');
   const [venueType, setVenueType] = useState<'Indoor' | 'Outdoor' | 'Online' | 'Offline'>('Indoor');
   const [ageRange, setAgeRange] = useState<[number, number]>([0, 100]);
   const [city, setCity] = useState('');
@@ -109,7 +109,7 @@ const EventCreateModal: React.FC<EventCreateModalProps> = ({ isOpen, onClose, on
   const [meetingPassword, setMeetingPassword] = useState('');
   const [hasMeetingPassword, setHasMeetingPassword] = useState(false);
   const [faqs, setFaqs] = useState<Array<{ question: string; answer: string }>>([]);
-  // Syllabus — matches backend Event.ts schema: modules with optional nested lessons
+  // Syllabus â€” matches backend Event.ts schema: modules with optional nested lessons
   const [syllabus, setSyllabus] = useState<Array<{
     title: string;
     description: string;
@@ -442,7 +442,7 @@ const EventCreateModal: React.FC<EventCreateModalProps> = ({ isOpen, onClose, on
                   id="event-short-description"
                   value={shortDescription}
                   onChange={(e) => setShortDescription(e.target.value)}
-                  placeholder="Brief summary shown on event cards and above the full description…"
+                  placeholder="Brief summary shown on event cards and above the full descriptionâ€¦"
                   rows={2}
                   maxLength={500}
                   required
@@ -506,7 +506,7 @@ const EventCreateModal: React.FC<EventCreateModalProps> = ({ isOpen, onClose, on
                     <option value="Venue">Venue</option>
                     <option value="Workshop">Workshop</option>
                     <option value="Class">Class</option>
-                    <option value="Bootcamp">Bootcamp</option>
+                    <option value="Camp">Camp</option>
                     <option value="Masterclass">Masterclass</option>
                   </select>
                 </div>
@@ -586,7 +586,7 @@ const EventCreateModal: React.FC<EventCreateModalProps> = ({ isOpen, onClose, on
                           }}
                           className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 text-xs opacity-0 group-hover:opacity-100"
                         >
-                          ×
+                          Ã—
                         </button>
                       </div>
                     ))}
@@ -607,7 +607,7 @@ const EventCreateModal: React.FC<EventCreateModalProps> = ({ isOpen, onClose, on
           {/* Location & Pricing Tab */}
           {activeTab === 'location' && (
             <div className="space-y-4">
-              {/* Online event notice — location fields become optional */}
+              {/* Online event notice â€” location fields become optional */}
               {venueType === 'Online' && (
                 <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
                   Online events do not require a physical location. City and address are optional below.
@@ -835,10 +835,10 @@ const EventCreateModal: React.FC<EventCreateModalProps> = ({ isOpen, onClose, on
                       </div>
                     </div>
 
-                    {/* ── Time Slots ────────────────────────────────────────────────
+                    {/* â”€â”€ Time Slots â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                         Optional. Add when the event has multiple sessions per day.
                         Each slot can carry its own seat count and price override.
-                    ─────────────────────────────────────────────────────────────── */}
+                    â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
                     <div className="mt-3 pt-3 border-t border-gray-100">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-semibold text-gray-600">Time Slots (optional)</span>
@@ -1007,7 +1007,7 @@ const EventCreateModal: React.FC<EventCreateModalProps> = ({ isOpen, onClose, on
                     </select>
                   </div>
 
-                  {/* Syllabus — modules with nested lessons */}
+                  {/* Syllabus â€” modules with nested lessons */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Syllabus</label>
                     <div className="space-y-3">

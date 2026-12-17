@@ -181,7 +181,7 @@ export interface ITeachingEvent {
   description: string;
   shortDescription?: string;
   category: string;
-  type: 'Class' | 'Course' | 'Workshop' | 'Bootcamp' | 'Masterclass';
+  type: 'Class' | 'Course' | 'Workshop' | 'Camp' | 'Masterclass';
   eventType: 'Online' | 'Offline';
   venueType?: 'Online' | 'Offline';
   meetingLink?: string;
@@ -328,7 +328,7 @@ export interface TeachingEventCreateInput {
   description: string;
   shortDescription?: string;
   category: string;
-  type: 'Class' | 'Course' | 'Workshop' | 'Bootcamp' | 'Masterclass';
+  type: 'Class' | 'Course' | 'Workshop' | 'Camp' | 'Masterclass';
   eventType: 'Online' | 'Offline';
   isFreeEvent?: boolean;
   status?: 'draft' | 'published' | 'archived' | 'pending' | 'rejected';

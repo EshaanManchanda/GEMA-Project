@@ -158,7 +158,7 @@ export interface CancellationConfirmationEmailOptions {
   orderNumber: string;
   refundAmount: number;
   nonRefundableAmount: number;
-  // @deprecated legacy — only set on orders that predate service-fee removal;
+  // @deprecated legacy â€” only set on orders that predate service-fee removal;
   // the render path shows this row only when it is a positive number.
   serviceFee?: number;
   vat: number;
@@ -176,7 +176,7 @@ export interface EventCancellationEmailOptions {
   refundAmount: number;
   nonRefundableAmount: number;
   currency: string;
-  // @deprecated legacy — only set on orders that predate service-fee removal;
+  // @deprecated legacy â€” only set on orders that predate service-fee removal;
   // the render path shows this row only when it is a positive number.
   serviceFee?: number;
   vat: number;
@@ -424,7 +424,7 @@ class EmailService {
       );
       const etherealUrl = nodemailer.getTestMessageUrl(info);
       if (etherealUrl) {
-        logger.info(`[EmailService] ✉️ View Ethereal email preview: ${etherealUrl}`);
+        logger.info(`[EmailService] âœ‰ï¸ View Ethereal email preview: ${etherealUrl}`);
       }
       return info.messageId || "";
     } catch (error: any) {
@@ -452,7 +452,7 @@ class EmailService {
             attachments: options.attachments,
           });
           const testUrl = nodemailer.getTestMessageUrl(info);
-          logger.info(`[EmailService] ✅ Email delivered via dev fallback (Ethereal). Preview URL: ${testUrl}`);
+          logger.info(`[EmailService] âœ… Email delivered via dev fallback (Ethereal). Preview URL: ${testUrl}`);
           return info.messageId;
         } catch (etherealErr) {
           logger.warn(`[EmailService] Dev fallback transport also failed: ${(etherealErr as Error)?.message || etherealErr}`);
@@ -510,7 +510,7 @@ class EmailService {
               <div class="otp-code">${options.otp}</div>
             </div>
             <div class="warning">
-              <strong>⚠️ Important:</strong>
+              <strong>âš ï¸ Important:</strong>
               <ul>
                 <li>This OTP will expire in 10 minutes</li>
                 <li>Do not share this code with anyone</li>
@@ -592,7 +592,7 @@ class EmailService {
               <p style="margin: 10px 0 0 0; color: #666; font-size: 12px;">This code will expire in 10 minutes</p>
             </div>
             <div class="warning">
-              <strong>⚠️ Important:</strong>
+              <strong>âš ï¸ Important:</strong>
               <ul>
                 <li>This verification code will expire in 10 minutes</li>
                 <li>For security reasons, this code can only be used once</li>
@@ -669,7 +669,7 @@ class EmailService {
       onlineItems.length > 0
         ? `
       <div style="margin:24px 0;padding:20px;background:#eff6ff;border-radius:10px;border-left:4px solid #3b82f6;">
-        <h3 style="margin:0 0 14px;color:#1d4ed8;font-size:16px;">🎥 Online Meeting Details</h3>
+        <h3 style="margin:0 0 14px;color:#1d4ed8;font-size:16px;">ðŸŽ¥ Online Meeting Details</h3>
         ${onlineItems
           .map(
             (item) => `
@@ -694,7 +694,7 @@ class EmailService {
         `,
           )
           .join("")}
-        <p style="margin:12px 0 0;font-size:13px;color:#475569;">💡 Join 5–10 minutes early to test your connection.</p>
+        <p style="margin:12px 0 0;font-size:13px;color:#475569;">ðŸ’¡ Join 5â€“10 minutes early to test your connection.</p>
       </div>
     `
         : "";
@@ -703,13 +703,13 @@ class EmailService {
       <!DOCTYPE html>
       <html><head>
         <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-        <title>${options.isFreeEvent ? "Registration Confirmed" : "Order Confirmed"} — ${brand.appName}</title>
+        <title>${options.isFreeEvent ? "Registration Confirmed" : "Order Confirmed"} â€” ${brand.appName}</title>
       </head>
       <body style="font-family:Arial,sans-serif;line-height:1.6;color:#1e293b;background:#f8fafc;margin:0;padding:0;">
         <div style="max-width:600px;margin:0 auto;padding:24px;">
 
           <div style="background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:white;padding:28px 24px;text-align:center;border-radius:12px 12px 0 0;">
-            <h1 style="margin:0;font-size:26px;">🎉 ${options.isFreeEvent ? "Registration Confirmed!" : "Booking Confirmed!"}</h1>
+            <h1 style="margin:0;font-size:26px;">ðŸŽ‰ ${options.isFreeEvent ? "Registration Confirmed!" : "Booking Confirmed!"}</h1>
             <p style="margin:8px 0 0;opacity:0.9;font-size:15px;">${brand.appName}</p>
           </div>
 
@@ -742,10 +742,10 @@ class EmailService {
             ${onlineSectionHtml}
 
             <div style="background:#f0fdf4;border-radius:8px;padding:16px;margin:20px 0;">
-              <p style="margin:0 0 8px;font-weight:600;color:#166534;">📌 What's Next</p>
+              <p style="margin:0 0 8px;font-weight:600;color:#166534;">ðŸ“Œ What's Next</p>
               <ul style="margin:0;padding-left:20px;color:#15803d;">
                 ${options.isFreeEvent ? "" : "<li>Your e-tickets will arrive in a separate email shortly</li>"}
-                <li>Each ticket has a unique QR code — keep it ready at entry</li>
+                <li>Each ticket has a unique QR code â€” keep it ready at entry</li>
                 ${onlineItems.length === 0 ? "<li>Arrive 15 minutes early with a valid ID</li>" : "<li>Test your device / internet connection before joining</li>"}
                 <li>Questions? Reply to this email or contact our support team</li>
               </ul>
@@ -762,7 +762,7 @@ class EmailService {
 
     await this.sendEmail({
       to: options.to,
-      subject: `${options.isFreeEvent ? "Registration" : "Booking"} Confirmed — ${options.orderNumber}`,
+      subject: `${options.isFreeEvent ? "Registration" : "Booking"} Confirmed â€” ${options.orderNumber}`,
       html,
       attachments: options.attachments,
     });
@@ -786,7 +786,7 @@ class EmailService {
         networking: "Networking Event",
         festival: "Festival",
         webinar: "Webinar",
-        bootcamp: "Bootcamp",
+        bootcamp: "Camp",
         retreat: "Retreat",
       };
       return type ? labels[type.toLowerCase()] || type : "Event";
@@ -799,7 +799,7 @@ class EmailService {
           isOnline && ticket.meetingLink
             ? `
         <div style="margin:16px 0;padding:16px;background:#eff6ff;border-radius:8px;border-left:4px solid #3b82f6;">
-          <p style="margin:0 0 10px;font-weight:700;color:#1d4ed8;font-size:14px;">🎥 Online Meeting Details</p>
+          <p style="margin:0 0 10px;font-weight:700;color:#1d4ed8;font-size:14px;">ðŸŽ¥ Online Meeting Details</p>
           <table style="width:100%;font-size:13px;border-collapse:collapse;">
             <tr>
               <td style="padding:4px 0;color:#64748b;width:110px;vertical-align:top;">Meeting Link:</td>
@@ -869,13 +869,13 @@ class EmailService {
       <html><head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1.0">
-        <title>${hasOnlineTickets && !hasOfflineTickets ? `Booking Confirmed — ${brand.appName}` : `Your Tickets — ${brand.appName}`}</title>
+        <title>${hasOnlineTickets && !hasOfflineTickets ? `Booking Confirmed â€” ${brand.appName}` : `Your Tickets â€” ${brand.appName}`}</title>
       </head>
       <body style="font-family:Arial,sans-serif;line-height:1.6;color:#1e293b;background:#f8fafc;margin:0;padding:0;">
         <div style="max-width:600px;margin:0 auto;padding:24px;">
 
           <div style="background:linear-gradient(135deg,#0284c7 0%,#4f46e5 100%);color:white;padding:28px 24px;text-align:center;border-radius:12px 12px 0 0;">
-            <h1 style="margin:0;font-size:26px;">${hasOnlineTickets && !hasOfflineTickets ? "✅ Booking Confirmed!" : "🎫 Your Tickets Are Ready!"}</h1>
+            <h1 style="margin:0;font-size:26px;">${hasOnlineTickets && !hasOfflineTickets ? "âœ… Booking Confirmed!" : "ðŸŽ« Your Tickets Are Ready!"}</h1>
             <p style="margin:8px 0 0;opacity:0.9;font-size:15px;">${brand.appName}</p>
           </div>
 
@@ -886,16 +886,16 @@ class EmailService {
             ${ticketsHtml}
 
             <div style="background:#f0fdf4;border-radius:8px;padding:18px;margin:20px 0;">
-              <p style="margin:0 0 10px;font-weight:700;color:#166534;font-size:15px;">📋 Important Information</p>
+              <p style="margin:0 0 10px;font-weight:700;color:#166534;font-size:15px;">ðŸ“‹ Important Information</p>
               <ul style="margin:0;padding-left:20px;color:#15803d;font-size:14px;">
                 ${hasOnlineTickets && !hasOfflineTickets
                   ? `<li>Our team will contact you shortly with your session link and joining details</li>
                      <li>Test your device and internet connection before joining</li>
                      <li>Contact support if you need to reschedule or have any questions</li>`
-                  : `<li>Save this email — it contains your entry tickets</li>
+                  : `<li>Save this email â€” it contains your entry tickets</li>
                      ${hasOfflineTickets ? "<li>Arrive 15 minutes early with valid ID</li>" : ""}
                      ${hasOnlineTickets ? "<li>Test your device and internet connection before joining</li>" : ""}
-                     <li>Each QR code is unique — do not share or duplicate</li>
+                     <li>Each QR code is unique â€” do not share or duplicate</li>
                      <li>Contact support if you need to transfer or cancel</li>`}
               </ul>
             </div>
@@ -911,8 +911,8 @@ class EmailService {
     await this.sendEmail({
       to: options.to,
       subject: hasOnlineTickets && !hasOfflineTickets
-        ? `Booking Confirmed — ${brand.appName}`
-        : `Your Tickets — ${brand.appName}`,
+        ? `Booking Confirmed â€” ${brand.appName}`
+        : `Your Tickets â€” ${brand.appName}`,
       html,
       attachments: options.attachments,
     });
@@ -1037,7 +1037,7 @@ class EmailService {
       <body>
         <div class="container">
           <div class="header">
-            <h1>🎉 New Booking Received!</h1>
+            <h1>ðŸŽ‰ New Booking Received!</h1>
           </div>
           <div class="content">
             <h2>Hi ${options.vendorName}!</h2>
@@ -1087,7 +1087,7 @@ class EmailService {
               options.venueType === "Online" && options.meetingLink
                 ? `
               <div style="margin: 20px 0; padding: 16px; background: #eff6ff; border-radius: 8px; border-left: 4px solid #3b82f6;">
-                <h4 style="margin: 0 0 12px 0; color: #1d4ed8; font-size: 15px;">🎥 Online Event Details</h4>
+                <h4 style="margin: 0 0 12px 0; color: #1d4ed8; font-size: 15px;">ðŸŽ¥ Online Event Details</h4>
                 <table style="width: 100%; font-size: 14px; border-collapse: collapse;">
                   <tr>
                     <td style="padding: 5px 0; color: #64748b; width: 130px; vertical-align: top;">Meeting Link:</td>
@@ -1122,7 +1122,7 @@ class EmailService {
 
             <div style="background: #dbeafe; border: 1px solid #93c5fd; padding: 15px; border-radius: 5px; margin: 20px 0;">
               <p style="margin: 0; font-size: 14px; color: #1e40af;">
-                <strong>📋 Next Steps:</strong>
+                <strong>ðŸ“‹ Next Steps:</strong>
               </p>
               <ul style="margin: 10px 0; padding-left: 20px; color: #1e40af;">
                 <li>The customer has received their tickets with QR codes</li>
@@ -1179,7 +1179,7 @@ class EmailService {
       <body>
         <div class="container">
           <div class="header">
-            <h1>⚠️ Admin Notification</h1>
+            <h1>âš ï¸ Admin Notification</h1>
           </div>
           <div class="content">
             <h2>${subject}</h2>
@@ -1246,7 +1246,7 @@ class EmailService {
       <body>
         <div class="container">
           <div class="header">
-            <h1>🎉 Welcome to the Team!</h1>
+            <h1>ðŸŽ‰ Welcome to the Team!</h1>
           </div>
           <div class="content">
             <h2>Hi ${options.firstName} ${options.lastName}!</h2>
@@ -1255,7 +1255,7 @@ class EmailService {
             <p>You have been assigned the role of <strong>${options.role.charAt(0).toUpperCase() + options.role.slice(1)}</strong>.</p>
 
             <div class="credentials-box">
-              <h3 style="margin-top: 0; color: #007bff;">📝 Your Login Credentials</h3>
+              <h3 style="margin-top: 0; color: #007bff;">ðŸ“ Your Login Credentials</h3>
               <div class="credential-row">
                 <span class="credential-label">Employee ID:</span>
                 <span class="credential-value">${options.employeeId}</span>
@@ -1271,11 +1271,11 @@ class EmailService {
             </div>
 
             <div style="text-align: center;">
-              <a href="${loginUrl}" class="button">🔐 Login to Your Dashboard</a>
+              <a href="${loginUrl}" class="button">ðŸ” Login to Your Dashboard</a>
             </div>
 
             <div class="warning">
-              <strong>⚠️ Important Security Instructions:</strong>
+              <strong>âš ï¸ Important Security Instructions:</strong>
               <ul>
                 <li><strong>Change your password immediately</strong> after your first login</li>
                 <li>Do not share your password with anyone, including your employer</li>
@@ -1285,7 +1285,7 @@ class EmailService {
             </div>
 
             <div class="info-box">
-              <strong>📌 Next Steps:</strong>
+              <strong>ðŸ“Œ Next Steps:</strong>
               <ol style="margin: 10px 0;">
                 <li>Click the login button above or visit: <a href="${loginUrl}">${loginUrl}</a></li>
                 <li>Enter your email and temporary password</li>
@@ -1378,7 +1378,7 @@ class EmailService {
       <body>
         <div class="container">
           <div class="header">
-            <h1>📧 New Contact Form Submission</h1>
+            <h1>ðŸ“§ New Contact Form Submission</h1>
           </div>
           <div class="content">
             <p>A new contact form has been submitted on the ${brand.appNameFull} website.</p>
@@ -1409,7 +1409,7 @@ class EmailService {
             </div>
 
             <p style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 5px; margin: 20px 0;">
-              <strong>⚠️ Action Required:</strong> Please respond to this inquiry within 24 hours.
+              <strong>âš ï¸ Action Required:</strong> Please respond to this inquiry within 24 hours.
             </p>
           </div>
           <div class="footer">
@@ -1490,7 +1490,7 @@ class EmailService {
       <body>
         <div class="container">
           <div class="header">
-            <h1>🤝 New Partnership Inquiry</h1>
+            <h1>ðŸ¤ New Partnership Inquiry</h1>
           </div>
           <div class="content">
             <p>A new partnership inquiry has been submitted on the ${brand.appNameFull} website.</p>
@@ -1547,7 +1547,7 @@ class EmailService {
                 options.campaignType === "summer_2026"
                   ? `
               <div class="info-row" style="background:#fff7ed;">
-                <span class="info-label">🌞 Campaign:</span>
+                <span class="info-label">ðŸŒž Campaign:</span>
                 <span class="info-value" style="color:#ea580c;font-weight:bold;">KIDROVE SUMMER 2026</span>
               </div>
               <div class="info-row">
@@ -1570,7 +1570,7 @@ class EmailService {
             </div>
 
             <p style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 5px; margin: 20px 0;">
-              <strong>⚠️ Action Required:</strong> Please review this partnership inquiry and respond within 48 hours.
+              <strong>âš ï¸ Action Required:</strong> Please review this partnership inquiry and respond within 48 hours.
             </p>
           </div>
           <div class="footer">
@@ -1583,7 +1583,7 @@ class EmailService {
     `;
 
     const text = `
-      NEW PARTNERSHIP INQUIRY${options.campaignType === "summer_2026" ? " — KIDROVE SUMMER 2026" : ""}
+      NEW PARTNERSHIP INQUIRY${options.campaignType === "summer_2026" ? " â€” KIDROVE SUMMER 2026" : ""}
 
       Partnership Type: ${partnershipTypeLabels[options.partnershipType] || options.partnershipType}
       ${options.campaignType === "summer_2026" ? `Campaign: KIDROVE SUMMER 2026\n      Package: ${options.selectedPackage || "Not specified"}\n      ${options.emirate ? `Emirate: ${options.emirate}` : ""}` : ""}
@@ -1649,7 +1649,7 @@ class EmailService {
       <body>
         <div class="container">
           <div class="header">
-            <div class="success-icon">✅</div>
+            <div class="success-icon">âœ…</div>
             <h1>Partnership Inquiry Received!</h1>
           </div>
           <div class="content">
@@ -1669,7 +1669,7 @@ class EmailService {
             <p>We're excited about the possibility of working together and will be in touch soon!</p>
 
             <p style="background: #e3f2fd; border: 1px solid #90caf9; padding: 15px; border-radius: 5px; margin: 20px 0;">
-              <strong>📧 Keep an eye on your inbox:</strong> Our team will reach out to you at <strong>${options.email}</strong>
+              <strong>ðŸ“§ Keep an eye on your inbox:</strong> Our team will reach out to you at <strong>${options.email}</strong>
             </p>
 
             <p>In the meantime, feel free to explore more about ${brand.appNameFull}.</p>
@@ -1755,7 +1755,7 @@ class EmailService {
             <p>Your order has been successfully cancelled as requested.</p>
 
             <div class="refund-box">
-              <h3 style="margin-top: 0; color: #10b981;">💰 Refund Details</h3>
+              <h3 style="margin-top: 0; color: #10b981;">ðŸ’° Refund Details</h3>
               <table style="width: 100%; font-size: 14px;">
                 <tr>
                   <td style="padding: 8px; font-weight: 500;">Order Number:</td>
@@ -1783,7 +1783,7 @@ class EmailService {
             </div>
 
             <div class="warning-box">
-              <strong>⏱️ Refund Timeline:</strong>
+              <strong>â±ï¸ Refund Timeline:</strong>
               <p style="margin: 10px 0 0 0;">Your refund will be processed within <strong>5-10 business days</strong> and credited back to your original payment method.</p>
             </div>
 
@@ -1839,7 +1839,7 @@ class EmailService {
       <body>
         <div class="container">
           <div class="header">
-            <h1>⚠️ Event Cancellation Notice</h1>
+            <h1>âš ï¸ Event Cancellation Notice</h1>
           </div>
           <div class="content">
             <h2>Hi ${options.firstName}!</h2>
@@ -1854,7 +1854,7 @@ class EmailService {
             <p><strong>Reason for Cancellation:</strong> ${options.reason}</p>
 
             <div class="refund-box">
-              <h3 style="margin-top: 0; color: #10b981;">💰 Your Refund</h3>
+              <h3 style="margin-top: 0; color: #10b981;">ðŸ’° Your Refund</h3>
               <p>We're automatically processing a refund for your booking:</p>
               <table style="width: 100%; font-size: 14px;">
                 <tr>
@@ -1879,7 +1879,7 @@ class EmailService {
             </div>
 
             <div class="info-box">
-              <strong>📋 What Happens Next:</strong>
+              <strong>ðŸ“‹ What Happens Next:</strong>
               <ul style="margin: 10px 0; padding-left: 20px;">
                 <li>Your refund will be processed within <strong>5-10 business days</strong></li>
                 <li>The refund will be credited to your original payment method</li>
@@ -1931,7 +1931,7 @@ class EmailService {
       <body>
         <div class="container">
           <div class="header">
-            <h1>✅ Refund Completed!</h1>
+            <h1>âœ… Refund Completed!</h1>
           </div>
           <div class="content">
             <h2>Hi ${options.firstName}!</h2>
@@ -1991,7 +1991,7 @@ class EmailService {
       <body>
         <div class="container">
           <div class="header">
-            <h1>⚠️ Refund Processing Issue</h1>
+            <h1>âš ï¸ Refund Processing Issue</h1>
           </div>
           <div class="content">
             <h2>Hi ${options.firstName}!</h2>
@@ -2040,7 +2040,7 @@ class EmailService {
 
     const nextStepsHtml = options.status === "pending" 
       ? `<div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; border-radius: 5px; margin: 15px 0;">
-           <p style="margin: 0; color: #92400e; font-weight: 600;">📋 Next Steps:</p>
+           <p style="margin: 0; color: #92400e; font-weight: 600;">ðŸ“‹ Next Steps:</p>
            <ul style="margin: 8px 0; padding-left: 20px; color: #92400e;">
              <li>Payment link will be sent once registration is processed</li>
              <li>Your registration will be reviewed by the event organizer</li>
@@ -2048,7 +2048,7 @@ class EmailService {
          </div>`
       : options.status === "approved"
       ? `<div style="background: #dcfce7; border-left: 4px solid #10b981; padding: 15px; border-radius: 5px; margin: 15px 0;">
-           <p style="margin: 0; color: #166534; font-weight: 600;">✅ You're All Set!</p>
+           <p style="margin: 0; color: #166534; font-weight: 600;">âœ… You're All Set!</p>
            <ul style="margin: 8px 0; padding-left: 20px; color: #166534;">
              <li>Your registration has been approved</li>
              <li>Check your email for event details and meeting links</li>
@@ -2056,7 +2056,7 @@ class EmailService {
            </ul>
          </div>`
       : `<div style="background: #dbeafe; border-left: 4px solid #3b82f6; padding: 15px; border-radius: 5px; margin: 15px 0;">
-           <p style="margin: 0; color: #1e40af; font-weight: 600;">⏳ Under Review</p>
+           <p style="margin: 0; color: #1e40af; font-weight: 600;">â³ Under Review</p>
            <ul style="margin: 8px 0; padding-left: 20px; color: #1e40af;">
              <li>Your registration is being reviewed by the event organizer</li>
              <li>You'll receive an email once it's approved or needs more information</li>
@@ -2065,7 +2065,7 @@ class EmailService {
 
     const onlineDetailsHtml = options.venueType === "Online" && options.meetingLink
       ? `<div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 15px; border-radius: 5px; margin: 15px 0;">
-           <h4 style="margin: 0 0 10px; color: #1d4ed8; font-size: 14px;">🎥 Online Event Details</h4>
+           <h4 style="margin: 0 0 10px; color: #1d4ed8; font-size: 14px;">ðŸŽ¥ Online Event Details</h4>
            <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
              <tr>
                <td style="padding: 5px 0; color: #1e40af; font-weight: 500; width: 100px;">Meeting Link:</td>
@@ -2102,7 +2102,7 @@ class EmailService {
       <body>
         <div class="container">
           <div class="header">
-            <h1>✅ Registration Confirmed!</h1>
+            <h1>âœ… Registration Confirmed!</h1>
           </div>
           <div class="content">
             <h2>Hi ${options.firstName}!</h2>
@@ -2170,11 +2170,11 @@ class EmailService {
     const headerGradient = isApproved 
       ? "linear-gradient(135deg, #10b981 0%, #059669 100%)"
       : "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)";
-    const headerIcon = isApproved ? "✅" : "❌";
+    const headerIcon = isApproved ? "âœ…" : "âŒ";
 
     const onlineDetailsHtml = isApproved && options.venueType === "Online" && options.meetingLink
       ? `<div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 15px; border-radius: 5px; margin: 15px 0;">
-           <h4 style="margin: 0 0 10px; color: #1d4ed8; font-size: 14px;">🎥 Online Event Details</h4>
+           <h4 style="margin: 0 0 10px; color: #1d4ed8; font-size: 14px;">ðŸŽ¥ Online Event Details</h4>
            <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
              <tr>
                <td style="padding: 5px 0; color: #1e40af; font-weight: 500; width: 100px;">Meeting Link:</td>
@@ -2249,7 +2249,7 @@ class EmailService {
 
             ${isApproved
               ? `<div style="background: #dcfce7; border-left: 4px solid #10b981; padding: 15px; border-radius: 5px; margin: 15px 0;">
-                   <p style="margin: 0; color: #166534;"><strong>📅 Add to Calendar:</strong> Save the event date to ensure you don't miss it!</p>
+                   <p style="margin: 0; color: #166534;"><strong>ðŸ“… Add to Calendar:</strong> Save the event date to ensure you don't miss it!</p>
                  </div>`
               : `<p style="font-size: 13px; color: #6b7280; margin: 15px 0;">If you have questions about this decision, please contact the event organizer.</p>`
             }
@@ -2277,7 +2277,7 @@ class EmailService {
   async sendCompetitionSubmissionEmail(
     options: CompetitionSubmissionEmailOptions,
   ): Promise<void> {
-    const badgeText = options.competitionBadge || "✨ Kidrove AI Art 2026";
+    const badgeText = options.competitionBadge || "âœ¨ Kidrove AI Art 2026";
     const compName = options.competitionName || "Kidrove AI Art Competition";
 
     const html = `
@@ -2342,25 +2342,25 @@ class EmailService {
             </div>
 
             <div class="next-steps">
-              <h3>📌 What happens next?</h3>
+              <h3>ðŸ“Œ What happens next?</h3>
               
               <div class="step-item">
                 <div class="step-content">
-                  <h4>📜 Participation Certificate</h4>
+                  <h4>ðŸ“œ Participation Certificate</h4>
                   <p>Every eligible student receives an official Kidrove certificate honoring their effort.</p>
                 </div>
               </div>
 
               <div class="step-item">
                 <div class="step-content">
-                  <h4>🏆 Winners Announced</h4>
+                  <h4>ðŸ† Winners Announced</h4>
                   <p>The judging panel will evaluate entries and award Gold, Silver, and Bronze medals to top performers.</p>
                 </div>
               </div>
 
               <div class="step-item">
                 <div class="step-content">
-                  <h4>🎨 Exhibition</h4>
+                  <h4>ðŸŽ¨ Exhibition</h4>
                   <p>Outstanding creations will be showcased in the exclusive Kidrove Gallery.</p>
                 </div>
               </div>
@@ -2393,12 +2393,12 @@ What happens next?
 - Exhibition: Outstanding creations will be showcased in the exclusive Kidrove Gallery.
 
 Kidrove - Inspiring the creators of tomorrow.
-© ${new Date().getFullYear()} Kidrove. All rights reserved.
+Â© ${new Date().getFullYear()} Kidrove. All rights reserved.
     `.trim();
 
     await this.sendEmail({
       to: options.to,
-      subject: `${compName} — Entry Received!`,
+      subject: `${compName} â€” Entry Received!`,
       html,
       text,
       notificationType: "essential"
@@ -2408,8 +2408,8 @@ Kidrove - Inspiring the creators of tomorrow.
   async sendReelRegistrationEmail(
     options: ReelRegistrationEmailOptions,
   ): Promise<void> {
-    const badgeText = options.competitionBadge || "🌙 GCC Reel Challenge 2027";
-    const compName = options.competitionName || "Ramadan & Eid Through My Lens — Mobile Reel Competition";
+    const badgeText = options.competitionBadge || "ðŸŒ™ GCC Reel Challenge 2027";
+    const compName = options.competitionName || "Ramadan & Eid Through My Lens â€” Mobile Reel Competition";
     const frontendUrl = config.frontendUrl || "http://localhost:5173";
     const submitUrl = options.submissionUrl || `${frontendUrl}/competitions/gcc-reel-challenge/submit?ref=${encodeURIComponent(options.refNo)}&email=${encodeURIComponent(String(options.to))}`;
 
@@ -2419,9 +2419,9 @@ Kidrove - Inspiring the creators of tomorrow.
         return "Up to 30 seconds (Vertical mobile video 9:16)";
       }
       if (normalized.includes("young reel makers")) {
-        return "30 – 45 seconds (Vertical mobile video 9:16)";
+        return "30 â€“ 45 seconds (Vertical mobile video 9:16)";
       }
-      return "30 – 60 seconds (Vertical mobile video 9:16)";
+      return "30 â€“ 60 seconds (Vertical mobile video 9:16)";
     };
 
     const durationGuide = getDurationByCategory(options.category);
@@ -2462,7 +2462,7 @@ Kidrove - Inspiring the creators of tomorrow.
           <div class="content">
             <h2 class="greeting">Marhaban, ${options.parentName}!</h2>
             <p class="lead">
-              Your registration for <strong>${options.studentName}</strong> (${options.grade} · ${options.category}) from <strong>${options.country}</strong> in <strong>${compName}</strong> has been confirmed!
+              Your registration for <strong>${options.studentName}</strong> (${options.grade} Â· ${options.category}) from <strong>${options.country}</strong> in <strong>${compName}</strong> has been confirmed!
             </p>
 
             <div class="ref-card">
@@ -2472,7 +2472,7 @@ Kidrove - Inspiring the creators of tomorrow.
             </div>
 
             <div class="instructions-box">
-              <h3>📱 Reel Recording & Submission Guidelines:</h3>
+              <h3>ðŸ“± Reel Recording & Submission Guidelines:</h3>
               <p style="margin: 0 0 12px 0; color: #312e81; font-weight: 700; font-size: 14px;">
                 Theme: <em>&ldquo;The Moments That Make Eid Special&rdquo;</em> (Capture the Spirit. Share the Moment.)
               </p>
@@ -2484,7 +2484,7 @@ Kidrove - Inspiring the creators of tomorrow.
                 <li><strong>Rules:</strong> No AI-generated visuals or footage. Obtain consent before filming identifiable people. Respect privacy during prayer or private family moments.</li>
               </ol>
               <div style="text-align: center; margin-top: 22px;">
-                <a href="${submitUrl}" class="btn btn-primary" target="_blank" style="background:#4338ca;color:white !important;font-weight:800;">🎥 Submit Reel Online</a>
+                <a href="${submitUrl}" class="btn btn-primary" target="_blank" style="background:#4338ca;color:white !important;font-weight:800;">ðŸŽ¥ Submit Reel Online</a>
               </div>
             </div>
 
@@ -2493,8 +2493,8 @@ Kidrove - Inspiring the creators of tomorrow.
             </p>
           </div>
           <div class="footer">
-            <p><strong>KIDROVE · GCC Through My Lens - Reel Challenge 2027</strong></p>
-            <p>Ramadan & Eid Through My Mobile Camera · Discover. Create. Celebrate.</p>
+            <p><strong>KIDROVE Â· GCC Through My Lens - Reel Challenge 2027</strong></p>
+            <p>Ramadan & Eid Through My Mobile Camera Â· Discover. Create. Celebrate.</p>
             <p>&copy; ${new Date().getFullYear()} Kidrove. All rights reserved.</p>
           </div>
         </div>
@@ -2505,7 +2505,7 @@ Kidrove - Inspiring the creators of tomorrow.
     const text = `
 Marhaban, ${options.parentName}!
 
-Your registration for ${options.studentName} (${options.grade} · ${options.category}) from ${options.country} in ${compName} has been confirmed.
+Your registration for ${options.studentName} (${options.grade} Â· ${options.category}) from ${options.country} in ${compName} has been confirmed.
 
 Your Reference Number: ${options.refNo}
 Theme: "The Moments That Make Eid Special"
@@ -2521,7 +2521,7 @@ Submit your mobile reel: ${submitUrl}
 
     await this.sendEmail({
       to: options.to,
-      subject: `Registration Confirmed: ${options.refNo} — ${compName}`,
+      subject: `Registration Confirmed: ${options.refNo} â€” ${compName}`,
       html,
       text,
       attachments: options.attachments,
@@ -2532,7 +2532,7 @@ Submit your mobile reel: ${submitUrl}
   async sendGCCRegistrationEmail(
     options: GCCRegistrationEmailOptions,
   ): Promise<void> {
-    const badgeText = options.competitionBadge || "✨ Young Voices of the GCC 2027";
+    const badgeText = options.competitionBadge || "âœ¨ Young Voices of the GCC 2027";
     const compName = options.competitionName || "Young Voices of the GCC Short Story Competition 2027";
     const frontendUrl = config.frontendUrl || "http://localhost:5173";
     const submitUrl = options.submissionUrl || `${frontendUrl}/competitions/young-voices-of-the-gcc/submit?ref=${encodeURIComponent(options.refNo)}&email=${encodeURIComponent(String(options.to))}`;
@@ -2540,12 +2540,12 @@ Submit your mobile reel: ${submitUrl}
     const getWordLimitByCategory = (cat: string) => {
       const normalized = (cat || "").toLowerCase();
       if (normalized.includes("young authors")) {
-        return "200 – 400 words";
+        return "200 â€“ 400 words";
       }
       if (normalized.includes("creative voices")) {
-        return "400 – 700 words";
+        return "400 â€“ 700 words";
       }
-      return "700 – 1,000 words";
+      return "700 â€“ 1,000 words";
     };
 
     const wordGuide = getWordLimitByCategory(options.category);
@@ -2586,7 +2586,7 @@ Submit your mobile reel: ${submitUrl}
           <div class="content">
             <h2 class="greeting">Hi ${options.parentName}!</h2>
             <p class="lead">
-              Your registration for <strong>${options.studentName}</strong> (${options.grade} · ${options.category}) from <strong>${options.country}</strong> in <strong>${compName}</strong> has been successfully received and recorded!
+              Your registration for <strong>${options.studentName}</strong> (${options.grade} Â· ${options.category}) from <strong>${options.country}</strong> in <strong>${compName}</strong> has been successfully received and recorded!
             </p>
 
             <div class="ref-card">
@@ -2596,7 +2596,7 @@ Submit your mobile reel: ${submitUrl}
             </div>
 
             <div class="instructions-box">
-              <h3>✍️ Story Writing Guidelines & Next Steps:</h3>
+              <h3>âœï¸ Story Writing Guidelines & Next Steps:</h3>
               <p style="margin: 0 0 12px 0; color: #115e59; font-weight: 700; font-size: 14px;">
                 Theme: <em>&ldquo;Our Heritage, Our Story&rdquo;</em> (Six Countries. Many Cultures. One Shared Story.)
               </p>
@@ -2608,7 +2608,7 @@ Submit your mobile reel: ${submitUrl}
                 <li><strong>Submission:</strong> If you did not provide the full story manuscript during registration, you can finalize and submit your manuscript using your Reference Number.</li>
               </ol>
               <div style="text-align: center; margin-top: 22px;">
-                <a href="${submitUrl}" class="btn btn-primary" target="_blank" style="background:#0f766e;color:white !important;font-weight:800;">📖 Submit Story Online</a>
+                <a href="${submitUrl}" class="btn btn-primary" target="_blank" style="background:#0f766e;color:white !important;font-weight:800;">ðŸ“– Submit Story Online</a>
               </div>
             </div>
 
@@ -2617,8 +2617,8 @@ Submit your mobile reel: ${submitUrl}
             </p>
           </div>
           <div class="footer">
-            <p><strong>KIDROVE · Young Voices of the GCC 2027</strong></p>
-            <p>Theme: &ldquo;Our Heritage, Our Story&rdquo; · Empowering young voices across the Gulf.</p>
+            <p><strong>KIDROVE Â· Young Voices of the GCC 2027</strong></p>
+            <p>Theme: &ldquo;Our Heritage, Our Story&rdquo; Â· Empowering young voices across the Gulf.</p>
             <p>&copy; ${new Date().getFullYear()} Kidrove. All rights reserved.</p>
           </div>
         </div>
@@ -2629,7 +2629,7 @@ Submit your mobile reel: ${submitUrl}
     const text = `
 Hi ${options.parentName}!
 
-Your registration for ${options.studentName} (${options.grade} · ${options.category}) from ${options.country} in ${compName} has been confirmed.
+Your registration for ${options.studentName} (${options.grade} Â· ${options.category}) from ${options.country} in ${compName} has been confirmed.
 
 Your Reference Number: ${options.refNo}
 Theme: "Our Heritage, Our Story"
@@ -2645,7 +2645,7 @@ Submit your story manuscript: ${submitUrl}
 
     await this.sendEmail({
       to: options.to,
-      subject: `Registration Confirmed: ${options.refNo} — ${compName}`,
+      subject: `Registration Confirmed: ${options.refNo} â€” ${compName}`,
       html,
       text,
       attachments: options.attachments,
@@ -2656,7 +2656,7 @@ Submit your story manuscript: ${submitUrl}
   async sendNationalDayRegistrationEmail(
     options: NationalDayRegistrationEmailOptions,
   ): Promise<void> {
-    const badgeText = options.competitionBadge || "🇦🇪 Eid Al Etihad 2026";
+    const badgeText = options.competitionBadge || "ðŸ‡¦ðŸ‡ª Eid Al Etihad 2026";
     const compName = options.competitionName || "Eid Al Etihad Children's Art Competition 2026";
     const frontendUrl = config.frontendUrl || "http://localhost:5173";
     const submitUrl = options.submissionUrl || `${frontendUrl}/competitions/national-day-art-competition/submit?ref=${encodeURIComponent(options.refNo)}&email=${encodeURIComponent(String(options.to))}`;
@@ -2700,7 +2700,7 @@ Submit your story manuscript: ${submitUrl}
           <div class="content">
             <h2 class="greeting">Hi ${escapeHtml(options.parentName)}!</h2>
             <p class="lead">
-              Your registration for <strong>${escapeHtml(options.studentName)}</strong> (${escapeHtml(options.grade)} · ${escapeHtml(options.category)}) in the <strong>${compName}</strong> has been successfully received and entry fee paid.
+              Your registration for <strong>${escapeHtml(options.studentName)}</strong> (${escapeHtml(options.grade)} Â· ${escapeHtml(options.category)}) in the <strong>${compName}</strong> has been successfully received and entry fee paid.
             </p>
 
             <div class="ref-card">
@@ -2713,9 +2713,9 @@ Submit your story manuscript: ${submitUrl}
               options.isLittleArtist
                 ? `
             <div class="instructions-box">
-              <h3>🎨 Phase 2 Instructions (Kindergarten to Grade 2):</h3>
+              <h3>ðŸŽ¨ Phase 2 Instructions (Kindergarten to Grade 2):</h3>
               <p style="background: #fef3c7; border: 1px solid #f59e0b; padding: 10px 14px; border-radius: 8px; color: #92400e; font-size: 13px; font-weight: 700; margin: 10px 0 15px 0;">
-                ⚠️ <strong>Important Note:</strong> The colouring template PDF contains 3 design options. Please <u>choose and colour any ONE template only</u> of your choice (you do NOT need to colour all 3).
+                âš ï¸ <strong>Important Note:</strong> The colouring template PDF contains 3 design options. Please <u>choose and colour any ONE template only</u> of your choice (you do NOT need to colour all 3).
               </p>
               <ol>
                 <li><strong>Download the Colouring Template:</strong> Print it on standard A4 paper.</li>
@@ -2725,14 +2725,14 @@ Submit your story manuscript: ${submitUrl}
                 <li><strong>Submit Before 15 Dec 2026:</strong> Visit our submission portal, enter your Ref No, and upload your single completed template.</li>
               </ol>
               <div style="text-align: center; margin-top: 20px;">
-                <a href="${downloadUrl}" class="btn btn-primary" target="_blank">📥 Download Colouring Template PDF</a>
-                <a href="${submitUrl}" class="btn btn-warning" target="_blank" style="background:#f59e0b;color:#78350f !important;font-weight:800;">🎨 Submit Artwork Online</a>
+                <a href="${downloadUrl}" class="btn btn-primary" target="_blank">ðŸ“¥ Download Colouring Template PDF</a>
+                <a href="${submitUrl}" class="btn btn-warning" target="_blank" style="background:#f59e0b;color:#78350f !important;font-weight:800;">ðŸŽ¨ Submit Artwork Online</a>
               </div>
             </div>
             `
                 : `
             <div class="instructions-box" style="background: #eff6ff; border-color: #bfdbfe;">
-              <h3 style="color: #1e40af;">🎨 Phase 2 Instructions (Grades 3 to 12):</h3>
+              <h3 style="color: #1e40af;">ðŸŽ¨ Phase 2 Instructions (Grades 3 to 12):</h3>
               <ol>
                 <li><strong>Create Original Artwork:</strong> Draw or paint traditional artwork on the theme <em>"My UAE, My Pride"</em>.</li>
                 <li><strong>Strict Traditional Art:</strong> AI generation, digital drawing, or traced internet photos are not allowed.</li>
@@ -2740,15 +2740,15 @@ Submit your story manuscript: ${submitUrl}
                 <li><strong>Submit Before 15 Dec 2026:</strong> Click below to upload your artwork whenever ready.</li>
               </ol>
               <div style="text-align: center; margin-top: 20px;">
-                <a href="${submitUrl}" class="btn btn-secondary" target="_blank">🎨 Submit Artwork Online</a>
+                <a href="${submitUrl}" class="btn btn-secondary" target="_blank">ðŸŽ¨ Submit Artwork Online</a>
               </div>
             </div>
             `
             }
           </div>
           <div class="footer">
-            <p><strong>KIDROVE · Eid Al Etihad Children's Art Competition 2026</strong></p>
-            <p>Theme: "My UAE, My Pride" · Inspiring the young creators of the UAE.</p>
+            <p><strong>KIDROVE Â· Eid Al Etihad Children's Art Competition 2026</strong></p>
+            <p>Theme: "My UAE, My Pride" Â· Inspiring the young creators of the UAE.</p>
             <p>&copy; ${new Date().getFullYear()} Kidrove. All rights reserved.</p>
           </div>
         </div>
@@ -2759,7 +2759,7 @@ Submit your story manuscript: ${submitUrl}
     const text = `
 Hi ${options.parentName}!
 
-Your registration for ${options.studentName} (${options.grade} · ${options.category}) in ${compName} has been confirmed.
+Your registration for ${options.studentName} (${options.grade} Â· ${options.category}) in ${compName} has been confirmed.
 
 Your Reference Number: ${options.refNo}
 Save this reference number to upload artwork.
@@ -2779,7 +2779,7 @@ Deadline for artwork submission: 15 December 2026.
 
     await this.sendEmail({
       to: options.to,
-      subject: `Registration Confirmed: ${options.refNo} — ${compName}`,
+      subject: `Registration Confirmed: ${options.refNo} â€” ${compName}`,
       html,
       text,
       attachments: options.attachments,
@@ -2795,21 +2795,21 @@ Deadline for artwork submission: 15 December 2026.
   ): Promise<void> {
     const frontendUrl = config.frontendUrl || "http://localhost:5173";
 
-    let defaultBadge = "🇦🇪 Eid Al Etihad 2026";
+    let defaultBadge = "ðŸ‡¦ðŸ‡ª Eid Al Etihad 2026";
     let defaultCompName = "Eid Al Etihad Children's Art Competition 2026";
     let defaultDeadline = "15 December 2026";
     let defaultSubmitUrl = `${frontendUrl}/competitions/national-day-art-competition/submit?ref=${encodeURIComponent(options.refNo)}&email=${encodeURIComponent(String(options.to))}`;
     let itemNoun = "artwork";
 
     if (options.competitionType === "young-voices-gcc") {
-      defaultBadge = "✨ Young Voices of the GCC 2027";
+      defaultBadge = "âœ¨ Young Voices of the GCC 2027";
       defaultCompName = "Young Voices of the GCC Short Story Competition 2027";
       defaultDeadline = "31 January 2027";
       defaultSubmitUrl = `${frontendUrl}/competitions/young-voices-of-the-gcc/submit?ref=${encodeURIComponent(options.refNo)}&email=${encodeURIComponent(String(options.to))}`;
       itemNoun = "story manuscript";
     } else if (options.competitionType === "gcc-reel-challenge") {
-      defaultBadge = "🌙 GCC Reel Challenge 2027";
-      defaultCompName = "Ramadan & Eid Through My Lens — Mobile Reel Competition";
+      defaultBadge = "ðŸŒ™ GCC Reel Challenge 2027";
+      defaultCompName = "Ramadan & Eid Through My Lens â€” Mobile Reel Competition";
       defaultDeadline = "28 February 2027";
       defaultSubmitUrl = `${frontendUrl}/competitions/gcc-reel-challenge/submit?ref=${encodeURIComponent(options.refNo)}&email=${encodeURIComponent(String(options.to))}`;
       itemNoun = "reel video";
@@ -2863,7 +2863,7 @@ Deadline for artwork submission: 15 December 2026.
             </p>
 
             <div class="urgent-banner">
-              <div class="urgent-title">⏰ LAST DATE OF SUBMISSION</div>
+              <div class="urgent-title">â° LAST DATE OF SUBMISSION</div>
               <div class="urgent-date">${deadline}</div>
             </div>
 
@@ -2877,20 +2877,20 @@ Deadline for artwork submission: 15 December 2026.
               options.competitionType === "national-day" && options.isLittleArtist
                 ? `
             <div class="instructions-box">
-              <h3>🎨 Little Artists (Kindergarten to Grade 2):</h3>
+              <h3>ðŸŽ¨ Little Artists (Kindergarten to Grade 2):</h3>
               <p style="background: #fef3c7; border: 1px solid #f59e0b; padding: 10px 14px; border-radius: 8px; color: #92400e; font-size: 13px; font-weight: 700; margin: 10px 0 15px 0;">
-                ⚠️ <strong>Note:</strong> Download the colouring template, choose and colour any ONE template, and upload the photo before ${deadline}.
+                âš ï¸ <strong>Note:</strong> Download the colouring template, choose and colour any ONE template, and upload the photo before ${deadline}.
               </p>
               <div style="text-align: center; margin-top: 20px;">
-                <a href="${downloadUrl}" class="btn btn-primary" target="_blank">📥 Download Colouring Template</a>
-                <a href="${submitUrl}" class="btn btn-action" target="_blank">🎨 Submit Artwork Online Now</a>
+                <a href="${downloadUrl}" class="btn btn-primary" target="_blank">ðŸ“¥ Download Colouring Template</a>
+                <a href="${submitUrl}" class="btn btn-action" target="_blank">ðŸŽ¨ Submit Artwork Online Now</a>
               </div>
             </div>
             `
                 : `
             <div style="text-align: center; margin: 30px 0;">
               <a href="${submitUrl}" class="btn btn-action" style="background:#059669;padding:16px 36px;font-size:16px;" target="_blank">
-                👉 Click Here to Submit Your ${itemNoun.toUpperCase()}
+                ðŸ‘‰ Click Here to Submit Your ${itemNoun.toUpperCase()}
               </a>
               <p style="font-size: 13px; color: #64748b; margin-top: 10px;">
                 Direct link: <a href="${submitUrl}" style="color:#059669;word-break:break-all;">${submitUrl}</a>
@@ -2904,7 +2904,7 @@ Deadline for artwork submission: 15 December 2026.
             </p>
           </div>
           <div class="footer">
-            <p><strong>KIDROVE · ${compName}</strong></p>
+            <p><strong>KIDROVE Â· ${compName}</strong></p>
             <p>&copy; ${new Date().getFullYear()} Kidrove. All rights reserved.</p>
           </div>
         </div>
@@ -2931,7 +2931,7 @@ Please ensure your ${itemNoun} is uploaded before ${deadline}.
 
     await this.sendEmail({
       to: options.to,
-      subject: `Have you not submitted your ${itemNoun} yet? (Ref: ${options.refNo}) — ${compName}`,
+      subject: `Have you not submitted your ${itemNoun} yet? (Ref: ${options.refNo}) â€” ${compName}`,
       html,
       text,
       notificationType: "essential",
@@ -2985,7 +2985,7 @@ Please ensure your ${itemNoun} is uploaded before ${deadline}.
     const brand = this.getBrand();
     const html = `
       <!DOCTYPE html><html><body style="font-family:Arial,sans-serif;padding:20px;">
-        <h2 style="color:#10b981;">Test Email — ${brand.appName}</h2>
+        <h2 style="color:#10b981;">Test Email â€” ${brand.appName}</h2>
         <p>${body}</p>
         <hr style="border-color:#eee;"/>
         <p style="color:#999;font-size:12px;">Sent from ${brand.appName} Admin Panel</p>

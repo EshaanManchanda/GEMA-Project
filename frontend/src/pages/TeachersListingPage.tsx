@@ -53,7 +53,7 @@ const normalizeImageUrl = (url?: string) => {
   }
   return url;
 };
-// ── Skeleton card ─────────────────────────────────────────────
+// â”€â”€ Skeleton card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const SkeletonCard: React.FC = () => (
   <div className="bg-white rounded-2xl shadow-sm overflow-hidden animate-pulse">
     <div className="h-24 bg-gray-200" />
@@ -82,7 +82,7 @@ const defaultTeacherCovers = [
   'https://images.unsplash.com/photo-1543269865-cbf427effbad?q=80&w=800&auto=format&fit=crop',
   'https://images.unsplash.com/photo-1510531704581-5b2870972060?q=80&w=800&auto=format&fit=crop'
 ];
-// ── Teacher card ──────────────────────────────────────────────
+// â”€â”€ Teacher card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const TeacherCard: React.FC<{ t: PublicTeacher; idx: number }> = ({ t, idx }) => {
   const isVerified = t.teacher.verificationStatus === 'verified';
   const mode = t.teacher.teachingMode;
@@ -188,7 +188,7 @@ const TeacherCard: React.FC<{ t: PublicTeacher; idx: number }> = ({ t, idx }) =>
     </motion.div>
   );
 };
-// ── Main page ─────────────────────────────────────────────────
+// â”€â”€ Main page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const TeachersListingPage: React.FC = () => {
   const [teachers, setTeachers] = useState<PublicTeacher[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -200,7 +200,7 @@ const TeachersListingPage: React.FC = () => {
   const [showSort, setShowSort] = useState(false);
 
   const { data: classesData } = useEventsQuery({
-    type: 'Course,Workshop,Class,Bootcamp,Masterclass',
+    type: 'Course,Workshop,Class,Camp,Masterclass',
     status: 'published'
   });
   const totalClasses = classesData?.pagination?.totalEvents || classesData?.pagination?.total || 0;

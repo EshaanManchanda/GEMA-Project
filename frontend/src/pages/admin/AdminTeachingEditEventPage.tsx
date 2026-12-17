@@ -75,7 +75,7 @@ interface TeachingEventFormData {
   shortDescription: string;
   customCSS: string;
   category: string;
-  type: 'Class' | 'Course' | 'Workshop' | 'Bootcamp' | 'Masterclass';
+  type: 'Class' | 'Course' | 'Workshop' | 'Camp' | 'Masterclass';
   teachingMode: 'Online' | 'Offline' | 'Hybrid';
   ageRangeMin: string;
   ageRangeMax: string;
@@ -217,9 +217,9 @@ const AdminTeachingEditEventPage: React.FC = () => {
   // Fetch categories, teachers, and teaching event data
   useEffect(() => {
     const fetchData = async () => {
-      logger.debug('🔍 AdminTeachingEditEventPage - Starting data fetch');
-      logger.debug('🔍 Teaching Event ID from URL params:', id);
-      logger.debug('🔍 Is Create Mode:', !id);
+      logger.debug('ðŸ” AdminTeachingEditEventPage - Starting data fetch');
+      logger.debug('ðŸ” Teaching Event ID from URL params:', id);
+      logger.debug('ðŸ” Is Create Mode:', !id);
 
       setIsLoading(true);
 
@@ -233,7 +233,7 @@ const AdminTeachingEditEventPage: React.FC = () => {
           slug: cat.slug || cat._id || cat.id
         }));
         setCategories(transformedCategories);
-        logger.debug('✅ Categories loaded:', transformedCategories.length);
+        logger.debug('âœ… Categories loaded:', transformedCategories.length);
 
         // Fetch teachers
         const teachersResponse = await adminAPI.getTeachingEventTeachers({ limit: 1000 });
@@ -241,19 +241,19 @@ const AdminTeachingEditEventPage: React.FC = () => {
           || (teachersResponse as any)?.teachers
           || [];
         const teachersArray = Array.isArray(teachersData) ? teachersData : [];
-        logger.debug('✅ Teachers loaded:', teachersArray.length);
+        logger.debug('âœ… Teachers loaded:', teachersArray.length);
         setTeachers(teachersArray);
 
         // Fetch teaching event data if editing
         if (id) {
-          logger.debug('📥 Fetching teaching event with ID:', id);
+          logger.debug('ðŸ“¥ Fetching teaching event with ID:', id);
           const response = await adminAPI.getTeachingEventById(id);
-          logger.debug('📥 API Response:', response);
+          logger.debug('ðŸ“¥ API Response:', response);
           const eventData = response.data?.teachingEvent || response.teachingEvent || response.event || response;
-          logger.debug('📥 Event Data extracted:', eventData);
+          logger.debug('ðŸ“¥ Event Data extracted:', eventData);
 
           if (!eventData) {
-            logger.error('❌ No event data found in response');
+            logger.error('âŒ No event data found in response');
             setSaveStatus({
               type: 'error',
               message: 'Teaching event not found or data is unavailable.'
@@ -261,9 +261,9 @@ const AdminTeachingEditEventPage: React.FC = () => {
             return;
           }
 
-          logger.debug('✅ Successfully loaded teaching event:', eventData.title);
-          logger.debug('📝 Description from API:', eventData.description);
-          logger.debug('📝 Description length:', eventData.description?.length || 0);
+          logger.debug('âœ… Successfully loaded teaching event:', eventData.title);
+          logger.debug('ðŸ“ Description from API:', eventData.description);
+          logger.debug('ðŸ“ Description length:', eventData.description?.length || 0);
 
           // Transform event data to form format
           // Map eventType from backend to teachingMode for form (eventType: 'Online' | 'Offline')
@@ -318,7 +318,7 @@ const AdminTeachingEditEventPage: React.FC = () => {
             pastEventMemories: eventData.pastEventMemories || [],
           };
 
-          logger.debug('📝 Setting formData.description to:', newFormData.description);
+          logger.debug('ðŸ“ Setting formData.description to:', newFormData.description);
           setFormData(newFormData);
 
           // Set selected image assets for MediaPickerModal
@@ -332,7 +332,7 @@ const AdminTeachingEditEventPage: React.FC = () => {
             // DB flags may be stale/corrupted so we recompute from actual price.
             const dbPrice = parseFloat(schedule.price?.toString() || '0');
             // If sessionType is explicitly saved in DB, use it.
-            // Otherwise infer: price > 0 → Standard, price === 0 → Intro.
+            // Otherwise infer: price > 0 â†’ Standard, price === 0 â†’ Intro.
             const resolvedSessionType: string = schedule.sessionType
               ? schedule.sessionType
               : (dbPrice > 0 ? 'Standard Session' : 'Intro Session');
@@ -382,19 +382,19 @@ const AdminTeachingEditEventPage: React.FC = () => {
 
           setSchedules(transformedSchedules);
         } else {
-          logger.debug('📝 Create mode - initializing empty form');
+          logger.debug('ðŸ“ Create mode - initializing empty form');
           // Initialize with empty schedules array
           setSchedules([]);
         }
       } catch (error: any) {
-        logger.error('❌ Error fetching data:', error);
-        logger.error('❌ Error details:', error.response?.data);
+        logger.error('âŒ Error fetching data:', error);
+        logger.error('âŒ Error details:', error.response?.data);
         setSaveStatus({
           type: 'error',
           message: error.response?.data?.message || 'Failed to load data. Please try again.'
         });
       } finally {
-        logger.debug('✅ Data fetch complete, setting isLoading to false');
+        logger.debug('âœ… Data fetch complete, setting isLoading to false');
         setIsLoading(false);
       }
     };
@@ -990,8 +990,8 @@ const AdminTeachingEditEventPage: React.FC = () => {
                 </h1>
                 <div className="flex items-center gap-2 mt-2">
                   <Badge variant={getStatusVariant(formData.status)}>{formData.status}</Badge>
-                  {formData.isFeatured && <Badge variant="featured">✨ Featured</Badge>}
-                  {formData.isApproved && <Badge variant="success">✓ Approved</Badge>}
+                  {formData.isFeatured && <Badge variant="featured">âœ¨ Featured</Badge>}
+                  {formData.isApproved && <Badge variant="success">âœ“ Approved</Badge>}
                   <span className="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded-full">Teaching Event</span>
                 </div>
               </div>

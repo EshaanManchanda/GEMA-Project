@@ -115,13 +115,13 @@ class HomepageService {
     const cached = await cacheService.get<HomepageData>(cacheKey);
     if (cached) {
       if (process.env.DEBUG_LOGS === "true") {
-        logger.info("📦 [HOMEPAGE] Returning cached data");
+        logger.info("ðŸ“¦ [HOMEPAGE] Returning cached data");
       }
       return cached;
     }
 
     if (process.env.DEBUG_LOGS === "true") {
-      logger.info("🔄 [HOMEPAGE] Cache miss - fetching from database");
+      logger.info("ðŸ”„ [HOMEPAGE] Cache miss - fetching from database");
     }
 
     // Parallel queries for all homepage data
@@ -198,7 +198,7 @@ class HomepageService {
         .limit(6)
         .lean(),
 
-      // Trending events — ordered by viewsCount desc (limit 12, published only)
+      // Trending events â€” ordered by viewsCount desc (limit 12, published only)
       Event.find({
         isDeleted: false,
         isApproved: true,
@@ -450,7 +450,7 @@ class HomepageService {
       // Educational Events (limit 8, published only)
       Event.find({
         type: {
-          $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"],
+          $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"],
         },
         isDeleted: false,
         isApproved: true,
@@ -517,7 +517,7 @@ class HomepageService {
 
     // Debug logs (gated behind DEBUG_LOGS env var)
     if (process.env.DEBUG_LOGS === "true") {
-      logger.info("✅ [HOMEPAGE] Database query results:");
+      logger.info("âœ… [HOMEPAGE] Database query results:");
       logger.info("   - Events:", events.length, "items");
       logger.info("   - Featured Events:", featuredEvents.length, "items");
       logger.info("   - Banners:", banners.length, "items");

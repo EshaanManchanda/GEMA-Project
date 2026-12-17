@@ -25,7 +25,7 @@ interface TeachingBasicInfoTabProps {
     shortDescription: string;
     customCSS: string;
     category: string;
-    type: 'Class' | 'Course' | 'Workshop' | 'Bootcamp' | 'Masterclass';
+    type: 'Class' | 'Course' | 'Workshop' | 'Camp' | 'Masterclass';
     teachingMode: 'Online' | 'Offline' | 'Hybrid';
     ageRangeMin: string;
     ageRangeMax: string;
@@ -328,7 +328,7 @@ const TeachingBasicInfoTab: React.FC<TeachingBasicInfoTabProps> = ({
                 <option value="Class">Class</option>
                 <option value="Course">Course</option>
                 <option value="Workshop">Workshop</option>
-                <option value="Bootcamp">Bootcamp</option>
+                <option value="Camp">Camp</option>
                 <option value="Masterclass">Masterclass</option>
               </select>
               {errors.type && <p className="mt-1 text-sm text-red-500">{errors.type}</p>}

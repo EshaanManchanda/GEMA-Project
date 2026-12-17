@@ -30,7 +30,7 @@ const VendorEventCreateModal: React.FC<VendorEventCreateModalProps> = ({ isOpen,
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
-  const [type, setType] = useState<'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Bootcamp' | 'Masterclass'>('Event');
+  const [type, setType] = useState<'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Camp' | 'Masterclass'>('Event');
   const [venueType, setVenueType] = useState<'Indoor' | 'Outdoor' | 'Online' | 'Offline'>('Indoor');
   const [ageRange, setAgeRange] = useState<[number, number]>([0, 100]);
   const [city, setCity] = useState('');
@@ -318,13 +318,13 @@ const VendorEventCreateModal: React.FC<VendorEventCreateModalProps> = ({ isOpen,
                     <option value="Venue">Venue</option>
                     <option value="Workshop">Workshop</option>
                     <option value="Class">Class</option>
-                    <option value="Bootcamp">Bootcamp</option>
+                    <option value="Camp">Camp</option>
                     <option value="Masterclass">Masterclass</option>
                   </select>
                 </div>
               </div>
 
-              {['Class', 'Bootcamp', 'Masterclass', 'Course', 'Workshop'].includes(type) && (
+              {['Class', 'Camp', 'Masterclass', 'Course', 'Workshop'].includes(type) && (
                 <div className="space-y-4 border-t pt-4 border-gray-100">
                   <h4 className="text-sm font-medium text-emerald-800">Educational Details</h4>
 
@@ -626,7 +626,7 @@ const VendorEventCreateModal: React.FC<VendorEventCreateModalProps> = ({ isOpen,
                   className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
                 />
                 <label htmlFor="isFreeEvent" className="text-sm font-medium text-emerald-800 cursor-pointer">
-                  Free Event — no payment required (registration form still collected)
+                  Free Event â€” no payment required (registration form still collected)
                 </label>
               </div>
 

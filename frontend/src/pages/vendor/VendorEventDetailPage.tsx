@@ -13,13 +13,13 @@ import vendorAPI from '../../services/api/vendorAPI';
 import { useVendorEventQuery, useEventPerformanceQuery } from '@/hooks/queries/useVendorQuery';
 import PrivatePageSEO from '@/components/common/PrivatePageSEO';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-const EDUCATIONAL_TYPES = ['Class', 'Bootcamp', 'Masterclass', 'Course', 'Workshop'];
+const EDUCATIONAL_TYPES = ['Class', 'Camp', 'Masterclass', 'Course', 'Workshop'];
 const COMPETITION_TYPES = ['Olympiad', 'Championship', 'Competition'];
 const ONLINE_VENUE_TYPES = ['Online'];
 
-// ─── Utility Components ───────────────────────────────────────────────────────
+// â”€â”€â”€ Utility Components â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const Badge: React.FC<{ children: React.ReactNode; variant?: string }> = ({
   children,
@@ -59,7 +59,7 @@ const CardHeader: React.FC<{ icon: React.ReactNode; title: string; right?: React
 const Field: React.FC<{ label: string; value: React.ReactNode; span?: boolean }> = ({ label, value, span }) => (
   <div className={span ? 'col-span-2' : ''}>
     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-0.5">{label}</p>
-    <div className="text-sm text-gray-800">{value || <span className="text-gray-300 italic">—</span>}</div>
+    <div className="text-sm text-gray-800">{value || <span className="text-gray-300 italic">â€”</span>}</div>
   </div>
 );
 
@@ -113,7 +113,7 @@ const CopyButton: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+// â”€â”€â”€ Main Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const VendorEventDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -167,7 +167,7 @@ const VendorEventDetailPage: React.FC = () => {
     }
   };
 
-  // ── Loading ──
+  // â”€â”€ Loading â”€â”€
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -176,14 +176,14 @@ const VendorEventDetailPage: React.FC = () => {
             <div className="animate-spin rounded-full h-16 w-16 border-4 border-emerald-200" />
             <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-emerald-600 absolute top-0 left-0" />
           </div>
-          <p className="mt-4 text-lg font-semibold text-gray-500 animate-pulse">Loading event…</p>
+          <p className="mt-4 text-lg font-semibold text-gray-500 animate-pulse">Loading eventâ€¦</p>
         </div>
       </div>
     );
   }
   if (!event) return null;
 
-  // ── Derived values ──
+  // â”€â”€ Derived values â”€â”€
   const perf            = performance ?? {};
   const currency        = event.currency ?? 'SAR';
   const heroImage       = event.imageAssets?.[0]?.url ?? event.images?.[0] ?? null;
@@ -248,7 +248,7 @@ const VendorEventDetailPage: React.FC = () => {
 
       <div className="min-h-screen bg-gray-50">
 
-        {/* ══ HERO BANNER ══════════════════════════════════════════════════════ */}
+        {/* â•â• HERO BANNER â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <div className="relative">
           {heroImage ? (
             <div className="h-64 md:h-80 w-full overflow-hidden">
@@ -294,13 +294,13 @@ const VendorEventDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* ══ ACTION BAR ═══════════════════════════════════════════════════════ */}
+        {/* â•â• ACTION BAR â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <div className="bg-white border-b border-gray-100 shadow-sm sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 text-sm text-gray-500">
               <span className="font-medium text-gray-900">{event.title}</span>
               {event.slug && (
-                <span className="text-gray-300">·</span>
+                <span className="text-gray-300">Â·</span>
               )}
               {event.slug && (
                 <span className="font-mono text-xs text-gray-400">{event.slug}</span>
@@ -324,7 +324,7 @@ const VendorEventDetailPage: React.FC = () => {
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg
                              text-xs font-medium hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50">
                   <Download size={12} />
-                  {isExporting ? 'Exporting…' : 'Export Participants'}
+                  {isExporting ? 'Exportingâ€¦' : 'Export Participants'}
                 </button>
                 <button onClick={() => setIsDeleteOpen(true)}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-lg text-xs font-medium hover:bg-red-100 transition-colors">
@@ -335,10 +335,10 @@ const VendorEventDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* ══ BODY ═════════════════════════════════════════════════════════════ */}
+        {/* â•â• BODY â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-          {/* ── CANCELLATION ALERT ── */}
+          {/* â”€â”€ CANCELLATION ALERT â”€â”€ */}
           {isCancelled && (
             <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-2xl">
               <AlertTriangle size={18} className="text-red-500 shrink-0 mt-0.5" />
@@ -360,7 +360,7 @@ const VendorEventDetailPage: React.FC = () => {
             </div>
           )}
 
-          {/* ── ANALYTICS SUMMARY CARDS ── */}
+          {/* â”€â”€ ANALYTICS SUMMARY CARDS â”€â”€ */}
           {performance && (
             <div>
               <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
@@ -370,7 +370,7 @@ const VendorEventDetailPage: React.FC = () => {
                 <StatCard
                   label="Total Revenue"
                   value={`${currency} ${Number(revenue).toLocaleString()}`}
-                  sub={`${revOrders} orders · ${revTickets} tickets`}
+                  sub={`${revOrders} orders Â· ${revTickets} tickets`}
                   icon={<DollarSign size={18} className="text-white" />}
                   gradient="bg-gradient-to-br from-emerald-500 to-green-600"
                   iconBg="bg-white/20"
@@ -403,7 +403,7 @@ const VendorEventDetailPage: React.FC = () => {
             </div>
           )}
 
-          {/* ── QUICK FACTS STRIP ── */}
+          {/* â”€â”€ QUICK FACTS STRIP â”€â”€ */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
               { icon: <Eye size={14} />, label: 'Views', val: (event.viewsCount ?? 0).toLocaleString() },
@@ -421,10 +421,10 @@ const VendorEventDetailPage: React.FC = () => {
             ))}
           </div>
 
-          {/* ── MAIN TWO-COLUMN ── */}
+          {/* â”€â”€ MAIN TWO-COLUMN â”€â”€ */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-            {/* ─ LEFT COL ─ */}
+            {/* â”€ LEFT COL â”€ */}
             <div className="lg:col-span-2 space-y-6">
 
               {/* Images Gallery */}
@@ -520,7 +520,7 @@ const VendorEventDetailPage: React.FC = () => {
 
             </div>
 
-            {/* ─ RIGHT COL ─ */}
+            {/* â”€ RIGHT COL â”€ */}
             <div className="space-y-6">
 
               {/* Core Info */}
@@ -530,7 +530,7 @@ const VendorEventDetailPage: React.FC = () => {
                   <Field label="Category"   value={event.category} />
                   <Field label="Type"       value={event.type} />
                   <Field label="Venue Type" value={event.venueType} />
-                  <Field label="Age Range"  value={event.ageRange ? `${event.ageRange[0]}–${event.ageRange[1]} yrs` : null} />
+                  <Field label="Age Range"  value={event.ageRange ? `${event.ageRange[0]}â€“${event.ageRange[1]} yrs` : null} />
                   <Field label="Base Price" value={event.isFreeEvent ? 'Free Event' : `${currency} ${event.price}`} />
                   <Field label="Currency"   value={currency} />
                   {event.capacity != null && <Field label="Capacity" value={event.capacity.toLocaleString()} />}
@@ -608,12 +608,12 @@ const VendorEventDetailPage: React.FC = () => {
                           </div>
                           <div className="text-sm font-semibold text-gray-800 flex items-center gap-1">
                             <Calendar size={12} className="text-emerald-500" />
-                            {dateStr}{endStr && endStr !== dateStr ? ` → ${endStr}` : ''}
+                            {dateStr}{endStr && endStr !== dateStr ? ` â†’ ${endStr}` : ''}
                           </div>
                           {(s.startTime || s.endTime) && (
                             <div className="text-xs text-gray-500 flex items-center gap-1">
                               <Clock size={11} className="text-gray-400" />
-                              {s.startTime ?? ''}{s.endTime ? ` – ${s.endTime}` : ''}
+                              {s.startTime ?? ''}{s.endTime ? ` â€“ ${s.endTime}` : ''}
                             </div>
                           )}
                           <div className="grid grid-cols-2 gap-2 text-xs">
@@ -650,7 +650,7 @@ const VendorEventDetailPage: React.FC = () => {
                 </Card>
               )}
 
-              {/* Online Event — Meeting Details */}
+              {/* Online Event â€” Meeting Details */}
               {isOnline && (event.meetingLink || event.meetingPassword) && (
                 <Card>
                   <CardHeader icon={<Video size={14} />} title="Meeting Details" />
@@ -672,7 +672,7 @@ const VendorEventDetailPage: React.FC = () => {
                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Password</p>
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-mono bg-gray-50 px-2 py-0.5 rounded border border-gray-200">
-                            {showPassword ? event.meetingPassword : '••••••••'}
+                            {showPassword ? event.meetingPassword : 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢'}
                           </span>
                           <button onClick={() => setShowPassword(v => !v)} className="text-gray-400 hover:text-gray-600">
                             {showPassword ? <Lock size={13} /> : <Unlock size={13} />}
@@ -688,7 +688,7 @@ const VendorEventDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {/* ── ANALYTICS DETAIL (full-width) ── */}
+          {/* â”€â”€ ANALYTICS DETAIL (full-width) â”€â”€ */}
           {performance && (
             <Card>
               <CardHeader icon={<BarChart2 size={14} />} title="Analytics Breakdown" />
@@ -738,7 +738,7 @@ const VendorEventDetailPage: React.FC = () => {
                   </p>
                   <div className="space-y-2">
                     <AnalyticRow label="Sold" value={seatsSold} />
-                    <AnalyticRow label="Total" value={seatsUnlimited ? '∞ Unlimited' : seatsTotal} />
+                    <AnalyticRow label="Total" value={seatsUnlimited ? 'âˆž Unlimited' : seatsTotal} />
                   </div>
                   {!seatsUnlimited && seatsTotal > 0 && (
                     <div>
@@ -829,7 +829,7 @@ const VendorEventDetailPage: React.FC = () => {
             </Card>
           )}
 
-          {/* ── EDUCATIONAL DETAILS ── */}
+          {/* â”€â”€ EDUCATIONAL DETAILS â”€â”€ */}
           {isEducational && (event.subject || event.topic || event.introVideo || event.teacherId || event.syllabus?.length > 0) && (
             <Card>
               <CardHeader icon={<BookOpen size={14} />} title="Educational Details" />
@@ -883,7 +883,7 @@ const VendorEventDetailPage: React.FC = () => {
             </Card>
           )}
 
-          {/* ── COMPETITION DETAILS ── */}
+          {/* â”€â”€ COMPETITION DETAILS â”€â”€ */}
           {isCompetition && (event.competitionFormat || event.teamSize) && (
             <Card>
               <CardHeader icon={<Award size={14} />} title="Competition Details" />
@@ -894,7 +894,7 @@ const VendorEventDetailPage: React.FC = () => {
             </Card>
           )}
 
-          {/* ── REGISTRATION CONFIG ── */}
+          {/* â”€â”€ REGISTRATION CONFIG â”€â”€ */}
           {event.registrationConfig?.enabled && (
             <Card>
               <CardHeader icon={<FaWpforms size={12} />} title="Registration Configuration" />
@@ -945,7 +945,7 @@ const VendorEventDetailPage: React.FC = () => {
             </Card>
           )}
 
-          {/* ── VENUE FEATURES ── */}
+          {/* â”€â”€ VENUE FEATURES â”€â”€ */}
           {isVenue && (
             <>
               {/* Facilities & Amenities */}
@@ -1012,7 +1012,7 @@ const VendorEventDetailPage: React.FC = () => {
                     } />
                     {event.wifiCredentials.password && (
                       <Field label="Password" value={
-                        <span className="flex items-center gap-1 font-mono">••••••••<CopyButton text={event.wifiCredentials.password} /></span>
+                        <span className="flex items-center gap-1 font-mono">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢<CopyButton text={event.wifiCredentials.password} /></span>
                       } />
                     )}
                   </div>
@@ -1031,7 +1031,7 @@ const VendorEventDetailPage: React.FC = () => {
                           {h.isClosed ? (
                             <Badge variant="red">Closed</Badge>
                           ) : (
-                            <span className="text-sm text-gray-600">{h.openTime} – {h.closeTime}</span>
+                            <span className="text-sm text-gray-600">{h.openTime} â€“ {h.closeTime}</span>
                           )}
                         </div>
                       ))}
@@ -1075,7 +1075,7 @@ const VendorEventDetailPage: React.FC = () => {
             </>
           )}
 
-          {/* ── AFFILIATE DETAILS ── */}
+          {/* â”€â”€ AFFILIATE DETAILS â”€â”€ */}
           {(isAffiliate || event.affiliateCode || event.claimStatus) && (
             <Card>
               <CardHeader icon={<Link size={14} />} title="Affiliate & Tracking" />
@@ -1112,7 +1112,7 @@ const VendorEventDetailPage: React.FC = () => {
             </Card>
           )}
 
-          {/* ── SEO & META ── */}
+          {/* â”€â”€ SEO & META â”€â”€ */}
           <Card>
             <CardHeader icon={<Globe size={14} />} title="SEO & Meta" />
             <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1136,9 +1136,9 @@ const VendorEventDetailPage: React.FC = () => {
               <div className="space-y-3 border-l border-gray-100 pl-6">
                 {event.slug && <Field label="URL Slug" value={<span className="font-mono text-xs break-all">{event.slug}</span>} />}
                 <Field label="Created"
-                  value={event.createdAt ? new Date(event.createdAt).toLocaleString() : '—'} />
+                  value={event.createdAt ? new Date(event.createdAt).toLocaleString() : 'â€”'} />
                 <Field label="Updated"
-                  value={event.updatedAt ? new Date(event.updatedAt).toLocaleString() : '—'} />
+                  value={event.updatedAt ? new Date(event.updatedAt).toLocaleString() : 'â€”'} />
                 {event.isDeleted && event.deletedAt && (
                   <Field label="Deleted At" value={
                     <span className="text-red-500">{new Date(event.deletedAt).toLocaleString()}</span>
@@ -1152,7 +1152,7 @@ const VendorEventDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ── DELETE MODAL ── */}
+      {/* â”€â”€ DELETE MODAL â”€â”€ */}
       {isDeleteOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl border border-gray-100">
@@ -1197,7 +1197,7 @@ const VendorEventDetailPage: React.FC = () => {
   );
 };
 
-// ─── Helper Sub-components ────────────────────────────────────────────────────
+// â”€â”€â”€ Helper Sub-components â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const AnalyticRow: React.FC<{ label: string; value: string | number }> = ({ label, value }) => (
   <div className="flex items-baseline justify-between gap-2">

@@ -23,7 +23,7 @@ interface TeachingEvent {
   title: string;
   description: string;
   category?: string;
-  type: 'Class' | 'Course' | 'Workshop' | 'Bootcamp' | 'Masterclass';
+  type: 'Class' | 'Course' | 'Workshop' | 'Camp' | 'Masterclass';
   eventType: 'Online' | 'Offline';
   venueType?: 'Online' | 'Offline';
   ageRange?: [number, number];
@@ -390,7 +390,7 @@ const AdminTeachingEventsPage: React.FC = () => {
                 <option value="Class">Class</option>
                 <option value="Course">Course</option>
                 <option value="Workshop">Workshop</option>
-                <option value="Bootcamp">Bootcamp</option>
+                <option value="Camp">Camp</option>
                 <option value="Masterclass">Masterclass</option>
               </select>
             </div>
@@ -572,7 +572,7 @@ const AdminTeachingEventsPage: React.FC = () => {
                                 {teachingEvent.title}
                               </div>
                               <div className="text-sm text-gray-500">
-                                  {teachingEvent.eventType || teachingEvent.venueType || 'Offline'} • {teachingEvent.location.city}
+                                  {teachingEvent.eventType || teachingEvent.venueType || 'Offline'} â€¢ {teachingEvent.location.city}
                               </div>
                             </div>
                           </div>

@@ -157,7 +157,7 @@ const TeacherEventsPage: React.FC = () => {
                 <option value="Class">Class</option>
                 <option value="Course">Course</option>
                 <option value="Workshop">Workshop</option>
-                <option value="Bootcamp">Bootcamp</option>
+                <option value="Camp">Camp</option>
                 <option value="Masterclass">Masterclass</option>
               </select>
 

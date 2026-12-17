@@ -43,7 +43,7 @@ interface DateSchedule {
   availableSeats: number;
   totalSeats?: number;
   price: number;
-  /** Optional time slots per schedule — mirrors backend dateSchedule[].timeSlots */
+  /** Optional time slots per schedule â€” mirrors backend dateSchedule[].timeSlots */
   timeSlots?: TimeSlotEntry[];
 }
 
@@ -53,7 +53,7 @@ interface EventData {
   description: string;
   shortDescription?: string;
   category: string;
-  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Bootcamp' | 'Masterclass';
+  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Camp' | 'Masterclass';
   venueType: 'Indoor' | 'Outdoor' | 'Online' | 'Offline';
   ageRange: [number, number];
   location: {
@@ -89,7 +89,7 @@ interface EventData {
   imageAssets?: MediaAsset[];
   createdAt?: string;
   updatedAt?: string;
-  // Educational fields — matches backend Event.ts syllabus schema
+  // Educational fields â€” matches backend Event.ts syllabus schema
   syllabus?: Array<{
     title: string;
     description: string;
@@ -496,7 +496,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({ event, isOpen, onClose,
                   id="edit-event-short-description"
                   value={formData.shortDescription || ''}
                   onChange={(e) => handleInputChange('shortDescription', e.target.value)}
-                  placeholder="Brief summary shown on event cards and above the full description…"
+                  placeholder="Brief summary shown on event cards and above the full descriptionâ€¦"
                   rows={2}
                   maxLength={500}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none text-sm"
@@ -552,7 +552,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({ event, isOpen, onClose,
                     <option value="Venue">Venue</option>
                     <option value="Workshop">Workshop</option>
                     <option value="Class">Class</option>
-                    <option value="Bootcamp">Bootcamp</option>
+                    <option value="Camp">Camp</option>
                     <option value="Masterclass">Masterclass</option>
                   </select>
                 </div>
@@ -573,10 +573,10 @@ const EventEditModal: React.FC<EventEditModalProps> = ({ event, isOpen, onClose,
                   </select>
                 </div>
 
-                {(['Class', 'Bootcamp', 'Masterclass', 'Course', 'Workshop'].includes(formData.type) || formData.teacherId) && (
+                {(['Class', 'Camp', 'Masterclass', 'Course', 'Workshop'].includes(formData.type) || formData.teacherId) && (
                   <div className="space-y-4 border-t pt-4 border-gray-100">
                     <h4 className="text-sm font-medium text-blue-800 flex items-center">
-                      <span className="mr-2">📚</span> Educational Details
+                      <span className="mr-2">ðŸ“š</span> Educational Details
                     </h4>
 
                     <div className="grid grid-cols-2 gap-4">
@@ -625,7 +625,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({ event, isOpen, onClose,
                       </div>
                     </div>
 
-                    {/* Syllabus — supports modules with nested lessons */}
+                    {/* Syllabus â€” supports modules with nested lessons */}
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Syllabus</label>
                       <div className="space-y-3">
@@ -818,7 +818,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({ event, isOpen, onClose,
                           }}
                           className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 text-xs opacity-0 group-hover:opacity-100"
                         >
-                          ×
+                          Ã—
                         </button>
                       </div>
                     ))}
@@ -839,7 +839,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({ event, isOpen, onClose,
           {/* Location Tab */}
           {activeTab === 'location' && (
             <div className="space-y-4">
-              {/* Online event notice — location fields become optional */}
+              {/* Online event notice â€” location fields become optional */}
               {formData.venueType === 'Online' && (
                 <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
                   Online events do not require a physical location. City and address are optional below.
@@ -1024,10 +1024,10 @@ const EventEditModal: React.FC<EventEditModalProps> = ({ event, isOpen, onClose,
                         </div>
                       </div>
 
-                      {/* ── Time Slots ──────────────────────────────────────────────────
+                      {/* â”€â”€ Time Slots â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                           Optional. Add when the event has multiple sessions per day.
                           Each slot can override the schedule's default price and seats.
-                      ─────────────────────────────────────────────────────────────── */}
+                      â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
                       <div className="mt-3 pt-3 border-t border-gray-100">
                         <div className="flex items-center justify-between mb-2">
                           <span className="text-xs font-semibold text-gray-600">Time Slots (optional)</span>
@@ -1328,7 +1328,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({ event, isOpen, onClose,
                   disabled={reviewLinkGenerating}
                   className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
                 >
-                  {reviewLinkGenerating ? 'Generating…' : generatedReviewLink ? 'Regenerate Link' : 'Generate Review Link'}
+                  {reviewLinkGenerating ? 'Generatingâ€¦' : generatedReviewLink ? 'Regenerate Link' : 'Generate Review Link'}
                 </button>
               </div>
             </div>
@@ -1378,7 +1378,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({ event, isOpen, onClose,
                         onClick={() => setGalleryImages(prev => prev.filter((_, i) => i !== idx))}
                         className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 text-xs opacity-0 group-hover:opacity-100 flex items-center justify-center"
                       >
-                        ×
+                        Ã—
                       </button>
                       <div className="p-1.5 bg-white space-y-1">
                         <input
@@ -1458,7 +1458,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({ event, isOpen, onClose,
                   disabled={gallerySaving}
                   className="px-5 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2"
                 >
-                  <FaSave /> {gallerySaving ? 'Saving…' : gallery ? 'Update Gallery' : 'Create Gallery'}
+                  <FaSave /> {gallerySaving ? 'Savingâ€¦' : gallery ? 'Update Gallery' : 'Create Gallery'}
                 </button>
               </div>
             </div>

@@ -42,7 +42,7 @@ interface Category {
 }
 
 const COMPETITION_TYPES = ['Olympiad', 'Championship', 'Competition'] as const;
-const LEARNING_TYPES = ['Course', 'Workshop', 'Class', 'Bootcamp', 'Masterclass'] as const;
+const LEARNING_TYPES = ['Course', 'Workshop', 'Class', 'Camp', 'Masterclass'] as const;
 
 interface BasicInfoTabProps {
   formData: {
@@ -50,7 +50,7 @@ interface BasicInfoTabProps {
     description: string;
     shortDescription?: string;
     category: string;
-    type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Bootcamp' | 'Masterclass';
+    type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Camp' | 'Masterclass';
     venueType: 'Indoor' | 'Outdoor' | 'Online' | 'Offline';
     ageRangeMin: string;
     ageRangeMax: string;
@@ -222,8 +222,8 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
             required
             hint={
               <>
-                💡 <strong>Tip:</strong> To embed Google Drive files, use the "Insert Custom HTML" button (📄 icon) in the toolbar.
-                Get the embed code from Google Drive by clicking Share → Get embed code.
+                ðŸ’¡ <strong>Tip:</strong> To embed Google Drive files, use the "Insert Custom HTML" button (ðŸ“„ icon) in the toolbar.
+                Get the embed code from Google Drive by clicking Share â†’ Get embed code.
               </>
             }
           >
@@ -290,7 +290,7 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
                 <option value="Course">Course</option>
                 <option value="Workshop">Workshop</option>
                 <option value="Class">Class</option>
-                <option value="Bootcamp">Bootcamp</option>
+                <option value="Camp">Camp</option>
                 <option value="Masterclass">Masterclass</option>
                 <option value="Venue">Venue</option>
               </select>
@@ -315,7 +315,7 @@ const BasicInfoTab: React.FC<BasicInfoTabProps> = ({
             {errors.venueType && <p className="mt-1 text-sm text-red-500">{errors.venueType}</p>}
           </FieldGroup>
 
-          {/* Meeting Link & Password — shown only for Online events */}
+          {/* Meeting Link & Password â€” shown only for Online events */}
           {formData.venueType === 'Online' && formData.type !== 'Venue' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FieldGroup label="Meeting Link" hint="(optional)">

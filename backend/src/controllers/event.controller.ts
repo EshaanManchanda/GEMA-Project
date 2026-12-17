@@ -26,7 +26,7 @@ import { escapeHtml } from "../utils/htmlHelpers";
 import { eventService } from "../services/event.service";
 import { shouldAutoApproveEvents } from "../services/settings.service";
 import { VENDOR_SETTABLE_STATUSES, omitProtectedEventFields } from "../validators/vendor.event.validator";
-import { CacheTTL } from "../config/cache-tiers"; // ✅ Phase 2.3: Tiered cache strategy
+import { CacheTTL } from "../config/cache-tiers"; // âœ… Phase 2.3: Tiered cache strategy
 import { emailService } from "../services/email.service";
 import { stripe } from "../config/stripe";
 import {
@@ -232,7 +232,7 @@ export const getEvents = async (
     // Try to get from cache first
     const cached = await cacheService.get<any>(cacheKey);
     if (cached) {
-      logger.debug("✅ Cache HIT for events listing");
+      logger.debug("âœ… Cache HIT for events listing");
       return res.status(200).json({
         success: true,
         message: "Events retrieved successfully",
@@ -241,7 +241,7 @@ export const getEvents = async (
       });
     }
 
-    logger.debug("❌ Cache MISS for events listing");
+    logger.debug("âŒ Cache MISS for events listing");
 
     // Build additional filters based on query params
     const additionalFilters: any = {};
@@ -324,7 +324,7 @@ export const getEvents = async (
       }
     }
 
-    // Text search — escape input to prevent malformed-regex errors on chars like ( * [
+    // Text search â€” escape input to prevent malformed-regex errors on chars like ( * [
     if (search) {
       const searchRegex = new RegExp(escapeRegex((search as string).trim()), "i");
       filter.$or = [
@@ -348,7 +348,7 @@ export const getEvents = async (
       filter.dateSchedule = { $elemMatch: { startDate: dateConditions } };
     }
 
-    // Build sort query — honor the requested sort as the primary key.
+    // Build sort query â€” honor the requested sort as the primary key.
     // Promoted (featuredUntil) and createdAt are secondary tiebreakers only.
     // Previously featuredUntil was pinned first unconditionally, making user-chosen
     // sorts (price, viewsCount, etc.) act as tiebreakers instead of the primary order.
@@ -365,13 +365,13 @@ export const getEvents = async (
           path: "teacherId",
           select: "fullName bio specialization profileImage coverImage userId",
           populate: { path: "userId", select: PUBLIC_TEACHER_USER_SELECT }
-        }) // ✅ Populate teacher details and user data
+        }) // âœ… Populate teacher details and user data
         .populate("imageAssets", "url thumbnailUrl variations")
         .select(`-dateSchedule.price ${PRIVATE_EVENT_FIELDS}`)
         .sort(sort)
         .skip(skip)
         .limit(limitNum)
-        .lean(), // ✅ Read-only query optimization
+        .lean(), // âœ… Read-only query optimization
       Event.countDocuments(filter),
     ]);
 
@@ -399,7 +399,7 @@ export const getEvents = async (
       },
     };
 
-    // ✅ Cache with tiered TTL strategy (3 minutes for medium-churn data)
+    // âœ… Cache with tiered TTL strategy (3 minutes for medium-churn data)
     await cacheService.set(cacheKey, responseData, {
       ttl: CacheTTL.EVENT_LISTING,
     });
@@ -436,7 +436,7 @@ export const getEvent = async (
     const cached = await cacheService.get<any>(cacheKey);
 
     if (cached) {
-      logger.debug(`✅ Cache HIT for event ${lookupValue} (${lookupField})`);
+      logger.debug(`âœ… Cache HIT for event ${lookupValue} (${lookupField})`);
       // Still increment view count (async, non-blocking)
       const updateQuery = isMongoId
         ? { _id: lookupValue }
@@ -457,7 +457,7 @@ export const getEvent = async (
       });
     }
 
-    logger.debug(`❌ Cache MISS for event ${lookupValue} (${lookupField})`);
+    logger.debug(`âŒ Cache MISS for event ${lookupValue} (${lookupField})`);
 
     // Check database health before proceeding
     const isDBHealthy = await checkDBHealth();
@@ -486,9 +486,9 @@ export const getEvent = async (
           path: "teacherId",
           select: "fullName bio specialization profileImage coverImage userId",
           populate: { path: "userId", select: PUBLIC_TEACHER_USER_SELECT }
-        }) // ✅ Populate teacher and nested user details
+        }) // âœ… Populate teacher and nested user details
         .populate("imageAssets", "url thumbnailUrl variations")
-        .lean(), // ✅ Read-only query optimization
+        .lean(), // âœ… Read-only query optimization
       config.mongodb.socketTimeoutMS,
       "Event lookup",
     );
@@ -503,7 +503,7 @@ export const getEvent = async (
       const filterQuery = isMongoId
         ? { _id: lookupValue }
         : { slug: lookupValue };
-      const rawEvent = await Event.findOne(filterQuery).lean(); // ✅ Diagnostic query optimization
+      const rawEvent = await Event.findOne(filterQuery).lean(); // âœ… Diagnostic query optimization
 
       if (rawEvent) {
         // Self-heal legacy records: approved+published events can get stuck inactive
@@ -549,7 +549,7 @@ export const getEvent = async (
 
         // Self-heal explicitly allowed expired events that were archived by the cron job
         const allowedCategories = ["Courses, Camps & Workshops", "Creative Workshops"];
-        const allowedTypes = ["workshop", "class", "course", "masterclass", "bootcamp"];
+        const allowedTypes = ["workshop", "class", "course", "masterclass", "Camp"];
         const isAllowedCategory = rawEvent.category && allowedCategories.includes(rawEvent.category);
         const isAllowedType = rawEvent.type && allowedTypes.includes(rawEvent.type.toLowerCase());
 
@@ -641,7 +641,7 @@ export const getEvent = async (
 
     const responseData = { event: sanitizedEvent };
 
-    // ✅ Cache with tiered TTL strategy (15 minutes for low-churn data)
+    // âœ… Cache with tiered TTL strategy (15 minutes for low-churn data)
     await cacheService.set(cacheKey, responseData, {
       ttl: CacheTTL.SINGLE_EVENT,
     });
@@ -709,12 +709,12 @@ export const createEvent = async (
     }
 
     // Verify user is a vendor
-    const user = await User.findById(userId).lean(); // ✅ Read-only query optimization
+    const user = await User.findById(userId).lean(); // âœ… Read-only query optimization
     if (!user || user.role !== "vendor") {
       return next(new AppError("Only vendors can create events", 403));
     }
 
-    // Only a fully verified vendor may use this endpoint — it can
+    // Only a fully verified vendor may use this endpoint â€” it can
     // auto-publish live (isApproved: true) below when autoApproveEvents is
     // on, so anything short of VERIFIED (unverified, pending, rejected, or
     // no vendor profile at all) must be blocked here. This is the
@@ -801,7 +801,7 @@ export const updateEvent = async (
           JSON.stringify(event.dateSchedule));
 
     // This route's ownership check above (findOne with vendorId: userId)
-    // means only the owning vendor ever reaches this point — admin callers
+    // means only the owning vendor ever reaches this point â€” admin callers
     // always 404 here and use the dedicated /admin/events/:id/approve
     // routes instead. So req.body must never be trusted for fields that
     // control approval/ownership/moderation state: spreading it directly
@@ -945,11 +945,11 @@ export const getVendorEvents = async (
     const [events, total] = await Promise.all([
       Event.find(filter)
         .populate("imageAssets", "url thumbnailUrl variations")
-        .populate("teacherId", "firstName lastName") // ✅ Populate teacher details for vendor view
+        .populate("teacherId", "firstName lastName") // âœ… Populate teacher details for vendor view
         .sort(sort)
         .skip(skip)
         .limit(limitNum)
-        .lean(), // ✅ Read-only query optimization
+        .lean(), // âœ… Read-only query optimization
       Event.countDocuments(filter),
     ]);
 
@@ -1105,12 +1105,12 @@ export const getAdminEvents = async (
     const [events, total] = await Promise.all([
       Event.find(filter)
         .populate("vendorId", "firstName lastName businessName email logo bio")
-        .populate("teacherId", "firstName lastName email") // ✅ Populate teacher details for admin view
+        .populate("teacherId", "firstName lastName email") // âœ… Populate teacher details for admin view
         .populate("imageAssets", "url thumbnailUrl variations")
         .sort(sort)
         .skip(skip)
         .limit(limitNum)
-        .lean(), // ✅ Read-only query optimization
+        .lean(), // âœ… Read-only query optimization
       Event.countDocuments(filter),
     ]);
 
@@ -1439,7 +1439,7 @@ export const promoteEvent = async (
     });
 
     if (paymentIntent.status !== "succeeded") {
-      return next(new AppError("Payment failed — promotion not applied", 402));
+      return next(new AppError("Payment failed â€” promotion not applied", 402));
     }
 
     // Apply promotion
@@ -1473,9 +1473,9 @@ export const promoteEvent = async (
   }
 };
 
-// ─────────────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Certificate Types Management
-// ─────────────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const getEventsForCertificates = async (
   req: AuthRequest,
@@ -1683,13 +1683,13 @@ export const getSimilarEvents = async (
         ev.teacherId.toString() === source.teacherId.toString();
       if (sameVendor || sameTeacher) score += 2;
 
-      // Similar price ±25%
+      // Similar price Â±25%
       if (sourcePrice > 0 && ev.price > 0) {
         const ratio = ev.price / sourcePrice;
         if (ratio >= 0.75 && ratio <= 1.25) score += 2;
       }
 
-      // Tag overlap (≥1 shared tag)
+      // Tag overlap (â‰¥1 shared tag)
       if (sourceTags.length > 0 && Array.isArray(ev.tags)) {
         if (sourceTags.some((t: string) => (ev.tags as string[]).includes(t)))
           score += 2;
@@ -1806,7 +1806,7 @@ export const getPeopleAlsoBooked = async (
         },
         { $project: { buyerCount: { $size: "$buyerCount" } } },
         { $sort: { buyerCount: -1 } },
-        { $limit: limit * 2 }, // over-fetch — some ids may not pass buildPublicEventFilter
+        { $limit: limit * 2 }, // over-fetch â€” some ids may not pass buildPublicEventFilter
       ]);
       coBookedIds = coBooked.map((c) => c._id);
     }
@@ -1935,7 +1935,7 @@ export const getTrendingNearYou = async (
     }
 
     // Fallback: global trending, excluding whatever the city query already found
-    // (plus the source event, if any — folded into the same $nin as `seen`).
+    // (plus the source event, if any â€” folded into the same $nin as `seen`).
     if (results.length < limit) {
       const seen = new Set(results.map((e) => e._id.toString()));
       if (excludeId && /^[0-9a-fA-F]{24}$/.test(excludeId)) seen.add(excludeId);
@@ -1976,7 +1976,7 @@ export const getRecommendedForYou = async (
     const limit = Math.min(parseInt(req.query.limit as string) || 8, 12);
 
     // Signal sources: recently viewed events, favorites, and confirmed-order
-    // events. No signal at all means we can't personalize — return empty
+    // events. No signal at all means we can't personalize â€” return empty
     // rather than silently falling back to global trending (that would just
     // duplicate the separate Trending Near You section).
     const [recentViews, favoriteUser, orderedEventIds] = await Promise.all([
@@ -2007,7 +2007,7 @@ export const getRecommendedForYou = async (
       .select("category location tags")
       .lean()) as any[];
 
-    // Mode (most frequent) category and city across the user's signal — the
+    // Mode (most frequent) category and city across the user's signal â€” the
     // same two strongest weights Similar Events uses, applied at user scope
     // instead of single-event scope.
     const categoryCounts = new Map<string, number>();
@@ -2074,7 +2074,7 @@ export const getRecommendedForYou = async (
 };
 
 // ---------------------------------------------------------------------------
-// Discovery: AI Event Finder — natural language -> search filters.
+// Discovery: AI Event Finder â€” natural language -> search filters.
 // Rule-based (no LLM): returns the parsed filters only, so the frontend can
 // apply them via the existing /events search flow rather than duplicating
 // its filter-building logic here.

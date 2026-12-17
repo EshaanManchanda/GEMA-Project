@@ -29,7 +29,7 @@ interface TeachingEventData {
   title: string;
   description: string;
   category?: string;
-  type: 'Class' | 'Course' | 'Workshop' | 'Bootcamp' | 'Masterclass';
+  type: 'Class' | 'Course' | 'Workshop' | 'Camp' | 'Masterclass';
   eventType: 'Online' | 'Offline';
   ageRange?: [number, number];
   location: {
@@ -392,7 +392,7 @@ const TeacherEventEditModal: React.FC<TeacherEventEditModalProps> = ({
                     <option value="Class">Class</option>
                     <option value="Course">Course</option>
                     <option value="Workshop">Workshop</option>
-                    <option value="Bootcamp">Bootcamp</option>
+                    <option value="Camp">Camp</option>
                     <option value="Masterclass">Masterclass</option>
                   </select>
                 </div>
@@ -491,7 +491,7 @@ const TeacherEventEditModal: React.FC<TeacherEventEditModalProps> = ({
                           }}
                           className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 text-xs opacity-0 group-hover:opacity-100"
                         >
-                          ×
+                          Ã—
                         </button>
                       </div>
                     ))}

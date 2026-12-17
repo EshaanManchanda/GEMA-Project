@@ -17,7 +17,7 @@ interface EventData {
   title: string;
   description: string;
   category: string;
-  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Bootcamp' | 'Masterclass';
+  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Camp' | 'Masterclass';
   venueType: 'Indoor' | 'Outdoor' | 'Online' | 'Offline';
   ageRange: [number, number];
   location: {
@@ -167,7 +167,7 @@ const VendorEventViewModal: React.FC<VendorEventViewModalProps> = ({ event, isOp
           </div>
 
           {/* Educational Details */}
-          {['Class', 'Bootcamp', 'Masterclass', 'Course', 'Workshop'].includes(event.type) && (
+          {['Class', 'Camp', 'Masterclass', 'Course', 'Workshop'].includes(event.type) && (
             <div className="mb-6 border-t pt-4 border-gray-100">
               <h3 className="font-medium text-emerald-800 mb-3">Educational Details</h3>
               <div className="grid grid-cols-2 gap-4 mb-4">

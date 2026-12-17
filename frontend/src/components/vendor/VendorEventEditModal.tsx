@@ -19,7 +19,7 @@ interface EventData {
   title: string;
   description: string;
   category: string;
-  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Bootcamp' | 'Masterclass';
+  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Camp' | 'Masterclass';
   venueType: 'Indoor' | 'Outdoor' | 'Online' | 'Offline';
   ageRange: [number, number];
   location: {
@@ -350,7 +350,7 @@ const VendorEventEditModal: React.FC<VendorEventEditModalProps> = ({ event, isOp
                     <option value="Venue">Venue</option>
                     <option value="Workshop">Workshop</option>
                     <option value="Class">Class</option>
-                    <option value="Bootcamp">Bootcamp</option>
+                    <option value="Camp">Camp</option>
                     <option value="Masterclass">Masterclass</option>
                   </select>
                 </div>
@@ -552,7 +552,7 @@ const VendorEventEditModal: React.FC<VendorEventEditModalProps> = ({ event, isOp
                   className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
                 />
                 <label htmlFor="editIsFreeEvent" className="text-sm font-medium text-emerald-800 cursor-pointer">
-                  Free Event — no payment required (registration form still collected)
+                  Free Event â€” no payment required (registration form still collected)
                 </label>
               </div>
 

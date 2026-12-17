@@ -35,7 +35,7 @@ interface Event {
   title: string;
   description: string;
   category: string;
-  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Bootcamp' | 'Masterclass';
+  type: 'Olympiad' | 'Championship' | 'Competition' | 'Event' | 'Course' | 'Venue' | 'Workshop' | 'Class' | 'Camp' | 'Masterclass';
   venueType: 'Indoor' | 'Outdoor' | 'Online' | 'Offline';
   ageRange: [number, number];
   location: {
@@ -138,7 +138,7 @@ const VendorEventsPage: React.FC = () => {
     } else if (statusFilter === 'pending') {
       filtered = filtered.filter(e => !e.isApproved && !e.isDeleted);
     } else {
-      // 'all' — hide deleted unless explicitly viewing deleted
+      // 'all' â€” hide deleted unless explicitly viewing deleted
       filtered = filtered.filter(e => !e.isDeleted);
     }
 
@@ -241,7 +241,7 @@ const VendorEventsPage: React.FC = () => {
                   onClick={() => setError('')}
                   className="text-red-600 hover:text-red-800"
                 >
-                  ×
+                  Ã—
                 </button>
               </div>
             </div>
@@ -309,7 +309,7 @@ const VendorEventsPage: React.FC = () => {
                   <option value="Course">Course</option>
                   <option value="Venue">Venue</option>
                   <option value="Class">Class</option>
-                  <option value="Bootcamp">Bootcamp</option>
+                  <option value="Camp">Camp</option>
                   <option value="Masterclass">Masterclass</option>
                   <option value="Workshop">Workshop</option>
                 </select>

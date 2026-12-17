@@ -95,7 +95,7 @@ interface EventFormData {
   | "Venue"
   | "Workshop"
   | "Class"
-  | "Bootcamp"
+  | "Camp"
   | "Masterclass";
   venueType: "Indoor" | "Outdoor" | "Online" | "Offline";
   ageRangeMin: string;
@@ -336,7 +336,7 @@ const AdminEditEventPage: React.FC = () => {
             // Use MediaAsset IDs (not raw URL strings from images[])
             images:
               event.imageAssets?.map((a: any) => a._id).filter(Boolean) || [],
-            // Use URLs for preview — prefer imageAssets, fall back to images[]
+            // Use URLs for preview â€” prefer imageAssets, fall back to images[]
             imagePreviewUrls:
               event.imageAssets?.map((a: any) => a.url).filter(Boolean) ||
               (event.images || []).filter(
@@ -350,7 +350,7 @@ const AdminEditEventPage: React.FC = () => {
             requirePhoneVerification: event.requirePhoneVerification || false,
             status: event.status || "draft",
             isActive: event.isActive || false,
-            // vendorId may come back as a populated object — extract the ID
+            // vendorId may come back as a populated object â€” extract the ID
             vendorId:
               event.vendorId?._id || event.vendorId || event.vendor?.id || "",
             isAffiliateEvent: !!event.externalBookingLink, // Infer from link existence if flag missing
@@ -440,7 +440,7 @@ const AdminEditEventPage: React.FC = () => {
             // DB flags may be stale/corrupted so we recompute from actual price.
             const dbPrice = parseFloat(schedule.price?.toString() || '0');
             // If sessionType is explicitly saved in DB, use it.
-            // Otherwise infer: price > 0 → Standard, price === 0 → Intro.
+            // Otherwise infer: price > 0 â†’ Standard, price === 0 â†’ Intro.
             const resolvedSessionType: string = schedule.sessionType
               ? schedule.sessionType
               : (dbPrice > 0 ? 'Standard Session' : 'Intro Session');
@@ -1339,10 +1339,10 @@ const AdminEditEventPage: React.FC = () => {
                       {formData.status}
                     </Badge>
                     {formData.isFeatured && (
-                      <Badge variant="featured">✨ Featured</Badge>
+                      <Badge variant="featured">âœ¨ Featured</Badge>
                     )}
                     {formData.isApproved && (
-                      <Badge variant="success">✓ Approved</Badge>
+                      <Badge variant="success">âœ“ Approved</Badge>
                     )}
                     <span className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded-full">
                       Admin
@@ -1465,7 +1465,7 @@ const AdminEditEventPage: React.FC = () => {
                   basePrice={formData.basePrice || ""}
                   isFreeEvent={formData.isFreeEvent}
                   unlimitedCapacity={unlimitedCapacity}
-                  isEducational={['Course', 'Workshop', 'Bootcamp', 'Class', 'Masterclass'].includes(formData.type)}
+                  isEducational={['Course', 'Workshop', 'Camp', 'Class', 'Masterclass'].includes(formData.type)}
                   errors={errors}
                   onScheduleChange={handleScheduleChange}
                   onAddSchedule={handleAddSchedule}

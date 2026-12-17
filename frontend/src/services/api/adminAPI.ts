@@ -297,14 +297,14 @@ const adminAPI = {
     }
   },
 
-  // Teaching Event Management — redirected to /admin/events with educational type filter
+  // Teaching Event Management Ã¢â‚¬â€ redirected to /admin/events with educational type filter
   // since TeachingEvent model was consolidated into Event model
-  EDUCATIONAL_TYPES: ['Class', 'Course', 'Workshop', 'Bootcamp', 'Masterclass'],
+  EDUCATIONAL_TYPES: ['Class', 'Course', 'Workshop', 'Camp', 'Masterclass'],
 
   getAllTeachingEvents: async (params?: any) => {
     try {
       const response = await ApiService.get('/admin/events', {
-        params: { ...params, type: 'Class,Course,Workshop,Bootcamp,Masterclass' },
+        params: { ...params, type: 'Class,Course,Workshop,Camp,Masterclass' },
       });
       // Admin events endpoint returns: { success, data: { events: [...], pagination: {...} } }
       // Normalize to backward-compatible shape with teachingEvents key
@@ -409,7 +409,7 @@ const adminAPI = {
 
   changeTeachingEventTeacher: async (teachingEventId: string, teacherId: string) => {
     try {
-      // Re-assign vendor — use the standard event update endpoint
+      // Re-assign vendor Ã¢â‚¬â€ use the standard event update endpoint
       const response = await ApiService.put(`/admin/events/${teachingEventId}`, { teacherId });
       return response.data;
     } catch (error) {
@@ -1489,7 +1489,7 @@ const adminAPI = {
   // =============================================
 
   // Note: ApiService.get/post already resolve to the parsed response body
-  // ({ success, data, ... }) — these endpoints return sibling metadata
+  // ({ success, data, ... }) Ã¢â‚¬â€ these endpoints return sibling metadata
   // (configured/siteUrl/cached/fetchedAt/message) alongside `data` that
   // callers need, so we return the body as-is instead of peeling `.data`
   // again (that would silently discard the metadata).
@@ -1582,7 +1582,7 @@ const adminAPI = {
     }
   },
 
-  // ── Report downloads ────────────────────────────────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Report downloads Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
   downloadEventReport: async (eventId: string, format: ReportFormat, range: ReportRange = '7d'): Promise<void> => {
     const ext = format === 'pdf' ? 'pdf' : 'csv';
@@ -1593,7 +1593,7 @@ const adminAPI = {
   /**
    * Customer-facing "Platform Highlights" PDF. Returns the sections the
    * server left out (e.g. ["search:not_configured"]) so the UI can say why.
-   * retry:false — a 429/5xx must not re-run Puppeteer or burn the rate limit.
+   * retry:false Ã¢â‚¬â€ a 429/5xx must not re-run Puppeteer or burn the rate limit.
    */
   downloadHighlightsReport: async (range: '30d' | '90d' | '1y'): Promise<string[]> => {
     const date = new Date().toISOString().split('T')[0];

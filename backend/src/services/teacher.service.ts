@@ -321,7 +321,7 @@ export async function calculateTeacherStats(
   // Get all events for this teacher (educational event types)
   const teachingEvents = await Event.find({
     teacherId,
-    type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+    type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
     isDeleted: false,
   });
 
@@ -470,7 +470,7 @@ export async function getTeacherEarnings(
   // Get events for this teacher
   const teachingEvents = await Event.find({
     teacherId,
-    type: { $in: ["Class", "Course", "Workshop", "Bootcamp", "Masterclass"] },
+    type: { $in: ["Class", "Course", "Workshop", "Camp", "Masterclass"] },
     isDeleted: false,
   }).lean();
 

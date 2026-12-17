@@ -43,7 +43,7 @@ export class CollectionSyncService {
       course: ["course", "courses", "activity", "activities", "education", "learning"],
       class: ["class", "classes", "activity", "activities", "education", "learning"],
       workshop: ["workshop", "workshops", "activity", "activities", "education", "learning"],
-      bootcamp: ["bootcamp", "bootcamps", "activity", "activities", "education", "learning"],
+      bootcamp: ["Camp", "bootcamps", "activity", "activities", "education", "learning"],
       masterclass: ["masterclass", "masterclasses", "activity", "activities", "education", "learning"],
     };
 
