@@ -1281,9 +1281,159 @@ export default function NationalDayCompetitionPage() {
           </div>
         </div>
 
-        {/* ─── 7. REGISTRATION WIZARD ────────────────────────────────────── */}
+        {/* ─── 7. COMPETITION STATUS (REGISTRATIONS CLOSED) ──────────────── */}
         <section
           id="registration-wizard"
+          ref={registrationSectionRef}
+          className="!mt-0 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white border-t border-slate-200 relative overflow-hidden"
+        >
+          <div className="max-w-4xl mx-auto">
+            <div
+              className="relative overflow-hidden rounded-3xl border border-amber-200/60 shadow-xl shadow-amber-900/5 px-6 py-12 sm:px-12 sm:py-16 text-center"
+              style={{
+                background:
+                  'radial-gradient(circle at 85% 15%, rgba(186, 230, 253, 0.55) 0%, transparent 45%), radial-gradient(circle at 15% 85%, rgba(254, 215, 170, 0.45) 0%, transparent 50%), linear-gradient(135deg, #FFFBF4 0%, #F4F9FF 52%, #FFF1E2 100%)',
+              }}
+            >
+              {/* Golden Trophy Icon with Laurel & Rays */}
+              <div className="flex justify-center mb-5">
+                <svg
+                  className="w-24 h-16 sm:w-28 sm:h-20 drop-shadow-sm"
+                  viewBox="0 0 120 80"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  {/* Sparkle rays */}
+                  <path d="M22 24L12 18M20 34L8 34M25 43L15 50" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
+                  <path d="M98 24L108 18M100 34L112 34M95 43L105 50" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
+                  {/* Left laurel */}
+                  <path d="M40 62C33 54 31 42 35 30" stroke="#D97706" strokeWidth="2" strokeLinecap="round" />
+                  <ellipse cx="32" cy="48" rx="4" ry="2.2" transform="rotate(-35 32 48)" fill="#F59E0B" />
+                  <ellipse cx="31" cy="39" rx="4" ry="2.2" transform="rotate(-20 31 39)" fill="#F59E0B" />
+                  <ellipse cx="35" cy="56" rx="4" ry="2.2" transform="rotate(-45 35 56)" fill="#F59E0B" />
+                  {/* Right laurel */}
+                  <path d="M80 62C87 54 89 42 85 30" stroke="#D97706" strokeWidth="2" strokeLinecap="round" />
+                  <ellipse cx="88" cy="48" rx="4" ry="2.2" transform="rotate(35 88 48)" fill="#F59E0B" />
+                  <ellipse cx="89" cy="39" rx="4" ry="2.2" transform="rotate(20 89 39)" fill="#F59E0B" />
+                  <ellipse cx="85" cy="56" rx="4" ry="2.2" transform="rotate(45 85 56)" fill="#F59E0B" />
+                  {/* Trophy Cup */}
+                  <path d="M44 16H76V34C76 43 68.8 50 60 50C51.2 50 44 43 44 34V16Z" fill="url(#trophyGold)" stroke="#B45309" strokeWidth="1.8" />
+                  {/* Handles */}
+                  <path d="M44 20H37C35 20 34 22 34 25C34 30 38 34 44 34" stroke="#D97706" strokeWidth="2.5" strokeLinecap="round" />
+                  <path d="M76 20H83C85 20 86 22 86 25C86 30 82 34 76 34" stroke="#D97706" strokeWidth="2.5" strokeLinecap="round" />
+                  {/* Stem & Base */}
+                  <rect x="57" y="50" width="6" height="10" fill="#D97706" />
+                  <rect x="48" y="60" width="24" height="5" rx="2" fill="#B45309" />
+                  <rect x="44" y="65" width="32" height="5" rx="2" fill="#78350F" />
+                  <defs>
+                    <linearGradient id="trophyGold" x1="44" y1="16" x2="76" y2="50" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#FDE047" />
+                      <stop offset="0.5" stopColor="#F59E0B" />
+                      <stop offset="1" stopColor="#D97706" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+
+              {/* Green Rounded Badge */}
+              <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-r from-emerald-600 to-green-700 text-white text-sm sm:text-base font-bold shadow-md shadow-emerald-900/15 mb-6">
+                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>Registrations Closed</span>
+              </div>
+
+              {/* Headlines */}
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#0B1E3B] tracking-tight leading-tight">
+                The Creativity Is In.
+              </h2>
+              <p className="text-2xl sm:text-3xl md:text-4xl font-extrabold bg-gradient-to-r from-amber-600 via-orange-500 to-amber-500 bg-clip-text text-transparent mt-1">
+                The Excitement Continues!
+              </p>
+
+              {/* Subtle Golden Brush Underline */}
+              <div className="flex justify-center mt-2 mb-6">
+                <svg className="w-56 sm:w-72 h-3" viewBox="0 0 280 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M4 8.5C75 2.5 195 2.5 276 6.5" stroke="#F59E0B" strokeWidth="3.5" strokeLinecap="round" opacity="0.7" />
+                </svg>
+              </div>
+
+              {/* Body Copy */}
+              <div className="max-w-2xl mx-auto space-y-3 text-slate-700 text-sm sm:text-base leading-relaxed">
+                <p>
+                  Thank you to all the young artists, parents and schools for being part of the{' '}
+                  <strong className="font-bold text-slate-900">My UAE, My Pride Art Competition.</strong>
+                </p>
+                <p>
+                  Our judging panel is currently reviewing the wonderful artworks submitted by our talented participants.
+                </p>
+              </div>
+
+              {/* Subtle Divider */}
+              <div className="max-w-lg mx-auto my-7 border-t border-slate-300/60" />
+
+              {/* Results Announcement Highlight */}
+              <div className="inline-flex items-center justify-center gap-3 px-6 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-amber-100/90 via-amber-50 to-orange-100/90 border border-amber-200/80 shadow-sm">
+                <svg className="w-6 h-6 text-amber-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                  <line x1="16" x2="16" y1="2" y2="6" />
+                  <line x1="8" x2="8" y1="2" y2="6" />
+                  <line x1="3" x2="21" y1="10" y2="10" />
+                  <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
+                </svg>
+                <span className="text-base sm:text-xl font-extrabold text-[#0B1E3B]">
+                  Results Announcement Coming Soon
+                </span>
+              </div>
+
+              <p className="mt-5 text-sm sm:text-base font-medium text-slate-700">
+                Stay tuned as we get ready to celebrate creativity, talent and national pride!
+              </p>
+
+              {/* Subtle Paintbrush & Colour Palette Illustration (Bottom-Right) */}
+              <svg
+                className="pointer-events-none hidden sm:block absolute -bottom-2 -right-2 w-36 h-28 md:w-44 md:h-32 opacity-90"
+                viewBox="0 0 180 130"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                {/* Paintbrushes */}
+                <g transform="rotate(-18 135 55)">
+                  <rect x="132" y="25" width="5" height="65" rx="2" fill="#78350F" />
+                  <rect x="131" y="18" width="7" height="10" rx="1" fill="#CBD5E1" />
+                  <path d="M131 18C131 10 134.5 4 134.5 4C134.5 4 138 10 138 18H131Z" fill="#D97706" />
+                </g>
+                <g transform="rotate(-6 150 60)">
+                  <rect x="148" y="30" width="5.5" height="68" rx="2" fill="#92400E" />
+                  <rect x="147" y="22" width="7.5" height="10" rx="1" fill="#E2E8F0" />
+                  <path d="M147 22C147 13 150.7 6 150.7 6C150.7 6 154.5 13 154.5 22H147Z" fill="#EA580C" />
+                </g>
+                {/* Wooden Palette */}
+                <path
+                  d="M42 108C28 96 34 74 58 68C82 62 114 68 122 86C128 98 118 114 100 116C92 117 88 110 80 111C71 112 56 120 42 108Z"
+                  fill="#FDE68A"
+                  stroke="#D97706"
+                  strokeWidth="1.5"
+                />
+                {/* Thumb hole */}
+                <ellipse cx="102" cy="84" rx="6" ry="4.5" fill="#FFF1E2" stroke="#D97706" strokeWidth="1" />
+                {/* Paint blobs */}
+                <circle cx="52" cy="92" r="6" fill="#F59E0B" />
+                <circle cx="72" cy="77" r="6" fill="#10B981" />
+                <circle cx="70" cy="102" r="6" fill="#E11D48" />
+                <circle cx="96" cy="100" r="6" fill="#3B82F6" />
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── 7. REGISTRATION WIZARD (DISABLED - REGISTRATIONS CLOSED DEC 15) ─── */}
+        {false && (
+        <section
+          id="registration-wizard-disabled"
           ref={registrationSectionRef}
           className="pt-20 pb-28 bg-white border-t border-slate-200 relative overflow-hidden"
         >
@@ -1767,6 +1917,7 @@ export default function NationalDayCompetitionPage() {
             </div>
           </div>
         </section>
+        )}
 
         {/* ── WhatsApp Contact Card ────────────────────────────────────────── */}
         <div className="max-w-4xl mx-auto px-4 relative z-10 mt-8 mb-20 md:mb-28">
