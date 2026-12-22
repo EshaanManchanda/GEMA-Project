@@ -402,7 +402,7 @@ export const createCollection = async (
       return next(new AppError("Validation errors", 400, errors.array()));
     }
 
-    const { title, description, icon, iconAsset, featuredImageAsset, seo, slug, isActive, category, events, sortOrder } = req.body;
+    const { title, description, icon, iconAsset, featuredImageAsset, seo, slug, isActive, category, events, sortOrder, ctaLink, ctaText } = req.body;
 
     // Verify events exist
       const normalizedEventIds = normalizeEventIds(events);
@@ -433,6 +433,8 @@ export const createCollection = async (
       category,
       events: normalizedEventIds,
       sortOrder,
+      ctaLink,
+      ctaText,
     });
 
     await collection.save();
@@ -477,7 +479,7 @@ export const updateCollection = async (
     }
 
     const { id } = req.params;
-    const { title, description, icon, iconAsset, featuredImageAsset, seo, slug, category, events, isActive, sortOrder } =
+    const { title, description, icon, iconAsset, featuredImageAsset, seo, slug, category, events, isActive, sortOrder, ctaLink, ctaText } =
       req.body;
 
     const normalizedEventIds = normalizeEventIds(events);
@@ -511,6 +513,8 @@ export const updateCollection = async (
     if (category !== undefined) collection.category = category;
     if (isActive !== undefined) collection.isActive = isActive;
     if (sortOrder !== undefined) collection.sortOrder = sortOrder;
+    if (ctaLink !== undefined) collection.ctaLink = ctaLink;
+    if (ctaText !== undefined) collection.ctaText = ctaText;
 
     if (title !== undefined) {
       const generatedSlug = slugifyCollectionTitle(title);
@@ -1066,6 +1070,8 @@ export const updateCollectionWithFiles = async (
       sortOrder,
       slug,
       seo,
+      ctaLink,
+      ctaText,
     } = req.body;
 
     const existingCollection = await Collection.findById(id).select("slug");
@@ -1082,6 +1088,8 @@ export const updateCollectionWithFiles = async (
     if (category !== undefined) updateData.category = category;
     if (isActive !== undefined) updateData.isActive = isActive;
     if (sortOrder !== undefined) updateData.sortOrder = sortOrder;
+    if (ctaLink !== undefined) updateData.ctaLink = ctaLink;
+    if (ctaText !== undefined) updateData.ctaText = ctaText;
     if (title !== undefined) {
       const generatedSlug = slugifyCollectionTitle(title);
       // If slug is not explicitly changed by user, keep it in sync with title.

@@ -33,6 +33,8 @@ const collectionSchema = yup.object().shape({
     .max(500, 'Description cannot exceed 500 characters'),
   category: yup.string()
     .max(50, 'Category cannot exceed 50 characters'),
+  ctaLink: yup.string().optional(),
+  ctaText: yup.string().max(100, 'Button text cannot exceed 100 characters').optional(),
   sortOrder: yup.number()
     .min(0, 'Sort order cannot be negative')
     .integer('Sort order must be a whole number'),
@@ -273,6 +275,8 @@ const CollectionForm: React.FC<CollectionFormProps> = ({
       title: '',
       description: '',
       category: '',
+      ctaLink: '',
+      ctaText: '',
       sortOrder: 0,
       isActive: true,
       slug: '',
@@ -319,6 +323,8 @@ const CollectionForm: React.FC<CollectionFormProps> = ({
         title: collection.title || '',
         description: collection.description || '',
         category: collection.category || '',
+        ctaLink: collection.ctaLink || '',
+        ctaText: collection.ctaText || '',
         sortOrder: collection.sortOrder || 0,
         isActive: collection.isActive !== undefined ? collection.isActive : true,
         slug: collection.slug || '',
@@ -352,6 +358,8 @@ const CollectionForm: React.FC<CollectionFormProps> = ({
         title: '',
         description: '',
         category: '',
+      ctaLink: '',
+      ctaText: '',
         sortOrder: 0,
         isActive: true,
         slug: '',
@@ -452,6 +460,8 @@ const CollectionForm: React.FC<CollectionFormProps> = ({
         title: data.title,
         description: data.description,
         category: data.category,
+        ctaLink: data.ctaLink,
+        ctaText: data.ctaText,
         sortOrder: data.sortOrder,
         isActive: data.isActive,
         slug: data.slug,
@@ -687,6 +697,43 @@ const CollectionForm: React.FC<CollectionFormProps> = ({
                       type="number"
                       placeholder="0"
                       error={errors.sortOrder?.message}
+                    />
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* CTA Link & Button Text */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Link URL (Optional)
+                </label>
+                <Controller
+                  name="ctaLink"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      placeholder="e.g., /winter-camp"
+                      error={errors.ctaLink?.message}
+                    />
+                  )}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Button Text (Optional)
+                </label>
+                <Controller
+                  name="ctaText"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      placeholder="e.g., Winter Camp is Live - Register Now"
+                      error={errors.ctaText?.message}
                     />
                   )}
                 />

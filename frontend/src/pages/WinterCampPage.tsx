@@ -1061,15 +1061,11 @@ const WinterCampPage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {events.map((card, i) => (
-                <div
+                <a
                   key={card._id || i}
-                  onClick={() => {
-                    if (card.url.startsWith('http')) {
-                      window.open(card.url, '_blank');
-                    } else {
-                      window.location.href = card.url;
-                    }
-                  }}
+                  href={card.url}
+                  target={card.url.startsWith('http') ? '_blank' : undefined}
+                  rel={card.url.startsWith('http') ? 'noopener noreferrer' : undefined}
                   className="group relative bg-white rounded-3xl overflow-hidden shadow-soft hover:shadow-medium border border-slate-100/80 cursor-pointer transform hover:-translate-y-1.5 transition-all duration-300 flex flex-col h-[390px]"
                 >
                   {/* Card Image Area */}
@@ -1110,7 +1106,7 @@ const WinterCampPage: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                </div>
+                </a>
               ))}
             </div>
           )}

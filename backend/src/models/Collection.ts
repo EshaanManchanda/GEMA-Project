@@ -57,6 +57,8 @@ export interface ICollection extends Document {
   };
   featuredImage?: string; // OLD: URL (deprecated)
   featuredImageAsset?: mongoose.Types.ObjectId; // NEW: MediaAsset ref
+  ctaLink?: string;
+  ctaText?: string;
   createdAt: Date;
   updatedAt: Date;
 
@@ -199,6 +201,14 @@ const CollectionSchema: Schema<ICollection> = new Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "MediaAsset",
       required: false,
+    },
+    ctaLink: {
+      type: String,
+      trim: true,
+    },
+    ctaText: {
+      type: String,
+      trim: true,
     },
   },
   {

@@ -10,6 +10,8 @@ export interface Collection {
   iconAsset?: any; // NEW: MediaAsset ref (populated or ID)
   featuredImage?: string; // OLD: URL (deprecated)
   featuredImageAsset?: any; // NEW: MediaAsset ref (populated or ID)
+  ctaLink?: string;
+  ctaText?: string;
   count: string;
   category?: string;
   events: any[];
@@ -32,6 +34,8 @@ export interface CollectionFormData {
   description: string;
   iconAsset?: string; // MediaAsset._id
   featuredImageAsset?: string; // MediaAsset._id
+  ctaLink?: string;
+  ctaText?: string;
   count?: string;
   category?: string;
   events?: string[];
@@ -159,6 +163,8 @@ const collectionsAPI = {
       if (formData.featuredImageAsset !== undefined) payload.featuredImageAsset = formData.featuredImageAsset;
       if (formData.events !== undefined) payload.events = formData.events;
       if (formData.seo !== undefined) payload.seo = formData.seo;
+      if (formData.ctaLink !== undefined) payload.ctaLink = formData.ctaLink;
+      if (formData.ctaText !== undefined) payload.ctaText = formData.ctaText;
 
       const response = await ApiService.put(`/admin/collections/${id}`, payload);
       logApiResponse(`PUT /admin/collections/${id}`, response);

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { FaArrowLeft, FaChevronRight, FaMapMarkerAlt, FaCalendarAlt, FaUsers, FaRedo } from 'react-icons/fa';
+import { FaArrowLeft, FaChevronRight, FaMapMarkerAlt, FaCalendarAlt, FaUsers, FaRedo, FaBullhorn } from 'react-icons/fa';
 import collectionsAPI, { Collection } from '../services/api/collectionsAPI';
 import { getPlaceholderUrl } from '../utils/placeholderImage';
 import DOMPurify from 'isomorphic-dompurify';
@@ -323,6 +323,37 @@ const CollectionDetailPage: React.FC = () => {
 
         {/* Events Grid */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {collection.ctaLink && collection.ctaText && (
+            <div className="mb-10 relative overflow-hidden rounded-3xl bg-gradient-to-r from-sky-100 via-indigo-100 to-purple-100 border border-indigo-200/70 px-6 py-6 sm:px-10 sm:py-7 shadow-md">
+              <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5">
+                <div className="text-center sm:text-left">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-indigo-700 text-xs font-bold uppercase tracking-wider shadow-sm mb-2.5">
+                    <span>❄️</span>
+                    <span>Featured Special</span>
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-indigo-950 leading-tight">
+                    Find the Perfect <span className="text-purple-700 capitalize">{collection.title}</span> for Your Child
+                  </h3>
+                  <div className="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2">
+                    {['Build new skills', 'Boost confidence', 'Learn through fun'].map((item) => (
+                      <div key={item} className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-950">
+                        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-green-600 text-white text-xs font-bold">✓</span>
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <a
+                  href={collection.ctaLink}
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm sm:text-base shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 flex-shrink-0"
+                >
+                  <span>{collection.ctaText}</span>
+                  <FaChevronRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900">
               Featured Activities & Events
