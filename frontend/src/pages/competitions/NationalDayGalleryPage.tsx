@@ -77,6 +77,10 @@ const getWinnerAwardFromConstants = (item: NationalDayGalleryItem): string | nul
   return null;
 };
 
+const isRotatedArtwork = (item: NationalDayGalleryItem) =>
+  item.studentName?.trim().toLowerCase() === 'amaan khan pathan' &&
+  item.title?.trim().toLowerCase() === 'uae - a land of dreams';
+
 const isPdfAsset = (item: NationalDayGalleryItem) =>
   item.artworkMimetype?.toLowerCase().includes('pdf') ||
   item.artworkUrl?.toLowerCase().endsWith('.pdf');
@@ -198,7 +202,7 @@ const NationalDayGalleryPage: React.FC = () => {
                 Only artworks with parent/guardian display consent are showcased here.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-6 sm:gap-8 text-sm sm:text-base font-semibold text-slate-800">
+              <div className="mt-18 flex flex-wrap items-center gap-6 sm:gap-8 text-sm sm:text-base font-semibold text-slate-800">
                 <div className="inline-flex items-center gap-2.5">
                   <span className="w-9 h-9 rounded-full bg-purple-500 text-white flex items-center justify-center shadow-sm">
                     <ImageIcon className="w-4 h-4" />
@@ -361,7 +365,11 @@ const NationalDayGalleryPage: React.FC = () => {
                           src={item.artworkUrl}
                           alt={item.title}
                           loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className={
+                            isRotatedArtwork(item)
+                              ? 'w-full h-full object-contain -rotate-90 scale-125 group-hover:scale-[1.3] transition-transform duration-300'
+                              : 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300'
+                          }
                         />
                       )}
 
@@ -493,7 +501,11 @@ const NationalDayGalleryPage: React.FC = () => {
                 <img
                   src={selectedArtwork.artworkUrl}
                   alt={selectedArtwork.title}
-                  className="max-h-[75vh] w-auto object-contain rounded-lg"
+                  className={
+                    isRotatedArtwork(selectedArtwork)
+                      ? 'max-h-[75vh] w-auto object-contain rounded-lg -rotate-90'
+                      : 'max-h-[75vh] w-auto object-contain rounded-lg'
+                  }
                 />
               )}
             </div>
