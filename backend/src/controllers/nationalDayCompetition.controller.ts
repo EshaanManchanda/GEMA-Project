@@ -1094,3 +1094,87 @@ export const downloadArtwork = catchAsync(
     return res.redirect(fallbackRedirect);
   }
 );
+
+// ─── Public Gallery (Consented Artworks Only) ─────────────────────────────────
+
+export const getGalleryArtworks = catchAsync(
+  async (req: Request, res: Response) => {
+    const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
+    const limit = Math.min(60, Math.max(1, parseInt(req.query.limit as string, 10) || 24));
+    const skip = (page - 1) * limit;
+
+    const filter: Record<string, any> = {
+      status: {
+        $in: [
+          SubmissionStatus.UNDER_REVIEW,
+          SubmissionStatus.APPROVED,
+          SubmissionStatus.WINNER,
+        ],
+      },
+      paymentStatus: "paid",
+      "consent.artworkDisplayPermission": "yes",
+      "artworkUpload.artworkUrl": { $exists: true, $nin: ["", null] },
+    };
+
+    if (req.query.category && req.query.category !== "all") {
+      filter["participant.category"] = req.query.category;
+    }
+    if (req.query.grade && req.query.grade !== "all") {
+      filter["participant.grade"] = req.query.grade;
+    }
+    if (req.query.search && typeof req.query.search === "string" && req.query.search.trim()) {
+      const escaped = req.query.search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(escaped, "i");
+      filter.$or = [
+        { "consent.nameDisplayPermission": true, "participant.studentFullName": regex },
+        { "artwork.title": regex },
+      ];
+    }
+
+    const [submissions, total] = await Promise.all([
+      NationalDaySubmission.find(filter)
+        .select(
+          "artwork artworkUpload.artworkUrl artworkUpload.artworkMimetype participant.studentFullName participant.grade participant.category participant.schoolName participant.schoolEmirate consent.nameDisplayPermission status medal createdAt"
+        )
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      NationalDaySubmission.countDocuments(filter),
+    ]);
+
+    const items = submissions.map((sub: any) => ({
+      _id: sub._id,
+      title: sub.artwork?.title || "Untitled Artwork",
+      description: sub.artwork?.description || "",
+      medium: sub.artwork?.medium || "",
+      themePillar: sub.artwork?.themePillar || "",
+      artworkUrl: sub.artworkUpload?.artworkUrl || "",
+      artworkMimetype: sub.artworkUpload?.artworkMimetype || "",
+      studentName: sub.consent?.nameDisplayPermission
+        ? sub.participant?.studentFullName || "Young Artist"
+        : "Anonymous Artist",
+      nameDisplayed: Boolean(sub.consent?.nameDisplayPermission),
+      grade: sub.participant?.grade || "",
+      category: sub.participant?.category || "",
+      schoolName: sub.participant?.schoolName || "",
+      schoolEmirate: sub.participant?.schoolEmirate || "",
+      status: sub.status,
+      medal: sub.medal || null,
+      createdAt: sub.createdAt,
+    }));
+
+    res.status(200).json({
+      success: true,
+      data: {
+        items,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
+        },
+      },
+    });
+  }
+);

@@ -56,6 +56,33 @@ export interface SchoolBulkInquiryPayload {
   notes?: string;
 }
 
+export interface NationalDayGalleryItem {
+  _id: string;
+  title: string;
+  description: string;
+  medium: string;
+  themePillar: string;
+  artworkUrl: string;
+  artworkMimetype: string;
+  studentName: string;
+  nameDisplayed: boolean;
+  grade: string;
+  category: string;
+  schoolName: string;
+  schoolEmirate: string;
+  status: string;
+  medal?: string | null;
+  createdAt: string;
+}
+
+export interface NationalDayGalleryParams {
+  page?: number;
+  limit?: number;
+  category?: string;
+  grade?: string;
+  search?: string;
+}
+
 const nationalDayAPI = {
   /**
    * Phase 1: Register Student & Parent Details (JSON payload, no artwork required)
@@ -311,6 +338,33 @@ const nationalDayAPI = {
       : `/national-day-competition/submissions/remind-pending`;
     const response = await ApiService.post(endpoint, {}, { timeout: 120000 });
     return response as { success: boolean; message: string; data?: any };
+  },
+  /**
+   * Public: Fetch consented artworks for the National Day Art Competition Gallery
+   */
+  getGalleryArtworks: async (params?: NationalDayGalleryParams) => {
+    const query = new URLSearchParams();
+    if (params?.page) query.set('page', String(params.page));
+    if (params?.limit) query.set('limit', String(params.limit));
+    if (params?.category && params.category !== 'all') query.set('category', params.category);
+    if (params?.grade && params.grade !== 'all') query.set('grade', params.grade);
+    if (params?.search && params.search.trim()) query.set('search', params.search.trim());
+    const qs = query.toString();
+    const response = await ApiService.get<any>(
+      `/national-day-competition/gallery${qs ? `?${qs}` : ''}`
+    );
+    return response as {
+      success: boolean;
+      data: {
+        items: NationalDayGalleryItem[];
+        pagination: {
+          page: number;
+          limit: number;
+          total: number;
+          totalPages: number;
+        };
+      };
+    };
   },
 };
 

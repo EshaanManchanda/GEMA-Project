@@ -6,7 +6,8 @@ import api from '../../services/api';
 import toast from 'react-hot-toast';
 import logger from '@/utils/logger';
 import VisualTemplateBuilder from '../../components/admin/VisualTemplateBuilder';
-import { AI_ART_COMPETITION_GROUPS, type CompetitionStudent } from '@/constants/aiArtCompetitionWinners';
+import { AI_ART_COMPETITION_GROUPS, AI_ART_COMPETITION_COORDINATORS, type CompetitionStudent } from '@/constants/aiArtCompetitionWinners';
+import { EID_AL_COMPETITION_GROUPS, EID_AL_BEST_SCHOOLS, EID_AL_NO_EMAIL_WINNERS_BY_SCHOOL } from '@/constants/eidAlCompetitionWinners';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -910,15 +911,15 @@ interface BulkImportResult { serial: string; recipientName: string; email: strin
 interface BulkImportFailedRow { row: number; email?: string; error: string }
 
 const PLATFORM_COMPETITIONS = [
-  { slug: 'ai-art-competition', title: 'KidRove AI Art Competition 2026 ("IF AI COULD DRAW MY UAE...")' },
   { slug: 'national-day-art-competition', title: "Eid Al Etihad National Day Children's Art Competition 2026" },
+  { slug: 'ai-art-competition', title: 'KidRove AI Art Competition 2026 ("IF AI COULD DRAW MY UAE...")' },
   { slug: 'young-voices-of-the-gcc', title: 'Young Voices of the GCC 2027' },
   { slug: 'gcc-reel-challenge', title: 'GCC Through My Lens — Reel Challenge 2027' },
 ];
 
 const BulkImportTab: React.FC = () => {
   const [sourceType, setSourceType] = useState<'competition' | 'event'>('competition');
-  const [selectedCompSlug, setSelectedCompSlug] = useState('ai-art-competition');
+  const [selectedCompSlug, setSelectedCompSlug] = useState('national-day-art-competition');
   const [inputMode, setInputMode] = useState<'preset' | 'custom'>('preset');
   const [selectedPresetGroup, setSelectedPresetGroup] = useState<string>('gold');
   const [events, setEvents] = useState<EventOption[]>([]);
@@ -945,7 +946,52 @@ const BulkImportTab: React.FC = () => {
   const applyPresetGroup = useCallback((groupKey: string) => {
     setSelectedPresetGroup(groupKey);
     let students: readonly CompetitionStudent[] = [];
-    if (groupKey === 'gold') students = AI_ART_COMPETITION_GROUPS.gold;
+    if (selectedCompSlug === 'national-day-art-competition') {
+      if (groupKey === 'all') {
+        students = [
+          ...EID_AL_COMPETITION_GROUPS.trophy,
+          ...EID_AL_COMPETITION_GROUPS.gold,
+          ...EID_AL_COMPETITION_GROUPS.silver,
+          ...EID_AL_COMPETITION_GROUPS.bronze,
+          ...EID_AL_COMPETITION_GROUPS.participation,
+        ];
+      } else if (groupKey === 'best_schools') {
+        students = EID_AL_BEST_SCHOOLS.map((s, idx) => ({
+          rank: idx + 1,
+          name: s.school,
+          email: '',
+          school: s.school,
+          grade: s.emirate,
+          certificateType: 'school-trophy',
+        }));
+      } else if (groupKey === 'no_email_all') {
+        students = Object.entries(EID_AL_NO_EMAIL_WINNERS_BY_SCHOOL).flatMap(([school, list]) =>
+          list.map((w, idx) => ({
+            rank: idx + 1,
+            name: w.name,
+            email: '',
+            school,
+            grade: w.grade || w.emirate || '',
+            certificateType: w.certificateType,
+          }))
+        );
+      } else if (groupKey.startsWith('no_email::')) {
+        const schoolName = groupKey.replace('no_email::', '');
+        const list = EID_AL_NO_EMAIL_WINNERS_BY_SCHOOL[schoolName] || [];
+        students = list.map((w, idx) => ({
+          rank: idx + 1,
+          name: w.name,
+          email: '',
+          school: schoolName,
+          grade: w.grade || w.emirate || '',
+          certificateType: w.certificateType,
+        }));
+      } else if (groupKey in EID_AL_COMPETITION_GROUPS) {
+        students = EID_AL_COMPETITION_GROUPS[groupKey];
+      } else {
+        students = EID_AL_COMPETITION_GROUPS.trophy;
+      }
+    } else if (groupKey === 'gold') students = AI_ART_COMPETITION_GROUPS.gold;
     else if (groupKey === 'gold_no_email') students = AI_ART_COMPETITION_GROUPS.gold_no_email;
     else if (groupKey === 'silver') students = AI_ART_COMPETITION_GROUPS.silver;
     else if (groupKey === 'silver_no_email') students = AI_ART_COMPETITION_GROUPS.silver_no_email;
@@ -962,6 +1008,16 @@ const BulkImportTab: React.FC = () => {
       ];
     }
     else if (groupKey === 'testing') students = AI_ART_COMPETITION_GROUPS.testing;
+    else if (groupKey === 'coordinators') {
+      students = AI_ART_COMPETITION_COORDINATORS.map((c) => ({
+        rank: 0,
+        name: c.name,
+        email: '',
+        school: c.school,
+        grade: '',
+        certificateType: 'coordinator',
+      }));
+    }
     else if (groupKey === 'all') {
       students = [
         ...AI_ART_COMPETITION_GROUPS.gold,
@@ -995,14 +1051,24 @@ const BulkImportTab: React.FC = () => {
 
     setCsv([header, ...lines].join('\n'));
     setCsvFile(null);
-  }, []);
+  }, [selectedCompSlug]);
 
-  // Set default preset CSV on initial load
+  const hasPresetGroups = sourceType === 'competition' && (selectedCompSlug === 'ai-art-competition' || selectedCompSlug === 'national-day-art-competition');
+
+  // Switch away from preset mode when a competition without presets (or an event) is selected
   useEffect(() => {
-    if (inputMode === 'preset') {
-      applyPresetGroup('gold');
+    if (!hasPresetGroups && inputMode === 'preset') {
+      setInputMode('custom');
+      setCsv('');
     }
-  }, [inputMode, applyPresetGroup]);
+  }, [hasPresetGroups, inputMode]);
+
+  // Set default preset CSV on initial load or competition switch
+  useEffect(() => {
+    if (hasPresetGroups && inputMode === 'preset') {
+      applyPresetGroup(selectedCompSlug === 'national-day-art-competition' ? 'trophy' : 'gold');
+    }
+  }, [hasPresetGroups, inputMode, selectedCompSlug, applyPresetGroup]);
 
   // Fetch all templates
   useEffect(() => {
@@ -1257,24 +1323,26 @@ const BulkImportTab: React.FC = () => {
         <div className="flex items-center justify-between">
           <h3 className="font-semibold text-gray-800">2. Recipients &amp; Data</h3>
           <div className="flex bg-gray-100 p-1 rounded-lg text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => { setInputMode('preset'); applyPresetGroup(selectedPresetGroup); }}
-              className={`px-3 py-1 rounded-md transition ${inputMode === 'preset' ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
-            >
-              📋 Competition Groups
-            </button>
+            {hasPresetGroups && (
+              <button
+                type="button"
+                onClick={() => { setInputMode('preset'); applyPresetGroup(selectedPresetGroup); }}
+                className={`px-3 py-1 rounded-md transition ${inputMode === 'preset' ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+              >
+                📋 Competition Groups
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setInputMode('custom')}
-              className={`px-3 py-1 rounded-md transition ${inputMode === 'custom' ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+              className={`px-3 py-1 rounded-md transition ${!hasPresetGroups || inputMode === 'custom' ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
             >
               📂 Custom CSV / Upload
             </button>
           </div>
         </div>
 
-        {inputMode === 'preset' ? (
+        {hasPresetGroups && inputMode === 'preset' ? (
           <div className="space-y-3 bg-indigo-50/50 border border-indigo-100 rounded-xl p-4">
             <label className="block text-xs font-bold uppercase text-indigo-900 mb-1">Select Competition Group</label>
             <select
@@ -1282,6 +1350,69 @@ const BulkImportTab: React.FC = () => {
               onChange={(e) => applyPresetGroup(e.target.value)}
               className="w-full text-sm px-3 py-2 border border-indigo-200 rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white font-medium"
             >
+              {selectedCompSlug === 'national-day-art-competition' ? (
+                <>
+                  <optgroup label="🏆 Overall Awards">
+                    <option value="trophy">🏆 Trophy Winners • {EID_AL_COMPETITION_GROUPS.trophy.length} students</option>
+                    <option value="gold">🥇 Gold Medal Winners • {EID_AL_COMPETITION_GROUPS.gold.length} students</option>
+                    <option value="silver">🥈 Silver Medal Winners • {EID_AL_COMPETITION_GROUPS.silver.length} students</option>
+                    <option value="bronze">🥉 Bronze Medal Winners • {EID_AL_COMPETITION_GROUPS.bronze.length} students</option>
+                    <option value="participation">🎖️ Participation • {EID_AL_COMPETITION_GROUPS.participation.length} students</option>
+                    <option value="all">🌟 All Participants • 111 students</option>
+                  </optgroup>
+                  <optgroup label="🏫 Best Schools (10+ Submitted)">
+                    <option value="best_schools">🏆 School Trophy Recipients • {EID_AL_BEST_SCHOOLS.length} schools</option>
+                  </optgroup>
+                  {(() => {
+                    const awardOrder = ['Trophy', 'Gold Medal', 'Silver Medal', 'Bronze Medal', 'Participation'];
+                    const awardIcons: Record<string, string> = {
+                      Trophy: '🏆',
+                      'Gold Medal': '🥇',
+                      'Silver Medal': '🥈',
+                      'Bronze Medal': '🥉',
+                      Participation: '🎖️',
+                    };
+                    const bySchool: Record<string, { key: string; award: string; count: number }[]> = {};
+                    Object.keys(EID_AL_COMPETITION_GROUPS)
+                      .filter((k) => !['trophy', 'gold', 'silver', 'bronze', 'participation'].includes(k))
+                      .forEach((key) => {
+                        const award = awardOrder.find((a) => key.endsWith(` ${a}`)) || '';
+                        const school = award ? key.slice(0, -(award.length + 1)) : key;
+                        if (!bySchool[school]) bySchool[school] = [];
+                        bySchool[school].push({ key, award, count: EID_AL_COMPETITION_GROUPS[key].length });
+                      });
+                    return Object.keys(bySchool)
+                      .sort()
+                      .map((school) => (
+                        <optgroup key={school} label={`🏫 ${school}`}>
+                          {bySchool[school]
+                            .sort((a, b) => awardOrder.indexOf(a.award) - awardOrder.indexOf(b.award))
+                            .map(({ key, award, count }) => (
+                              <option key={key} value={key}>
+                                {awardIcons[award] || ''} {award} • {count} {count === 1 ? 'student' : 'students'}
+                              </option>
+                            ))}
+                        </optgroup>
+                      ));
+                  })()}
+                  <optgroup label="⚠️ No Email (By School & Medal)">
+                    <option value="no_email_all">
+                      📋 All No-Email Winners •{' '}
+                      {Object.values(EID_AL_NO_EMAIL_WINNERS_BY_SCHOOL).reduce((sum, list) => sum + list.length, 0)}{' '}
+                      students
+                    </option>
+                    {Object.entries(EID_AL_NO_EMAIL_WINNERS_BY_SCHOOL).map(([school, list]) => {
+                      const medals = Array.from(new Set(list.map((w) => w.medal))).join(', ');
+                      return (
+                        <option key={`no_email::${school}`} value={`no_email::${school}`}>
+                          🏫 {school} ({medals}) • {list.length} {list.length === 1 ? 'student' : 'students'}
+                        </option>
+                      );
+                    })}
+                  </optgroup>
+                </>
+              ) : (
+                <>
               <optgroup label="✨ Has Email (Send Certificate by Email)">
                 <option value="gold">🥇 Gold Medal Winners (With Email) • 6 students</option>
                 <option value="silver">🥈 Silver Medal Winners (With Email) • 5 students</option>
@@ -1298,6 +1429,9 @@ const BulkImportTab: React.FC = () => {
               <optgroup label="🌐 All &amp; Testing">
                 <option value="all">🌟 All Participants from Sheet • 72 students</option>
                 <option value="testing">🧪 Testing Group (aditya1 • raoaditya840@gmail.com)</option>
+              </optgroup>
+              <optgroup label="👩‍🏫 Coordinators">
+                <option value="coordinators">👩‍🏫 School Coordinators • {AI_ART_COMPETITION_COORDINATORS.length} coordinators</option>
               </optgroup>
               <optgroup label="🏫 MSB Private School">
                 <option value="MSB Private School Gold Medal">🥇 MSB Private School Gold Medal • 8 students</option>
@@ -1319,6 +1453,8 @@ const BulkImportTab: React.FC = () => {
                 <option value="Other Schools Silver Medal">🥈 Other Schools Silver Medal • 1 student</option>
                 <option value="Other Schools Participation">🎖️ Other Schools Participation • 3 students</option>
               </optgroup>
+                </>
+              )}
             </select>
             <p className="text-xs text-indigo-700">
               Loaded <strong>{dataLineCount} recipients</strong> automatically from the official results sheet.

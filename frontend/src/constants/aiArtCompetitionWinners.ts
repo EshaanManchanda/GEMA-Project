@@ -706,3 +706,27 @@ export const AI_ART_COMPETITION_GROUPS = {
     }
   ]
 } as const;
+
+export interface CompetitionCoordinator {
+  school: string;
+  name: string;
+}
+
+export const AI_ART_COMPETITION_COORDINATORS: readonly CompetitionCoordinator[] = [
+  {
+    school: "Al Amal School for the Deaf",
+    name: "Nawar Mohamad Wahied Aldeen Mokayes",
+  },
+  {
+    school: "Al Amal School for the Deaf",
+    name: "Mohammed Elzeiny",
+  },
+  {
+    school: "MSB Private School",
+    name: "Sahil Mir",
+  },
+  {
+    school: "Mirdif American School",
+    name: "Sania Green Reynolds",
+  },
+] as const;

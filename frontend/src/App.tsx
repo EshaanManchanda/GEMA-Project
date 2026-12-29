@@ -178,6 +178,7 @@ const NationalDayCompetitionPage = React.lazy(() => import(/* webpackChunkName: 
 const NationalDayPaymentSuccessPage = React.lazy(() => import(/* webpackChunkName: "national-day-competition" */ './pages/competitions/NationalDayPaymentSuccessPage'));
 const NationalDayArtworkSubmitPage = React.lazy(() => import(/* webpackChunkName: "national-day-competition" */ './pages/competitions/NationalDayArtworkSubmitPage'));
 const NationalDaySponsorshipPage = React.lazy(() => import(/* webpackChunkName: "national-day-competition" */ './pages/competitions/NationalDaySponsorshipPage'));
+const NationalDayGalleryPage = React.lazy(() => import(/* webpackChunkName: "national-day-competition" */ './pages/competitions/NationalDayGalleryPage'));
 const YoungVoicesGCCPage = React.lazy(() => import(/* webpackChunkName: "gcc-competition" */ './pages/competitions/YoungVoicesGCCPage'));
 const YoungVoicesPaymentSuccessPage = React.lazy(() => import(/* webpackChunkName: "gcc-competition" */ './pages/competitions/YoungVoicesPaymentSuccessPage'));
 const YoungVoicesGCCSponsorshipPage = React.lazy(() => import(/* webpackChunkName: "gcc-competition" */ './pages/competitions/YoungVoicesGCCSponsorshipPage'));
@@ -422,6 +423,11 @@ function AppContent() {
                   <NationalDaySponsorshipPage />
                 </Suspense>
               } />
+              <Route path="gallery" element={
+                <Suspense fallback={<GenericPageSkeleton />}>
+                  <NationalDayGalleryPage />
+                </Suspense>
+              } />
             </Route>
             <Route path="young-voices-of-the-gcc">
               <Route index element={
@@ -477,6 +483,7 @@ function AppContent() {
           <Route path="national-day-art-competition/payment-success" element={<Navigate to="/competitions/national-day-art-competition/payment-success" replace />} />
           <Route path="national-day-art-competition/submit" element={<Navigate to="/competitions/national-day-art-competition/submit" replace />} />
           <Route path="national-day-art-competition/sponsorship" element={<Navigate to="/competitions/national-day-art-competition/sponsorship" replace />} />
+          <Route path="national-day-art-competition/gallery" element={<Navigate to="/competitions/national-day-art-competition/gallery" replace />} />
           <Route path="young-voices-of-the-gcc" element={<Navigate to="/competitions/young-voices-of-the-gcc" replace />} />
           <Route path="young-voices-of-the-gcc/payment-success" element={<Navigate to="/competitions/young-voices-of-the-gcc/payment-success" replace />} />
           <Route path="young-voices-of-the-gcc/submit" element={<Navigate to="/competitions/young-voices-of-the-gcc/submit" replace />} />

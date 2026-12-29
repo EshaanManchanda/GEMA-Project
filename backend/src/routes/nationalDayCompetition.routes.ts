@@ -16,6 +16,7 @@ import {
   generateSubmissionCertificate,
   sendSubmissionReminder,
   downloadArtwork,
+  getGalleryArtworks,
 } from "../controllers/nationalDayCompetition.controller";
 
 const router = Router();
@@ -75,6 +76,12 @@ router.post("/finalize", finalizeSubmission);
  * Register a school bulk registration interest
  */
 router.post("/school-inquiry", handleSchoolBulkInquiry);
+
+/**
+ * GET /api/national-day-competition/gallery
+ * Public: Fetch submitted artworks where consent.artworkDisplayPermission === "yes"
+ */
+router.get("/gallery", getGalleryArtworks);
 
 // ─── Admin Routes ─────────────────────────────────────────────────────────────
 

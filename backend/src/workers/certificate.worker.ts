@@ -216,15 +216,31 @@ export function createCertificateWorker(): Worker | null {
                   })
                 : null;
 
+              const medalValue = (cert as any)?.metadata?.medal || cert?.certificateTypeSlug || "";
+              const isNationalDay =
+                eventTitle.toLowerCase().includes("national day") ||
+                eventTitle.toLowerCase().includes("eid al etihad");
+              const isWinner =
+                !!medalValue &&
+                ["trophy", "gold", "silver", "bronze"].some((k) =>
+                  medalValue.toLowerCase().includes(k),
+                );
+              const emailSubject = isNationalDay
+                ? isWinner
+                  ? "Congratulations! You Are a Winner – Kidrove National Day Art Competition 2026"
+                  : "Thank You for Participating – Your Certificate is Attached!"
+                : `Your Certificate — ${eventTitle}`;
+
               const messageId = await emailService.sendEmail({
                 to: recipient.email,
-                subject: `Your Certificate — ${eventTitle}`,
+                subject: emailSubject,
                 html: buildCertEmailHtml(
                   recipient.name,
                   eventTitle,
                   cert?.serialNumber,
                   pdfUrl,
                   qrData,
+                  medalValue,
                 ),
                 attachments: attachment ? [attachment] : undefined,
               });
@@ -647,7 +663,10 @@ export function buildCertEmailHtml(
   let medalIcon = "🎖️";
   if (medal) {
     const norm = medal.toLowerCase();
-    if (norm.includes("gold")) {
+    if (norm.includes("trophy")) {
+      medalTitle = "Trophy Winner";
+      medalIcon = "🏆";
+    } else if (norm.includes("gold")) {
       medalTitle = "Gold Medal Winner";
       medalIcon = "🥇";
     } else if (norm.includes("silver")) {
@@ -656,10 +675,22 @@ export function buildCertEmailHtml(
     } else if (norm.includes("bronze")) {
       medalTitle = "Bronze Medal Winner";
       medalIcon = "🥉";
+    } else if (norm.includes("participation")) {
+      medalTitle = "Certificate of Participation";
+      medalIcon = "🎖️";
     } else {
       medalTitle = medal.charAt(0).toUpperCase() + medal.slice(1);
     }
   }
+
+  const isNationalDay =
+    eventTitle.toLowerCase().includes("national day") ||
+    eventTitle.toLowerCase().includes("eid al etihad");
+  const isWinner =
+    !!medal &&
+    ["trophy", "gold", "silver", "bronze"].some((k) =>
+      medal.toLowerCase().includes(k),
+    );
 
   // Clean competition title (removes awkward quotes / subtitles)
   const cleanEventTitle = (eventTitle || "Kidrove AI Art Competition 2026").replace(/\s*\([^)]*\)/g, "").trim();
@@ -715,10 +746,40 @@ export function buildCertEmailHtml(
           
           <div class="content-body" style="padding:30px 24px;background:#ffffff;">
             <h2 style="font-size:20px;font-weight:800;color:#0f172a;margin:0 0 12px 0;">Dear ${name},</h2>
-            <p style="font-size:15px;color:#475569;margin:0 0 20px 0;line-height:1.6;">
+            ${
+              isNationalDay
+                ? isWinner
+                  ? `<p style="font-size:15px;color:#0f172a;font-weight:700;margin:0 0 14px 0;">Congratulations on your outstanding achievement!</p>
+            <p style="font-size:15px;color:#475569;margin:0 0 14px 0;line-height:1.6;">
+              We are delighted to inform you that you have won an award in the <strong>Kidrove Eid Al Etihad National Day Art Competition 2026 – My UAE, My Pride!</strong>
+            </p>
+            <p style="font-size:15px;color:#475569;margin:0 0 14px 0;line-height:1.6;">
+              Your creativity, imagination and artistic effort have truly impressed us. We are proud to recognise your achievement and hope this experience inspires you to continue exploring your artistic talents.
+            </p>
+            <p style="font-size:15px;color:#475569;margin:0 0 18px 0;line-height:1.6;">
+              Your <strong>Winner's Certificate</strong> is attached to this email. You can download and save it as a record of your achievement.
+            </p>
+            <div style="background:#fffbeb;border-radius:12px;padding:16px 18px;margin:18px 0;border:1px solid #fde68a;border-left:4px solid #f59e0b;">
+              <p style="margin:0 0 6px;font-size:13px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:0.5px;">A Special Note About Your Award</p>
+              <p style="margin:0;font-size:14px;color:#78350f;line-height:1.5;">
+                Your medal and physical award will be dispatched to your school and are expected to reach the school by <strong>mid-March 2027</strong>. Your school will coordinate with you regarding the collection of your award.
+              </p>
+            </div>`
+                  : `<p style="font-size:15px;color:#0f172a;font-weight:700;margin:0 0 14px 0;">Congratulations on completing the Kidrove Eid Al Etihad National Day Art Competition 2026 – My UAE, My Pride!</p>
+            <p style="font-size:15px;color:#475569;margin:0 0 14px 0;line-height:1.6;">
+              Thank you for being a part of this competition and sharing your creativity with us. We truly appreciate the time, effort and imagination you put into your artwork.
+            </p>
+            <p style="font-size:15px;color:#475569;margin:0 0 14px 0;line-height:1.6;">
+              Although you may not have received an award this time, remember that every competition is an opportunity to learn, explore your talents and become better. Participation itself is an achievement, and we encourage you to keep creating, experimenting and expressing your ideas.
+            </p>
+            <p style="font-size:15px;color:#475569;margin:0 0 18px 0;line-height:1.6;">
+              Your <strong>Certificate of Participation</strong> is attached to this email. You can download and save it for your records.
+            </p>`
+                : `<p style="font-size:15px;color:#475569;margin:0 0 20px 0;line-height:1.6;">
               We are proud to present your official Certificate for showcasing your imagination and creativity in the <strong>${cleanEventTitle}</strong>.
               ${medal ? `<br/><br/>🎉 Extraordinary congratulations on achieving the <strong>${medalTitle}</strong>!` : ''}
-            </p>
+            </p>`
+            }
             
             <!-- Participant & Award Summary -->
             <div class="card-inner" style="background:#f8fafc;border-radius:14px;padding:18px 20px;margin:22px 0;border:1px solid #e2e8f0;border-left:4px solid ${btnColor};">
@@ -784,7 +845,9 @@ export function buildCertEmailHtml(
                 <p style="margin:4px 0 0;font-size:12px;color:#64748b;">Showcase your talent in our next prestigious events and win exciting awards!</p>
               </div>
 
-              <!-- Competition Card 1 -->
+              ${
+                !isNationalDay
+                  ? `<!-- Competition Card 1 -->
               <div class="card-inner" style="background:#fff7ed;border:1px solid #ffedd5;border-radius:14px;padding:16px;margin-bottom:12px;">
                 <table style="width:100%;border-collapse:collapse;">
                   <tr>
@@ -798,7 +861,9 @@ export function buildCertEmailHtml(
                     </td>
                   </tr>
                 </table>
-              </div>
+              </div>`
+                  : ""
+              }
 
               <!-- Competition Card 2 -->
               <div class="card-inner" style="background:#f0f9ff;border:1px solid #e0f2fe;border-radius:14px;padding:16px;margin-bottom:12px;">
