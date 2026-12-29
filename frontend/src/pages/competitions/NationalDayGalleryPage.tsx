@@ -21,6 +21,7 @@ import {
   Users,
 } from 'lucide-react';
 import nationalDayAPI, { NationalDayGalleryItem } from '../../services/api/nationalDayAPI';
+import { EID_AL_COMPETITION_GROUPS } from '../../constants/eidAlCompetitionWinners';
 
 const CATEGORIES = [
   { value: 'all', label: 'All Categories' },
@@ -48,11 +49,32 @@ const GRADES = [
 ];
 
 const MEDAL_LABELS: Record<string, { label: string; badgeClass: string }> = {
-  overall_best: { label: 'Overall Best', badgeClass: 'bg-amber-500 text-white' },
-  gold: { label: 'Gold Medal', badgeClass: 'bg-yellow-500 text-white' },
-  silver: { label: 'Silver Medal', badgeClass: 'bg-slate-400 text-white' },
-  bronze: { label: 'Bronze Medal', badgeClass: 'bg-amber-700 text-white' },
+  overall_best: { label: 'Trophy Winner', badgeClass: 'bg-amber-500 text-white' },
+  trophy: { label: 'Trophy Winner', badgeClass: 'bg-amber-500 text-white' },
+  gold: { label: 'Gold Medal Winner', badgeClass: 'bg-yellow-500 text-white' },
+  silver: { label: 'Silver Medal Winner', badgeClass: 'bg-slate-500 text-white' },
+  bronze: { label: 'Bronze Medal Winner', badgeClass: 'bg-amber-700 text-white' },
   special_recognition: { label: 'Special Recognition', badgeClass: 'bg-emerald-600 text-white' },
+};
+
+const getWinnerAwardFromConstants = (item: NationalDayGalleryItem): string | null => {
+  if (!item.nameDisplayed || !item.studentName || item.studentName === 'Anonymous Artist') {
+    return null;
+  }
+  const normalized = item.studentName.trim().toLowerCase();
+  const awardKeys: Array<'trophy' | 'gold' | 'silver' | 'bronze'> = [
+    'trophy',
+    'gold',
+    'silver',
+    'bronze',
+  ];
+  for (const key of awardKeys) {
+    const list = EID_AL_COMPETITION_GROUPS[key] || [];
+    if (list.some((w) => w.name.trim().toLowerCase() === normalized)) {
+      return key;
+    }
+  }
+  return null;
 };
 
 const isPdfAsset = (item: NationalDayGalleryItem) =>
@@ -210,9 +232,8 @@ const NationalDayGalleryPage: React.FC = () => {
                 <Filter className="w-4 h-4 text-amber-500" />
                 Filter Gallery
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs text-slate-800 lg:hidden">
-                <span>Showcased:</span>
-                <span className="font-bold text-slate-950">{total}</span>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-slate-800 lg:hidden">
+                <span>Top Entries</span>
               </div>
             </div>
 
@@ -267,10 +288,9 @@ const NationalDayGalleryPage: React.FC = () => {
               </button>
             )}
 
-            <div className="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-slate-800 shrink-0">
+            <div className="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-slate-800 shrink-0">
               <ImageIcon className="w-4 h-4 text-amber-600" />
-              <span>Showcased Artworks:</span>
-              <span className="font-bold text-slate-950">{total}</span>
+              <span>Top Entries</span>
             </div>
           </div>
         </div>
@@ -317,7 +337,8 @@ const NationalDayGalleryPage: React.FC = () => {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {items.map((item) => {
-                const medalInfo = item.medal ? MEDAL_LABELS[item.medal] : null;
+                const matchedAward = getWinnerAwardFromConstants(item) || item.medal;
+                const medalInfo = matchedAward ? MEDAL_LABELS[matchedAward] : null;
                 const pdf = isPdfAsset(item);
 
                 return (
