@@ -1,12 +1,13 @@
 import React from 'react';
-import { EID_AL_COMPETITION_GROUPS } from '@/constants/eidAlCompetitionWinners';
+import { EID_AL_COMPETITION_GROUPS, EID_AL_BEST_SCHOOLS } from '@/constants/eidAlCompetitionWinners';
 import type { CompetitionStudent } from '@/constants/aiArtCompetitionWinners';
 
 // Drop-in replacement for the existing component. No new dependencies or assets.
 type AwardType = 'trophy' | 'gold' | 'silver' | 'bronze';
+type CategoryKey = AwardType | 'best-schools';
 
-interface CategoryConfig {
-  key: AwardType;
+interface CategoryConfig<K extends CategoryKey = CategoryKey> {
+  key: K;
   title: string;
   panelLight: string;
   panelDark: string;
@@ -25,7 +26,7 @@ interface CategoryConfig {
   ribbonShade: string;
 }
 
-const CATEGORIES: CategoryConfig[] = [
+const CATEGORIES: CategoryConfig<AwardType>[] = [
   {
     key: 'trophy',
     title: 'National Trophy Winners',
@@ -104,6 +105,28 @@ const CATEGORIES: CategoryConfig[] = [
   },
 ];
 
+// The school category is intentionally separate from the student trophy.
+// Distinct key = distinct styling, heading IDs, and SVG gradient IDs.
+const BEST_SCHOOL_CONFIG: CategoryConfig<'best-schools'> = {
+  key: 'best-schools',
+  title: 'Best School Trophy Winners',
+  panelLight: '#f5fdf9',
+  panelDark: '#d9f3e8',
+  ribbonLight: '#207c68',
+  ribbonDark: '#135447',
+  ink: '#145446',
+  accent: '#19856f',
+  border: '#a9d9c9',
+  badge: '#e1f6ed',
+  wave: '#77c8b0',
+  metalLight: '#fff2ad',
+  metalMid: '#eeb839',
+  metalDark: '#a66c14',
+  laurel: '#d4a432',
+  ribbon: '#207c68',
+  ribbonShade: '#135447',
+};
+
 // Using React's element factory keeps this self-contained, including all SVGs.
 const h = React.createElement;
 
@@ -152,6 +175,102 @@ function HeaderLaurel({ mirrored = false }: { mirrored?: boolean }) {
 
 const STAR = '0,-17 5.1,-5.6 17,-4.7 8,3 10.8,15 0,8.5 -10.8,15 -8,3 -17,-4.7 -5.1,-5.6';
 
+// A gold schoolhouse emblem: gabled roof, star, arched entrance, windowed
+// wings, stepped plinth, and detailed golden laurels. No flags or photo assets.
+// A compact variation is used for the heading and every school card.
+function SchoolEmblem({ instance, compact = false }: { instance: string; compact?: boolean }) {
+  const prefix = `ndw-best-schools-${instance}`;
+  const gold = `${prefix}-gold`;
+  const roof = `${prefix}-roof`;
+  const body = `${prefix}-body`;
+  const base = `${prefix}-base`;
+  const pane = `${prefix}-pane`;
+  const paint = (id: string) => `url(#${id})`;
+
+  const Window = ({ x, y }: { x: number; y: number }) =>
+    h('g', null,
+      h('rect', { x: x - 1.2, y: y - 1.2, width: 14.4, height: 20.4, rx: 2.2, fill: '#a86d13' }),
+      h('rect', { x, y, width: 12, height: 18, rx: 1.5, fill: paint(pane), stroke: '#fff0aa', strokeWidth: 1 }),
+      h('path', { d: `M${x + 6} ${y + 1}v16M${x + 1} ${y + 9}h10`, stroke: '#dba747', strokeWidth: 1.1 }),
+    );
+
+  return h(
+    'svg',
+    {
+      className: compact ? 'ndw-award-mini ndw-school-emblem-mini' : 'ndw-award-art ndw-school-emblem-art',
+      viewBox: compact ? '25 24 110 108' : '0 0 160 150',
+      fill: 'none',
+      'aria-hidden': true,
+      focusable: 'false',
+    },
+    h('defs', null,
+      h('linearGradient', { id: gold, x1: '0%', y1: '0%', x2: '100%', y2: '72%' },
+        h('stop', { stopColor: '#b87b14' }),
+        h('stop', { offset: '.18', stopColor: '#fff3af' }),
+        h('stop', { offset: '.47', stopColor: '#f3c44d' }),
+        h('stop', { offset: '.7', stopColor: '#ffea91' }),
+        h('stop', { offset: '1', stopColor: '#b77a11' }),
+      ),
+      h('linearGradient', { id: roof, x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
+        h('stop', { stopColor: '#ffe9a0' }),
+        h('stop', { offset: '.48', stopColor: '#dfab2b' }),
+        h('stop', { offset: '1', stopColor: '#965a0c' }),
+      ),
+      h('linearGradient', { id: body, x1: '0%', y1: '0%', x2: '100%', y2: '8%' },
+        h('stop', { stopColor: '#e2aa32' }),
+        h('stop', { offset: '.36', stopColor: '#ffe9a1' }),
+        h('stop', { offset: '.76', stopColor: '#ffdc74' }),
+        h('stop', { offset: '1', stopColor: '#cd9123' }),
+      ),
+      h('linearGradient', { id: base, x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
+        h('stop', { stopColor: '#fff0b7' }),
+        h('stop', { offset: '.48', stopColor: '#edbd45' }),
+        h('stop', { offset: '1', stopColor: '#bd801a' }),
+      ),
+      h('linearGradient', { id: pane, x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
+        h('stop', { stopColor: '#429b87' }),
+        h('stop', { offset: '1', stopColor: '#155447' }),
+      ),
+    ),
+    !compact && h('g', null,
+      // A translucent halo and laurel wreath set behind the school.
+      h('circle', { cx: 80, cy: 75, r: 61, fill: '#fff9e7', opacity: '.84' }),
+      h('circle', { cx: 80, cy: 75, r: 59, stroke: '#d4a432', strokeWidth: 1.1, strokeDasharray: '3 5', opacity: '.5' }),
+      h('ellipse', { cx: 80, cy: 137, rx: 50, ry: 5, fill: '#145446', opacity: '.15' }),
+      h('g', { transform: 'translate(4 44) scale(.79)' }, h(LaurelBranch, { color: '#d4a432' })),
+      h('g', { transform: 'translate(156 44) scale(-.79 .79)' }, h(LaurelBranch, { color: '#d4a432' })),
+      h('path', { d: 'M23 25l2.5 5.5 5.5 2.5-5.5 2.5L23 41l-2.5-5.5L15 33l5.5-2.5zM135 19l2 4 4 2-4 2-2 4-2-4-4-2 4-2z', fill: '#dda82b' }),
+      h('path', { d: 'M115 7l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z', fill: '#fff' }),
+    ),
+    // School wings and their sloping gold roofs.
+    h('rect', { x: 35, y: 64, width: 90, height: 49, rx: 2, fill: paint(body), stroke: '#a96e14', strokeWidth: 1.5 }),
+    h('path', { d: 'M30 65L40 53H61V66ZM99 53H120L130 65V66H99Z', fill: paint(roof), stroke: '#a56b14', strokeWidth: 1.6, strokeLinejoin: 'round' }),
+    h('path', { d: 'M36 65H61M99 65H124', stroke: '#fff0b2', strokeWidth: 1.8, strokeLinecap: 'round' }),
+    h(Window, { x: 42, y: 76 }),
+    h(Window, { x: 106, y: 76 }),
+    // The central tower sits forward of the wings.
+    h('rect', { x: 58, y: 50, width: 44, height: 64, rx: 1.5, fill: paint(gold), stroke: '#a56b14', strokeWidth: 1.5 }),
+    h('path', { d: 'M52 53L80 28L108 53Z', fill: paint(roof), stroke: '#9f6410', strokeWidth: 1.6, strokeLinejoin: 'round' }),
+    h('path', { d: 'M59 49L80 31L101 49', stroke: '#fff1b4', strokeWidth: 2.1, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+    h('rect', { x: 54, y: 52, width: 52, height: 5, rx: 1.8, fill: paint(base), stroke: '#a56b14', strokeWidth: 1 }),
+    // The star is the school's award seal, not a national symbol.
+    h('circle', { cx: 80, cy: 47, r: 9.4, fill: '#fff5c3', stroke: '#b9801a', strokeWidth: 1 }),
+    h('polygon', { points: STAR, transform: 'translate(80 47) scale(.41)', fill: '#d69a21', stroke: '#a36b11', strokeWidth: 1.4, strokeLinejoin: 'round' }),
+    h('rect', { x: 62, y: 59, width: 4, height: 49, rx: 1.4, fill: '#fff2b7', opacity: '.75' }),
+    h('rect', { x: 94, y: 59, width: 4, height: 49, rx: 1.4, fill: '#b77b16', opacity: '.55' }),
+    // Door arch and gold mullion.
+    h('path', { d: 'M69 111V85A11 11 0 0 1 91 85V111Z', fill: '#a66d13', stroke: '#fff0aa', strokeWidth: 2 }),
+    h('path', { d: 'M72 109V85A8 8 0 0 1 88 85V109Z', fill: paint(pane), stroke: '#e4b94d', strokeWidth: 1 }),
+    h('path', { d: 'M80 79v30', stroke: '#e7bc55', strokeWidth: 1.2 }),
+    h('circle', { cx: 83, cy: 98, r: 1.5, fill: '#ffe89b' }),
+    // Layered stepped plinth.
+    h('rect', { x: 35, y: 108, width: 90, height: 7, rx: 2, fill: paint(base), stroke: '#9f6611', strokeWidth: 1 }),
+    h('rect', { x: 31, y: 115, width: 98, height: 7, rx: 2, fill: paint(gold), stroke: '#a66d13', strokeWidth: 1 }),
+    h('rect', { x: 27, y: 122, width: 106, height: 6, rx: 2, fill: paint(base), stroke: '#a66d13', strokeWidth: 1 }),
+    h('path', { d: 'M34 116h92M30 123h100', stroke: '#fff0b7', strokeWidth: 1.4, strokeLinecap: 'round' }),
+  );
+}
+
 // All artwork is inline vector: metallic shading, ribbon folds, highlights,
 // realistic laurel leaves, and a podium for the national trophy.
 // Unique gradient IDs ensure small and large award graphics never conflict.
@@ -164,6 +283,9 @@ function AwardArt({
   instance: string;
   compact?: boolean;
 }) {
+  if (config.key === 'best-schools') {
+    return h(SchoolEmblem, { instance, compact });
+  }
   const prefix = `ndw-${config.key}-${instance}`;
   const metal = `${prefix}-metal`;
   const rim = `${prefix}-rim`;
@@ -312,12 +434,15 @@ function WinnerCard({
   );
 }
 
-function AwardCategory({
+// Shared panel wrapper. The students and schools keep their real data types.
+function CategoryPanel({
   config,
-  winners,
+  count,
+  cards,
 }: {
   config: CategoryConfig;
-  winners: readonly CompetitionStudent[];
+  count: number;
+  cards: React.ReactNode;
 }) {
   const headingId = `ndw-${config.key}-heading`;
   return h(
@@ -334,25 +459,65 @@ function AwardCategory({
         h('h3', { id: headingId }, config.title),
       ),
       h('span', { className: 'ndw-count' },
-        winners.length, ' ', winners.length === 1 ? 'Winner' : 'Winners',
+        count, ' ', count === 1 ? 'Winner' : 'Winners',
       ),
     ),
     h('div', { className: 'ndw-panel-body' },
       h('div', { className: 'ndw-illustration' },
         h(AwardArt, { config, instance: 'feature' }),
       ),
-      h('ul', { className: 'ndw-cards' },
-        winners.map((student, index) =>
-          h(WinnerCard, {
-            key: `${config.key}-${student.name}-${index}`,
-            student,
-            config,
-            index,
-          }),
-        ),
-      ),
+      h('ul', { className: 'ndw-cards' }, cards),
     ),
   );
+}
+
+function AwardCategory({
+  config,
+  winners,
+}: {
+  config: CategoryConfig<AwardType>;
+  winners: readonly CompetitionStudent[];
+}) {
+  return h(CategoryPanel, {
+    config,
+    count: winners.length,
+    cards: winners.map((student, index) =>
+      h(WinnerCard, {
+        key: `${config.key}-${student.name}-${index}`,
+        student,
+        config,
+        index,
+      }),
+    ),
+  });
+}
+
+type BestSchool = (typeof EID_AL_BEST_SCHOOLS)[number];
+
+function BestSchoolCard({ school, index }: { school: BestSchool; index: number }) {
+  return h(
+    'li',
+    { className: 'ndw-card ndw-best-school-card' },
+    h('div', { className: 'ndw-card-meta' },
+      h(SchoolEmblem, { instance: `card-${index}`, compact: true }),
+      school.emirate ? h('span', { className: 'ndw-grade' }, school.emirate) : null,
+    ),
+    h('h4', { className: 'ndw-name' }, school.school),
+  );
+}
+
+function BestSchoolsCategory() {
+  return h(CategoryPanel, {
+    config: BEST_SCHOOL_CONFIG,
+    count: EID_AL_BEST_SCHOOLS.length,
+    cards: EID_AL_BEST_SCHOOLS.map((school, index) =>
+      h(BestSchoolCard, {
+        key: `best-school-${school.school}-${school.emirate}-${index}`,
+        school,
+        index,
+      }),
+    ),
+  });
 }
 
 // Scoped CSS only. The rest of the page and the project's Tailwind theme
@@ -670,6 +835,110 @@ const STYLES = `
   .ndw-section .ndw-card,
   .ndw-section .ndw-panel--bronze .ndw-card { min-height: 0; padding: 12px 15px 15px; }
 }
+/* Best School Trophy Winners only:
+   emerald/mint panel plus warm gold school emblem, distinct from the trophies. */
+.ndw-section .ndw-panel--best-schools {
+  background: linear-gradient(112deg, #d9f3e8 0%, #f8fffb 44%, #f1fcf7 71%, #d6f0e6 100%);
+  box-shadow: 0 4px 0 #ffffffd9, 0 7px 16px #1454460d;
+}
+.ndw-section .ndw-panel--best-schools .ndw-category-ribbon {
+  border-bottom-color: #135447;
+  box-shadow: inset 0 1px 0 #ffffff24;
+}
+.ndw-section .ndw-panel--best-schools .ndw-category-ribbon h3 {
+  color: #fff;
+}
+.ndw-section .ndw-panel--best-schools .ndw-count {
+  background: #f6fffb;
+}
+.ndw-section .ndw-panel--best-schools .ndw-panel-body {
+  grid-template-columns: 138px minmax(0, 1fr);
+}
+.ndw-section .ndw-panel--best-schools .ndw-cards {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 11px;
+}
+.ndw-section .ndw-panel--best-schools .ndw-best-school-card {
+  min-height: 158px;
+  padding-inline: 13px;
+  background: linear-gradient(155deg, #fff 0%, #fafffc 100%);
+  box-shadow: 0 3px 0 #ffffffc7, 0 4px 8px #1454460d;
+}
+.ndw-section .ndw-panel--best-schools .ndw-school-emblem-art {
+  filter: drop-shadow(0 5px 5px #1454461c);
+}
+.ndw-section .ndw-panel--best-schools .ndw-school-emblem-mini {
+  overflow: visible;
+}
+.ndw-section .ndw-panel--best-schools .ndw-submissions {
+  color: #416459;
+  margin-top: 9px;
+}
+.ndw-section .ndw-panel--best-schools .ndw-submissions strong {
+  color: #145446;
+  font-weight: 800;
+}
+@media (hover: hover) {
+  .ndw-section .ndw-panel--best-schools .ndw-best-school-card:hover {
+    box-shadow: 0 7px 15px #14544622;
+  }
+}
+/* Balanced rows when there is not enough room for five full cards. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .ndw-section .ndw-panel--best-schools .ndw-cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .ndw-section .ndw-panel--best-schools .ndw-best-school-card {
+    grid-column: span 2;
+  }
+  .ndw-section .ndw-panel--best-schools .ndw-best-school-card:nth-last-child(2):nth-child(3n + 1) {
+    grid-column: 2 / span 2;
+  }
+  .ndw-section .ndw-panel--best-schools .ndw-best-school-card:nth-last-child(2):nth-child(3n + 1) + .ndw-best-school-card {
+    grid-column: 4 / span 2;
+  }
+  .ndw-section .ndw-panel--best-schools .ndw-best-school-card:last-child:nth-child(3n + 1) {
+    grid-column: 3 / span 2;
+  }
+}
+@media (max-width: 1023px) {
+  .ndw-section .ndw-panel--best-schools .ndw-panel-body {
+    grid-template-columns: 125px minmax(0, 1fr);
+  }
+  .ndw-section .ndw-panel--best-schools .ndw-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ndw-section .ndw-panel--best-schools .ndw-best-school-card {
+    grid-column: span 2;
+    min-height: 139px;
+  }
+  .ndw-section .ndw-panel--best-schools .ndw-best-school-card:last-child:nth-child(odd) {
+    grid-column: 2 / span 2;
+  }
+}
+@media (max-width: 639px) {
+  .ndw-section .ndw-panel--best-schools .ndw-panel-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ndw-section .ndw-panel--best-schools .ndw-cards { gap: 9px; }
+  .ndw-section .ndw-panel--best-schools .ndw-best-school-card {
+    padding-inline: 10px;
+    min-height: 141px;
+  }
+  .ndw-section .ndw-panel--best-schools .ndw-submissions { margin-top: 6px; }
+}
+@media (max-width: 380px) {
+  .ndw-section .ndw-panel--best-schools .ndw-cards {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+  .ndw-section .ndw-panel--best-schools .ndw-best-school-card,
+  .ndw-section .ndw-panel--best-schools .ndw-best-school-card:last-child:nth-child(odd) {
+    grid-column: auto;
+    min-height: 0;
+    padding: 12px 15px 15px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .ndw-section .ndw-card { transition: none; }
   .ndw-section .ndw-card:hover { transform: none; }
@@ -704,6 +973,7 @@ const NationalDayWinnersSection: React.FC = () => {
         ),
       ),
       h('div', { className: 'ndw-panels' },
+        h(BestSchoolsCategory, { key: 'best-schools' }),
         CATEGORIES.map(config =>
           h(AwardCategory, {
             key: config.key,
