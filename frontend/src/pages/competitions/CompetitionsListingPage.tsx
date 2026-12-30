@@ -258,7 +258,7 @@ const CompetitionsListingPage: React.FC = () => {
                   />
 
                   {/* Top Badge */}
-                  {comp.id !== 'ai-art-competition' && (
+                  {comp.id !== 'ai-art-competition' && comp.id !== 'national-day-art-competition' && (
                     <div className="absolute top-4 left-4 z-10">
                       <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500 text-white shadow-sm flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />

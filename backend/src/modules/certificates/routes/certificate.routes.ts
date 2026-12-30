@@ -39,9 +39,9 @@ const certGenerateLimiter = createCustomLimiter({
 
 const certBulkLimiter = createCustomLimiter({
   windowMs: 60 * 60 * 1000,
-  max: 10,
+  max: 100,
   keyPrefix: "cert-bulk",
-  message: "Bulk certificate generation limit exceeded. Max 10 bulk requests per hour.",
+  message: "Bulk certificate generation limit exceeded. Max 100 bulk requests per hour.",
 });
 
 const router = Router();
